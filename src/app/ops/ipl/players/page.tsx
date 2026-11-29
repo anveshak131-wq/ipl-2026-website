@@ -873,6 +873,7 @@ function Ipl2027OpsPlayersPage() {
         <PitchFormationView
           players={filteredPlayers}
           selectedTeamId={selectedTeamId}
+          isAdmin={true}
           onViewPlayer={(p) => setDrawerPlayer(p)}
           onSelectTeam={(teamId) => setSelectedTeamId(teamId)}
         />

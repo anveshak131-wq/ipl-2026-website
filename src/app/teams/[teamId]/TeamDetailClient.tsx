@@ -1745,6 +1745,7 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                   <PitchFormationView
                     players={teamData.players || []}
                     selectedTeamId={teamData.id || teamData.shortName || 'rcb'}
+                    lastMatch={lastMatch}
                     onViewPlayer={(p: Player) => {
                       setSelectedPlayer(p);
                       setIsModalOpen(true);
