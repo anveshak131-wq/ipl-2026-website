@@ -21,7 +21,6 @@ import UpcomingFixturesWidget from '@/components/teams/UpcomingFixturesWidget';
 import TeamNewsFeed from '@/components/teams/TeamNewsFeed';
 import SocialMediaLinks from '@/components/teams/SocialMediaLinks';
 import TeamHistoryTimeline from '@/components/teams/TeamHistoryTimeline';
-import RecentResultsTimeline from '@/components/teams/RecentResultsTimeline';
 import TrophyShowcaseGallery from '@/components/teams/TrophyShowcaseGallery';
 import { Calendar, Filter } from 'lucide-react';
 import { api } from '@/lib/data';
@@ -1835,22 +1834,6 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                 className="space-y-8"
               >
                 <AboutTab teamData={teamData} primaryColor={primaryColor} secondaryColor={secondaryColor} coachingStaff={coachingStaff} />
-                
-                {/* Recent Results Timeline */}
-                {teamData && (
-                  <div className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl"
-                       style={{
-                         background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
-                         borderColor: primaryColor.medium,
-                         boxShadow: `0 10px 30px ${primaryColor.glow}15`,
-                       }}>
-                    <h3 className="text-2xl font-black mb-6 flex items-center gap-3" style={{ color: primaryColor.textOnLight }}>
-                      <Calendar className="w-8 h-8" color={primaryColor.solid} />
-                      Recent Results
-                    </h3>
-                    <RecentResultsTimeline team={teamData} matches={allMatches} />
-                  </div>
-                )}
 
                 {/* Trophy Showcase Gallery */}
                 {teamData && (
