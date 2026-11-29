@@ -61,6 +61,7 @@ import QualifiedBadge from '@/components/ui/QualifiedBadge';
 import { getMatchResult } from '@/lib/matchUtils';
 import { getMatchAdvisory } from '@/lib/matchAdvisory';
 import { isIplReigningChampionTeam } from '@/lib/reigningChampion';
+import { resolveIpl2027Team, computeFranchiseRosterHealth } from '@/lib/admin/ipl2027Teams';
 
 interface TeamDetailClientProps {
   teamId: string;
@@ -128,38 +129,109 @@ function buildOverallPlayerRows(squad: Player[]): TeamPlayerStatRow[] {
   return sortPlayerStatRows(
     squad.map((player) => {
       const stat = player.stats || {};
-      const ballsBowled = toStatNumber(stat.balls);
+      const cs = (player as any).careerStats || {};
+      const bat = cs.batting?.IPL || cs.batting?.ipl || cs.batting?.T20 || cs.batting?.t20 || {};
+      const bowl = cs.bowling?.IPL || cs.bowling?.ipl || cs.bowling?.T20 || cs.bowling?.t20 || {};
+
+      const matches = toStatNumber(stat.matches ?? bat.Mat ?? bat.M ?? bowl.Mat ?? bowl.M);
+      const innings = toStatNumber(stat.battingInnings ?? bat.Inn ?? bat.Inns);
+      const runs = toStatNumber(stat.runs ?? bat.Runs ?? bat.runs ?? bat.R);
+      const ballsFaced = toStatNumber(stat.ballsFaced ?? bat.BF ?? bat.bf ?? bat.Balls);
+      const average = toStatNumber(stat.average ?? stat.battingAverage ?? bat.Avg ?? bat.avg);
+      const strikeRate = toStatNumber(stat.strikeRate ?? stat.battingStrikeRate ?? bat.SR ?? bat.sr);
+      const highestScore = toStatNumber((stat as any).highest ?? (stat as any).highestScore ?? bat.HS ?? bat.hs);
+      const fours = toStatNumber(stat.fours ?? bat['4s'] ?? bat['4S'] ?? bat.fours);
+      const sixes = toStatNumber(stat.sixes ?? bat['6s'] ?? bat['6S'] ?? bat.sixes);
+      const fifties = toStatNumber(stat.fifties ?? bat['50'] ?? bat['50s']);
+      const hundreds = toStatNumber(stat.hundreds ?? bat['100'] ?? bat['100s']);
+      const notOuts = toStatNumber(stat.notOuts ?? bat.NO ?? bat.no);
+
+      const wickets = toStatNumber(stat.wickets ?? bowl.Wkts ?? bowl.wkts ?? bowl.W);
+      const bowlingAverage = toStatNumber(stat.bowlingAverage ?? bowl.Avg ?? bowl.avg);
+      const economy = toStatNumber(stat.economy ?? bowl.Eco ?? bowl.Econ ?? bowl.econ);
+      const bowlingStrikeRate = toStatNumber(stat.bowlingStrikeRate ?? bowl.SR ?? bowl.sr);
+      const ballsBowled = toStatNumber(stat.balls ?? bowl.B ?? bowl.Balls);
+      const oversBowled = ballsBowled > 0 ? parseFloat((ballsBowled / 6).toFixed(1)) : toStatNumber(bowl.Overs ?? bowl.Ov);
+      const maidens = toStatNumber(stat.maidens ?? bowl.Mdn ?? bowl.M);
+      const bestBowling = stat.bestBowling || bowl.BBI || bowl.bbi || '0/0';
+      const fourWickets = toStatNumber(stat.fourWickets ?? bowl['4w'] ?? bowl['4W']);
+      const fiveWickets = toStatNumber(stat.fiveWickets ?? bowl['5w'] ?? bowl['5W']);
 
       return {
         playerId: String(player.id),
         playerName: player.name,
         role: player.role,
-        matches: toStatNumber(stat.matches),
-        innings: toStatNumber(stat.battingInnings),
-        runs: toStatNumber(stat.runs),
-        ballsFaced: toStatNumber(stat.ballsFaced),
-        average: toStatNumber(stat.average ?? stat.battingAverage),
-        strikeRate: toStatNumber(stat.strikeRate ?? stat.battingStrikeRate),
-        highestScore: toStatNumber((stat as any).highest ?? (stat as any).highestScore),
-        fours: toStatNumber(stat.fours),
-        sixes: toStatNumber(stat.sixes),
-        fifties: toStatNumber(stat.fifties),
-        hundreds: toStatNumber(stat.hundreds),
-        notOuts: toStatNumber(stat.notOuts),
-        wickets: toStatNumber(stat.wickets),
-        bowlingAverage: toStatNumber(stat.bowlingAverage),
-        economy: toStatNumber(stat.economy),
-        bowlingStrikeRate: toStatNumber(stat.bowlingStrikeRate),
+        matches,
+        innings,
+        runs,
+        ballsFaced,
+        average,
+        strikeRate,
+        highestScore,
+        fours,
+        sixes,
+        fifties,
+        hundreds,
+        notOuts,
+        wickets,
+        bowlingAverage,
+        economy,
+        bowlingStrikeRate,
         ballsBowled,
-        oversBowled: ballsBowled > 0 ? parseFloat((ballsBowled / 6).toFixed(1)) : 0,
-        maidens: toStatNumber(stat.maidens),
-        bestBowling: stat.bestBowling || '0/0',
-        fourWickets: toStatNumber(stat.fourWickets),
-        fiveWickets: toStatNumber(stat.fiveWickets),
+        oversBowled,
+        maidens,
+        bestBowling,
+        fourWickets,
+        fiveWickets,
       };
     })
   );
 }
+
+function getDefaultCoachingStaff(idOrName?: string | null): CoachingStaff | null {
+  if (!idOrName) return null;
+  const raw = String(idOrName).trim().toLowerCase().replace(/^team[-_]?/i, '');
+  const dict: Record<string, CoachingStaff> = {
+    '1': { teamId: '1', headCoach: 'Andy Flower', mentor: 'Dinesh Karthik', battingCoach: 'Dinesh Karthik', bowlingCoach: 'Adam Griffith', fieldingCoach: 'Malolan Rangarajan' },
+    'rcb': { teamId: '1', headCoach: 'Andy Flower', mentor: 'Dinesh Karthik', battingCoach: 'Dinesh Karthik', bowlingCoach: 'Adam Griffith', fieldingCoach: 'Malolan Rangarajan' },
+    '10': { teamId: '10', headCoach: 'Stephen Fleming', mentor: 'MS Dhoni', battingCoach: 'Michael Hussey', bowlingCoach: 'Dwayne Bravo', fieldingCoach: 'Rajiv Kumar' },
+    'csk': { teamId: '10', headCoach: 'Stephen Fleming', mentor: 'MS Dhoni', battingCoach: 'Michael Hussey', bowlingCoach: 'Dwayne Bravo', fieldingCoach: 'Rajiv Kumar' },
+    '2': { teamId: '2', headCoach: 'Mahela Jayawardene', mentor: 'Sachin Tendulkar', battingCoach: 'Kieron Pollard', bowlingCoach: 'Lasith Malinga', fieldingCoach: 'James Pamment' },
+    'mi': { teamId: '2', headCoach: 'Mahela Jayawardene', mentor: 'Sachin Tendulkar', battingCoach: 'Kieron Pollard', bowlingCoach: 'Lasith Malinga', fieldingCoach: 'James Pamment' },
+    '4': { teamId: '4', headCoach: 'Chandrakant Pandit', mentor: 'Dwayne Bravo', battingCoach: 'Abhishek Nayar', bowlingCoach: 'Bharat Arun', fieldingCoach: 'Ryan ten Doeschate' },
+    'kkr': { teamId: '4', headCoach: 'Chandrakant Pandit', mentor: 'Dwayne Bravo', battingCoach: 'Abhishek Nayar', bowlingCoach: 'Bharat Arun', fieldingCoach: 'Ryan ten Doeschate' },
+    '3': { teamId: '3', headCoach: 'Daniel Vettori', mentor: 'Muttiah Muralitharan', battingCoach: 'Hemang Badani', bowlingCoach: 'Dale Steyn', fieldingCoach: 'Ryan Cook' },
+    'srh': { teamId: '3', headCoach: 'Daniel Vettori', mentor: 'Muttiah Muralitharan', battingCoach: 'Hemang Badani', bowlingCoach: 'Dale Steyn', fieldingCoach: 'Ryan Cook' },
+    '7': { teamId: '7', headCoach: 'Hemang Badani', mentor: 'Venugopal Rao', battingCoach: 'Venugopal Rao', bowlingCoach: 'Munaf Patel', fieldingCoach: 'Biju George' },
+    'dc': { teamId: '7', headCoach: 'Hemang Badani', mentor: 'Venugopal Rao', battingCoach: 'Venugopal Rao', bowlingCoach: 'Munaf Patel', fieldingCoach: 'Biju George' },
+    '4_gt': { teamId: '4_gt', headCoach: 'Ashish Nehra', mentor: 'Vikram Solanki', battingCoach: 'Parthiv Patel', bowlingCoach: 'Aashish Kapoor', fieldingCoach: 'Narender Negi' },
+    'gt': { teamId: '4_gt', headCoach: 'Ashish Nehra', mentor: 'Vikram Solanki', battingCoach: 'Parthiv Patel', bowlingCoach: 'Aashish Kapoor', fieldingCoach: 'Narender Negi' },
+    '9': { teamId: '9', headCoach: 'Justin Langer', mentor: 'Zaheer Khan', battingCoach: 'Lance Klusener', bowlingCoach: 'Adam Voges', fieldingCoach: 'Jonty Rhodes' },
+    'lsg': { teamId: '9', headCoach: 'Justin Langer', mentor: 'Zaheer Khan', battingCoach: 'Lance Klusener', bowlingCoach: 'Adam Voges', fieldingCoach: 'Jonty Rhodes' },
+    '5': { teamId: '5', headCoach: 'Ricky Ponting', mentor: 'Ricky Ponting', battingCoach: 'Brad Haddin', bowlingCoach: 'James Hopes', fieldingCoach: 'Trevor Penney' },
+    'pbks': { teamId: '5', headCoach: 'Ricky Ponting', mentor: 'Ricky Ponting', battingCoach: 'Brad Haddin', bowlingCoach: 'James Hopes', fieldingCoach: 'Trevor Penney' },
+    '8': { teamId: '8', headCoach: 'Rahul Dravid', mentor: 'Kumar Sangakkara', battingCoach: 'Vikram Rathour', bowlingCoach: 'Shane Bond', fieldingCoach: 'Dishant Yagnik' },
+    'rr': { teamId: '8', headCoach: 'Rahul Dravid', mentor: 'Kumar Sangakkara', battingCoach: 'Vikram Rathour', bowlingCoach: 'Shane Bond', fieldingCoach: 'Dishant Yagnik' },
+  };
+
+  if (dict[raw]) return dict[raw];
+  if (raw.includes('rcb') || raw.includes('bengaluru') || raw.includes('bangalore')) return dict['rcb'];
+  if (raw.includes('csk') || raw.includes('chennai')) return dict['csk'];
+  if (raw.includes('mi') || raw.includes('mumbai')) return dict['mi'];
+  if (raw.includes('kkr') || raw.includes('kolkata')) return dict['kkr'];
+  if (raw.includes('srh') || raw.includes('hyderabad')) return dict['srh'];
+  if (raw.includes('dc') || raw.includes('delhi')) return dict['dc'];
+  if (raw.includes('gt') || raw.includes('gujarat')) return dict['gt'];
+  if (raw.includes('lsg') || raw.includes('lucknow')) return dict['lsg'];
+  if (raw.includes('pbks') || raw.includes('punjab')) return dict['pbks'];
+  if (raw.includes('rr') || raw.includes('rajasthan')) return dict['rr'];
+  return null;
+}
+
+const PitchFormationView = dynamic(() => import('@/components/admin/players/PitchFormationView'), {
+  ssr: false,
+  loading: () => <div className="py-16 text-center text-sm text-white/60">Loading tactics pitch…</div>,
+}) as any;
 
 const TeamFormationVisualizer = dynamic(() => import('@/components/teams/TeamFormationVisualizer'), {
   ssr: false,
@@ -266,11 +338,11 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [teamData, setTeamData] = useState<Team | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'squad' | 'players' | 'stats' | 'about'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'matches' | 'squad' | 'tactics' | 'players' | 'stats' | 'about'>('overview');
   const [nationalityFilter, setNationalityFilter] = useState<'all' | 'indian' | 'overseas'>('all');
   const [battingStyleFilter, setBattingStyleFilter] = useState<'any' | 'right' | 'left'>('any');
   const [pendingScrollTarget, setPendingScrollTarget] = useState<null | {
-    tab: 'overview' | 'squad' | 'players' | 'stats' | 'about';
+    tab: 'overview' | 'matches' | 'squad' | 'tactics' | 'players' | 'stats' | 'about';
     section: string;
   }>(null);
   const [seasonStats, setSeasonStats] = useState<{
@@ -285,7 +357,7 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [playerStats, setPlayerStats] = useState<TeamPlayerStatRow[]>([]);
   const [seasonTeamStats, setSeasonTeamStats] = useState<any | null>(null);
-  const [statsScope, setStatsScope] = useState<PlayerStatsScope>('season');
+  const [statsScope, setStatsScope] = useState<PlayerStatsScope>('overall');
   const [coachingStaff, setCoachingStaff] = useState<CoachingStaff | null>(null);
   const [keyPlayers, setKeyPlayers] = useState<KeyPlayers | null>(null);
   const [teamAchievements, setTeamAchievements] = useState<AchievementEntry[]>([]);
@@ -675,10 +747,17 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
             const coachesResponse = await fetch(`/api/coaches?teamId=${team.id}`);
             if (coachesResponse.ok) {
               const coaches = await coachesResponse.json();
-              setCoachingStaff(coaches);
+              if (coaches && (coaches.headCoach || coaches.mentor)) {
+                setCoachingStaff(coaches);
+              } else {
+                setCoachingStaff(getDefaultCoachingStaff(team.id || team.shortName));
+              }
+            } else {
+              setCoachingStaff(getDefaultCoachingStaff(team.id || team.shortName));
             }
           } catch (err) {
             console.error('Error fetching coaching staff:', err);
+            setCoachingStaff(getDefaultCoachingStaff(team.id || team.shortName));
           }
 
           // Fetch key players for this team
@@ -941,6 +1020,7 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const trophies = Array.isArray(teamData.trophies) ? teamData.trophies : [];
   const trophyCount = trophies.length;
   const trophyYears = trophies.map(trophy => trophy.year).filter(Boolean).sort((a, b) => a - b);
+  const rosterHealth = computeFranchiseRosterHealth(teamData.id || teamData.shortName, teamData.players || []);
 
   // Apply squad filters
   const filteredPlayers = (teamData.players || []).filter((p) => {
@@ -967,9 +1047,9 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const bowlers = filteredPlayers.filter(p => p.role === 'Bowler');
   const seasonPlayerRows = buildSeasonPlayerRows(teamData.players || [], playerStats);
   const overallPlayerRows = buildOverallPlayerRows(teamData.players || []);
-  const chartRows = statsScope === 'season' ? seasonPlayerRows : overallPlayerRows;
-  const chartScopeLabel = statsScope === 'season' ? `Season ${SEASON_YEAR}` : 'Overall career';
-  const chartSourceLabel = statsScope === 'season' ? 'Published scorecards' : 'Stored career stats';
+  const chartRows = (statsScope === 'season' && seasonPlayerRows.some(r => r.matches > 0)) ? seasonPlayerRows : overallPlayerRows;
+  const chartScopeLabel = (statsScope === 'season' && seasonPlayerRows.some(r => r.matches > 0)) ? `Season ${SEASON_YEAR}` : 'IPL Career Record';
+  const chartSourceLabel = (statsScope === 'season' && seasonPlayerRows.some(r => r.matches > 0)) ? 'Published scorecards' : 'Official Cricbuzz Career Stats';
   const chartConfigs: Array<{ metric: PlayerPerformanceMetric; title: string; color: string }> = [
     { metric: 'runs', title: 'Most Runs', color: primaryColor.solid },
     { metric: 'wickets', title: 'Most Wickets', color: secondaryColor.solid },
@@ -1120,8 +1200,8 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                     }
                   }}
                   onFixturesClick={() => {
-                    setActiveTab('overview');
-                    setPendingScrollTarget({ tab: 'overview', section: 'fixtures' });
+                    setActiveTab('matches');
+                    setPendingScrollTarget({ tab: 'matches', section: 'fixtures' });
                   }}
                   onNewsClick={() => router.push(isWPL ? '/wpl/news' : '/ipl/news')}
                   league={teamLeague}
@@ -1185,8 +1265,9 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
             <div className="flex gap-2 overflow-x-auto py-3" role="tablist" aria-label="Team sections">
               {[
                 { id: 'overview', label: 'Overview' },
+                { id: 'matches', label: 'Matches' },
                 { id: 'squad', label: 'Squad' },
-                { id: 'players', label: 'Players' },
+                { id: 'tactics', label: 'Tactics & XI' },
                 { id: 'stats', label: 'Stats' },
                 { id: 'about', label: 'About' }
               ].map((tab) => (
@@ -1275,6 +1356,71 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                   ))}
                 </div>
 
+                {/* 2027 Franchise Purse & Auction Readiness Telemetry */}
+                {rosterHealth && (
+                  <div className="rounded-3xl border border-white/10 bg-gradient-to-r from-slate-900/90 via-slate-800/80 to-slate-900/90 p-6 md:p-8 backdrop-blur-2xl shadow-2xl relative overflow-hidden space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                      <div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 mb-2">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                          TATA IPL 2027 Franchise Telemetry
+                        </div>
+                        <h3 className="text-xl md:text-2xl font-black text-white">
+                          {rosterHealth.team.name} Auction & Roster Status
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="text-left sm:text-right">
+                          <p className="text-xs uppercase font-bold text-white/50 tracking-wider">Remaining Purse</p>
+                          <p className="text-2xl font-black text-emerald-400">{rosterHealth.formattedRemainingPurse}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <p className="text-xs uppercase font-bold text-white/50">Spent Purse</p>
+                        <p className="text-xl font-black text-white mt-1">{rosterHealth.formattedSpentPurse}</p>
+                        <p className="text-[11px] text-white/40 mt-0.5">Base: ₹130.00 Cr</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <p className="text-xs uppercase font-bold text-white/50">Auction Open Slots</p>
+                        <p className="text-xl font-black text-amber-400 mt-1">{rosterHealth.squadOpenSlots} slots</p>
+                        <p className="text-[11px] text-white/40 mt-0.5">Min 18 / Max 25</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <p className="text-xs uppercase font-bold text-white/50">Overseas Quota</p>
+                        <p className="text-xl font-black text-cyan-400 mt-1">{rosterHealth.overseasCount} / 8</p>
+                        <p className="text-[11px] text-white/40 mt-0.5">{rosterHealth.overseasOpenSlots} slot{rosterHealth.overseasOpenSlots === 1 ? '' : 's'} open</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <p className="text-xs uppercase font-bold text-white/50">Retained Core</p>
+                        <p className="text-xl font-black text-white mt-1">{rosterHealth.squadCount} players</p>
+                        <p className="text-[11px] text-emerald-400 mt-0.5 font-semibold">2027 Status: Active</p>
+                      </div>
+                    </div>
+
+                    {/* Role Composition */}
+                    <div className="space-y-2 pt-2 border-t border-white/10">
+                      <div className="flex items-center justify-between text-xs text-white/70">
+                        <span className="font-semibold uppercase tracking-wider text-[11px]">Squad Composition</span>
+                        <span>
+                          {rosterHealth.roles.batters.count} Batters · {rosterHealth.roles.keepers.count} Keepers · {rosterHealth.roles.allRounders.count} All-rounders · {rosterHealth.roles.bowlers.count} Bowlers
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden flex">
+                        <div className="h-full bg-blue-500" style={{ width: `${rosterHealth.roles.batters.percentage}%` }} title={`Batters: ${rosterHealth.roles.batters.count}`} />
+                        <div className="h-full bg-amber-500" style={{ width: `${rosterHealth.roles.keepers.percentage}%` }} title={`Keepers: ${rosterHealth.roles.keepers.count}`} />
+                        <div className="h-full bg-emerald-500" style={{ width: `${rosterHealth.roles.allRounders.percentage}%` }} title={`All-rounders: ${rosterHealth.roles.allRounders.count}`} />
+                        <div className="h-full bg-purple-500" style={{ width: `${rosterHealth.roles.bowlers.percentage}%` }} title={`Bowlers: ${rosterHealth.roles.bowlers.count}`} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Upcoming Fixtures Widget */}
                 <div
                   className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl animate-fade-in scroll-mt-32"
@@ -1310,7 +1456,7 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                             Season snapshot
                           </p>
                           <h3 className="text-2xl font-black" style={{ color: primaryColor.text }}>
-                            {teamData.shortName} 2026
+                            {teamData.shortName} 2027
                           </h3>
                         </div>
                         <div className="w-8 h-8 opacity-20">
@@ -1486,7 +1632,29 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                 )}
               </motion.div>
             )}
-            {activeTab === 'squad' && (
+            {activeTab === 'matches' && (
+              <motion.div
+                key="matches"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+                className="space-y-10"
+              >
+                <div
+                  className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
+                    borderColor: primaryColor.medium,
+                    boxShadow: `0 10px 30px ${primaryColor.glow}15`,
+                  }}
+                >
+                  <UpcomingFixturesWidget team={teamData} matches={allMatches} onViewScorecard={fetchScorecard} />
+                </div>
+              </motion.div>
+            )}
+
+            {(activeTab === 'squad' || activeTab === 'players') && (
               <motion.div 
                 key="squad"
                 initial={{ opacity: 0, y: 20 }}
@@ -1546,26 +1714,42 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
               </motion.div>
             )}
 
-            {activeTab === 'players' && teamData && (
+            {activeTab === 'tactics' && (
               <motion.div
-                key="players"
+                key="tactics"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-8"
+                className="space-y-10"
               >
-                <div className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl"
-                     style={{
-                       background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
-                       borderColor: primaryColor.medium,
-                       boxShadow: `0 10px 30px ${primaryColor.glow}15`,
-                     }}>
-                  <TeamPlayersTab 
-                    teamId={teamData.id || "rcb"} 
-                    teamName={teamData.name || "Royal Challengers Bengaluru"}
-                    initialPlayers={(teamData.players && teamData.players.length > 0) ? teamData.players : ((teamData as any).squad || [])}
-                    league={teamLeague}
+                <div
+                  className="rounded-3xl backdrop-blur-xl p-6 sm:p-8 border shadow-xl"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
+                    borderColor: primaryColor.medium,
+                    boxShadow: `0 10px 30px ${primaryColor.glow}15`,
+                  }}
+                >
+                  <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
+                    <div>
+                      <p className="text-xs uppercase font-bold tracking-[0.2em] text-amber-300">Tactics & Playing XI</p>
+                      <h3 className="text-2xl sm:text-3xl font-black text-white">
+                        {teamData.name} Projected 11 & Impact Player
+                      </h3>
+                      <p className="text-xs sm:text-sm text-white/60 mt-1">
+                        Tactical formation enforcing the official BCCI 4-Overseas Cap with dual-strategy Impact Sub.
+                      </p>
+                    </div>
+                  </div>
+
+                  <PitchFormationView
+                    players={teamData.players || []}
+                    selectedTeamId={teamData.id || teamData.shortName || 'rcb'}
+                    onViewPlayer={(p: Player) => {
+                      setSelectedPlayer(p);
+                      setIsModalOpen(true);
+                    }}
                   />
                 </div>
               </motion.div>

@@ -179,9 +179,15 @@ export default function PlayerProfileModal({
                   ? `#${player.jerseyNumber}`
                   : null;
               const auctionFee =
-                player.auction?.fee && (typeof player.auction.fee === 'string' || typeof player.auction.fee === 'number')
+                (player as any).transferFee ||
+                (player.auction?.fee && (typeof player.auction.fee === 'string' || typeof player.auction.fee === 'number')
                   ? String(player.auction.fee)
-                  : null;
+                  : null);
+              const status = (player.squadStatus || 'Retained').trim();
+              const transferNotes = (player as any).transferNotes || '';
+              const isTraded = status.toLowerCase().includes('traded') || transferNotes.toLowerCase().includes('trade');
+              const birthPlace = (player as any).birthPlace || '';
+              const iccRankings = (player as any).iccRankings || (player?.careerStats as any)?.iccRankings || [];
 
               return (
                 <div className="px-5 sm:px-8 pb-8 pt-2 space-y-6">
@@ -288,10 +294,23 @@ export default function PlayerProfileModal({
                           </span>
                           {auctionFee && (
                             <span className="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                              Fee: <strong>{auctionFee}</strong>
+                              Valuation: <strong className="font-black text-sm">{auctionFee}</strong>
                             </span>
                           )}
+                          <span className={`px-3 py-1 rounded-xl border font-bold ${isTraded ? 'bg-purple-500/10 border-purple-500/30 text-purple-300' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'}`}>
+                            {isTraded ? 'Traded' : 'Retained 2027'}
+                          </span>
                         </div>
+                        {transferNotes && (
+                          <p className="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 italic mt-2">
+                            {transferNotes}
+                          </p>
+                        )}
+                        {birthPlace && (
+                          <p className="text-xs text-white/60 pt-1">
+                            Birth Place: <strong className="text-white">{birthPlace}</strong>
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -340,6 +359,42 @@ export default function PlayerProfileModal({
                       </span>
                     </div>
                   </div>
+
+                  {/* ICC Rankings Table if Available */}
+                  {iccRankings && iccRankings.length > 0 && (
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                          <Award className="w-4 h-4" />
+                          <span>Official ICC Rankings</span>
+                        </h3>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          World Ranking Status
+                        </span>
+                      </div>
+
+                      <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0B1020]">
+                        <table className="w-full text-center text-xs tabular-nums">
+                          <thead className="bg-white/[0.04] text-slate-300 font-bold uppercase text-[10px]">
+                            <tr>
+                              <th className="py-2.5 px-3 text-left">Format</th>
+                              <th className="py-2.5 px-2">Current Rank</th>
+                              <th className="py-2.5 px-2">Career Best</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/[0.06] font-semibold text-slate-200">
+                            {iccRankings.map((rk: any, i: number) => (
+                              <tr key={i} className="hover:bg-white/[0.03]">
+                                <td className="py-2.5 px-3 text-left font-black text-[#f2d39a]">{rk.format}</td>
+                                <td className="py-2.5 px-2 font-black text-sky-400">{rk.currentRank || '--'}</td>
+                                <td className="py-2.5 px-2 text-emerald-400 font-bold">{rk.bestRank || '--'}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Batting Career Summary */}
                   <div className="space-y-2.5">

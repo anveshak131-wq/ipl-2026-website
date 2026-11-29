@@ -574,10 +574,15 @@ export default function SquadRosterSection({
                 spotlightPlayer.name === player.name);
 
             const fee =
-              player.auction?.fee &&
+              (player as any).transferFee ||
+              (player.auction?.fee &&
               (typeof player.auction.fee === 'string' || typeof player.auction.fee === 'number')
                 ? String(player.auction.fee)
-                : null;
+                : null);
+
+            const status = (player.squadStatus || 'Retained').trim();
+            const transferNotes = (player as any).transferNotes || '';
+            const isTraded = status.toLowerCase().includes('traded') || transferNotes.toLowerCase().includes('trade');
 
             // Role-smart 3 metrics
             const statTriplet =
@@ -628,9 +633,20 @@ export default function SquadRosterSection({
                 <div className="space-y-4">
                   {/* Top Badge Bar (Clean Flex Wrap - Zero Overlap) */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${roleMeta.badgeClass}`}>
-                      {displayRoleLabel}
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${roleMeta.badgeClass}`}>
+                        {displayRoleLabel}
+                      </span>
+                      {isTraded ? (
+                        <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider">
+                          🔄 Traded
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">
+                          Retained 2027
+                        </span>
+                      )}
+                    </div>
 
                     <div className="flex items-center gap-1.5">
                       {player.isCaptain && (
@@ -725,9 +741,10 @@ export default function SquadRosterSection({
                 <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between gap-2 text-xs">
                   <span className="text-slate-400 font-medium truncate">
                     {fee ? (
-                      <>
-                        Fee: <strong className="text-emerald-400">{fee}</strong>
-                      </>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">2027 Valuation:</span>
+                        <strong className="text-emerald-400 font-black text-sm">{fee}</strong>
+                      </span>
                     ) : (
                       <>
                         Best: <strong className="text-slate-200">{stats.highest !== '—' ? stats.highest : stats.bestBowling}</strong>
@@ -755,6 +772,7 @@ export default function SquadRosterSection({
                 <tr>
                   <th className="py-3.5 px-4">Athlete</th>
                   <th className="py-3.5 px-3">Role</th>
+                  <th className="py-3.5 px-3 text-center">2027 Valuation</th>
                   <th className="py-3.5 px-2 text-center">Age</th>
                   <th className="py-3.5 px-3">Nation</th>
                   <th className="py-3.5 px-2 text-center">Caps</th>
@@ -773,6 +791,9 @@ export default function SquadRosterSection({
                   const playerAge = getPlayerAgeNumeric(player);
                   const stats = getPlayerLeagueStats(player, league);
                   const overseas = isOverseasPlayer(player.nationality);
+                  const tableFee = (player as any).transferFee || (player.auction?.fee ? String(player.auction.fee) : null);
+                  const status = (player.squadStatus || 'Retained').trim();
+                  const isTraded = status.toLowerCase().includes('traded') || String((player as any).transferNotes || '').toLowerCase().includes('trade');
 
                   return (
                     <tr
@@ -795,6 +816,17 @@ export default function SquadRosterSection({
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${roleMeta.badgeClass}`}>
                           {displayRoleLabel}
                         </span>
+                      </td>
+                      <td className="py-3.5 px-3 text-center">
+                        {tableFee ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+                            {tableFee}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] text-white/50 uppercase font-semibold">
+                            {isTraded ? 'Traded' : 'Retained'}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3.5 px-2 text-center text-slate-300">
                         {playerAge !== null ? `${playerAge}y` : '—'}

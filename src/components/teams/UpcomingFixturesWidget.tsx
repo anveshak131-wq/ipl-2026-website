@@ -1,13 +1,28 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, MapPin, Clock, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  ArrowRight,
+  Shield,
+  Sparkles,
+  TrendingUp,
+  AlertCircle,
+  History,
+  ChevronDown,
+  ChevronUp,
+  Swords
+} from 'lucide-react';
 import Link from 'next/link';
 import { Match, Team } from '@/types';
 import { api } from '@/lib/data';
 import CountdownTimer from '@/components/ui/CountdownTimer';
 import CustomEmoji from '@/components/emoji/CustomEmoji';
+import { resolveIpl2027Team } from '@/lib/admin/ipl2027Teams';
+import { getTeamH2HRecords } from '@/lib/iplH2HRecords';
 
 interface UpcomingFixturesWidgetProps {
   team: Team;
@@ -19,6 +34,10 @@ export default function UpcomingFixturesWidget({ team, matches: providedMatches,
   const [upcomingMatches, setUpcomingMatches] = useState<Match[]>([]);
   const [completedMatches, setCompletedMatches] = useState<Match[]>([]);
   const [isLoading, setIsLoading] = useState(!providedMatches);
+  const [showArchive, setShowArchive] = useState(false);
+
+  const team2027Meta = resolveIpl2027Team(team.id || team.shortName || team.name);
+  const h2hRecords = getTeamH2HRecords(team.shortName || team.id);
 
   useEffect(() => {
     if (providedMatches) {
@@ -135,23 +154,179 @@ export default function UpcomingFixturesWidget({ team, matches: providedMatches,
         </motion.div>
 
         {upcomingMatches.length === 0 ? (
-          <motion.div 
-            className="text-center py-16 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl border border-slate-700/50 backdrop-blur-xl"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-          >
+          <div className="space-y-6">
+            {/* 1. Official 2027 Schedule Status Hub */}
             <motion.div
-              animate={{ 
-                y: [0, -10, 0],
-                rotate: [0, 5, -5, 0]
-              }}
-              transition={{ duration: 3, repeat: Infinity }}
+              className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-950/20 via-slate-900/90 to-slate-950 p-6 md:p-8 backdrop-blur-2xl shadow-2xl"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
             >
-              <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+              <div className="absolute right-0 top-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+
+              <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div className="space-y-3 max-w-2xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                    </span>
+                    TATA IPL 2027 • Official Schedule Awaiting BCCI Release
+                  </div>
+
+                  <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    Season 2027 Matches Not Announced Yet
+                  </h3>
+
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    The Board of Control for Cricket in India (BCCI) and the IPL Governing Council will officially unveil the complete home and away fixture calendar following the upcoming Mega Auction. {team.name} is slated to contest 14 group stage encounters with 7 marquee fixtures at home.
+                  </p>
+                </div>
+
+                {/* Auction Readiness Card */}
+                {team2027Meta && (
+                  <div className="w-full md:w-auto shrink-0 bg-slate-900/90 border border-white/10 rounded-2xl p-5 shadow-xl space-y-3 min-w-[260px]">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                      <span className="text-xs uppercase font-bold text-white/50 tracking-wider">Mega Auction Purse</span>
+                      <span className="text-sm font-black text-emerald-400">{team2027Meta.remainingPurse}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <p className="text-white/50">Open Slots</p>
+                        <p className="text-base font-bold text-white">{team2027Meta.openSlots} available</p>
+                      </div>
+                      <div>
+                        <p className="text-white/50">Overseas Slots</p>
+                        <p className="text-base font-bold text-white">{team2027Meta.overseasSlotsOpen} open</p>
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                      <span>Core Retained:</span>
+                      <span className="font-bold text-white">{team2027Meta.retainedCount} players</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Venue expected note */}
+              <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-rose-400 shrink-0" />
+                  <span>
+                    Primary Home Fortress: <strong className="text-white">{team.homeGrounds?.[0] || 'Official Home Stadium'}</strong>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-amber-300 font-semibold">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Real-time live scores & ball-by-ball commentary will activate here on Match Day</span>
+                </div>
+              </div>
             </motion.div>
-            <p className="text-xl font-bold text-gray-400">No upcoming fixtures scheduled</p>
-            <p className="text-sm text-gray-500 mt-2">Check back soon for new matches</p>
-          </motion.div>
+
+            {/* 2. Lifetime Head-to-Head (H2H) Rival Matchup Matrix */}
+            {h2hRecords.length > 0 && (
+              <div className="rounded-3xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-6 md:p-8 space-y-6 shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 text-indigo-300">
+                      <Swords className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-black text-white">Lifetime Head-to-Head (H2H) Matrix</h4>
+                      <p className="text-xs text-slate-400">All-time IPL rivalry records ahead of the 2027 campaign</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white/60">
+                    9 Rival Franchises
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {h2hRecords.map((rec) => (
+                    <div
+                      key={rec.opponentShort}
+                      className="group rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/20 transition-all p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          {rec.opponentLogo ? (
+                            <img
+                              src={rec.opponentLogo}
+                              alt={rec.opponentShort}
+                              className="w-8 h-8 object-contain"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center font-black text-xs text-white">
+                              {rec.opponentShort}
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                              vs {rec.opponentShort}
+                            </p>
+                            <p className="text-[11px] text-white/50 truncate max-w-[140px]">{rec.opponentName}</p>
+                          </div>
+                        </div>
+                        {rec.rivalryTitle && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-amber-300 border border-amber-400/20">
+                            {rec.rivalryTitle}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center py-2 px-3 rounded-xl bg-black/30 border border-white/5">
+                        <div>
+                          <p className="text-[10px] uppercase font-bold text-white/40">Matches</p>
+                          <p className="text-sm font-black text-white">{rec.totalMatches}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase font-bold text-emerald-400">Wins</p>
+                          <p className="text-sm font-black text-emerald-400">{rec.wins}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase font-bold text-rose-400">Losses</p>
+                          <p className="text-sm font-black text-rose-400">{rec.losses}</p>
+                        </div>
+                      </div>
+
+                      {/* Win rate progress bar */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[11px]">
+                          <span className="text-white/60">Win Rate</span>
+                          <span className="font-bold text-white">{rec.winPercentage}%</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                            style={{ width: `${Math.max(rec.winPercentage, 4)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 3. Archived Past Season Fixtures Toggle */}
+            {completedMatches.length > 0 && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowArchive(!showArchive)}
+                  className="w-full flex items-center justify-between p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-white font-semibold text-sm"
+                >
+                  <div className="flex items-center gap-2">
+                    <History className="w-4 h-4 text-amber-400" />
+                    <span>Season 2026 Archived Matches & Scorecards ({completedMatches.length})</span>
+                  </div>
+                  {showArchive ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="space-y-4">
             {upcomingMatches.map((match, index) => {
@@ -276,14 +451,14 @@ export default function UpcomingFixturesWidget({ team, matches: providedMatches,
       </div>
 
       {/* Finished Matches (compact horizontal cards) */}
-      {completedMatches.length > 0 && (
-        <div>
+      {(upcomingMatches.length > 0 ? completedMatches.length > 0 : (showArchive && completedMatches.length > 0)) && (
+        <div className="pt-2 animate-fade-in">
           <h4 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center shadow-md">
               <CustomEmoji type="checkmark" size={18} />
             </div>
             <span className="bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent">
-              Finished Matches
+              {upcomingMatches.length === 0 ? 'Season 2026 Archived Matches' : 'Finished Matches'}
             </span>
           </h4>
 

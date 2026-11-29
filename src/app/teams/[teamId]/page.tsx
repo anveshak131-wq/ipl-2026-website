@@ -39,10 +39,10 @@ export async function generateMetadata(
     teams.find((t) => String(t.id) === slug || `team${String(t.id)}`.toLowerCase() === slug);
 
   if (team) {
-    const title = `${team.name} (${team.shortName}) | SportsUP18`;
+    const title = `${team.name} (${team.shortName}) - IPL 2027 Squad, Fixtures & Stats | SportsUP99`;
     const description =
       team.description ||
-      `Explore ${team.name} squad, fixtures, stats, and updates for IPL 2026 on SportsUP18.`;
+      `Explore official ${team.name} squad, contract fees, auction purse, projected XI, schedule, and Cricbuzz stats for TATA IPL 2027 on SportsUP99.`;
 
     return {
       title,
@@ -55,13 +55,13 @@ export async function generateMetadata(
     };
   }
 
-  const fallbackTitle = `Team ${slug.toUpperCase()} | SportsUP18`;
+  const fallbackTitle = `Team ${slug.toUpperCase()} - IPL 2027 | SportsUP99`;
   return {
     title: fallbackTitle,
-    description: `Explore team squad, fixtures, stats, and updates for IPL 2026 on SportsUP18.`,
+    description: `Explore team squad, contract valuations, fixtures, and stats for TATA IPL 2027 on SportsUP99.`,
     openGraph: {
       title: fallbackTitle,
-      description: `Explore team squad, fixtures, stats, and updates for IPL 2026 on SportsUP18.`,
+      description: `Explore team squad, contract valuations, fixtures, and stats for TATA IPL 2027 on SportsUP99.`,
     },
   };
 }
