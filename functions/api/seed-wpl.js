@@ -2,6 +2,7 @@
  * Cloudflare Pages Function to seed WPL-specific data
  * Run this to populate KV with WPL teams, players, and matches
  */
+import { requireAdminMutation } from '../_adminAuth.js';
 
 export const onRequest = async (context) => {
   const { request, env } = context;
@@ -16,6 +17,11 @@ export const onRequest = async (context) => {
 
   if (request.method !== 'GET') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  const auth = await requireAdminMutation(request, env, ['super_admin']);
+  if (!auth.authorized) {
+    return auth.response;
   }
 
   try {

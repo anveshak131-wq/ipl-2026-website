@@ -1,4 +1,6 @@
 // Cloudflare Pages Function: /api/moderation
+import { requireAdminMutation } from '../_adminAuth.js';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -70,6 +72,11 @@ export async function onRequest(context) {
 
     // PUT: Review item (hide, delete, approve, block user)
     if (request.method === 'PUT') {
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
+      }
+
       const { id, action, reason, adminId, bulkIds } = await request.json();
       let items = kv ? (await kv.get(KV_KEY, 'json')) || [] : [];
 
@@ -95,6 +102,11 @@ export async function onRequest(context) {
 
     // DELETE: Purge item
     if (request.method === 'DELETE') {
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
+      }
+
       const id = url.searchParams.get('id');
       let items = kv ? (await kv.get(KV_KEY, 'json')) || [] : [];
       items = items.filter(i => i.id !== id);

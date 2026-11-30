@@ -4,6 +4,7 @@
  * GET /api/restore-players?restoreAll=true
  * POST /api/restore-players (with JSON body of players array)
  */
+import { requireAdminMutation } from '../_adminAuth.js';
 
 export const onRequest = async (context) => {
   const { request, env } = context;
@@ -32,6 +33,11 @@ export const onRequest = async (context) => {
     
     // POST: Accept custom player dataset
     if (request.method === 'POST') {
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
+      }
+
       const body = await request.json();
       const playersToRestore = Array.isArray(body.players) ? body.players : [];
       
@@ -101,6 +107,11 @@ export const onRequest = async (context) => {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
+      }
+
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
       }
       
       // Comprehensive IPL Player Dataset (Real player names from IPL 2024)

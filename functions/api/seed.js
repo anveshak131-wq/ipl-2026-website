@@ -2,6 +2,7 @@
  * Cloudflare Pages Function to seed initial data
  * Run this once to populate KV with mock data
  */
+import { requireAdminMutation } from '../_adminAuth.js';
 
 export const onRequest = async (context) => {
   const { request, env } = context;
@@ -17,6 +18,11 @@ export const onRequest = async (context) => {
 
   if (request.method !== 'GET') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  const auth = await requireAdminMutation(request, env, ['super_admin']);
+  if (!auth.authorized) {
+    return auth.response;
   }
 
   try {

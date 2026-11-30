@@ -145,22 +145,27 @@ export default function WPLOpsLayout({
 
       const token = getStoredAdminToken();
 
-      try {
-        if (!token) {
-          setIsAuthenticated(true);
-          setUserRole("super_admin");
-          setIsLoading(false);
-          return;
-        }
-
-        setIsAuthenticated(true);
-        const fallbackRole = parseRoleFromToken(token);
-        if (fallbackRole) setUserRole(fallbackRole);
-      } catch {
-        console.log("localStorage not available");
-      } finally {
-        setIsLoading(false);
+      if (token) {
+        try {
+          const verifyResponse = await fetch(`/api/auth?action=verify&token=${encodeURIComponent(token)}`, {
+            cache: "no-store",
+          });
+          if (verifyResponse.ok) {
+            const verifyData = await verifyResponse.json();
+            if (verifyData.success && (verifyData.user?.role === 'admin' || verifyData.user?.role === 'super_admin')) {
+              setIsAuthenticated(true);
+              setUserRole(verifyData.user.role);
+              setIsLoading(false);
+              return;
+            }
+          }
+        } catch {}
       }
+
+      // If no valid session or token, user is unauthenticated
+      setIsAuthenticated(false);
+      setUserRole(null);
+      setIsLoading(false);
     };
 
     checkAuth();
@@ -183,6 +188,28 @@ export default function WPLOpsLayout({
     return (
       <div className="min-h-screen bg-[#07080E] flex items-center justify-center">
         <div className="text-white font-mono text-sm">Loading WPL Operations...</div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#07080E] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-[#0F131F] border border-white/10 rounded-2xl p-8 text-center shadow-2xl">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white font-bold text-2xl">
+            WPL
+          </div>
+          <h1 className="text-xl font-bold text-white mb-2">WPL Operations Console</h1>
+          <p className="text-slate-400 text-sm mb-6">
+            Admin authentication is required to access the WPL tournament management console.
+          </p>
+          <a
+            href="/api/admin/google/login?return_to=/ops/wpl/dashboard"
+            className="inline-flex items-center justify-center w-full px-6 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-semibold text-sm transition-all shadow-lg"
+          >
+            Sign in with Google Admin
+          </a>
+        </div>
       </div>
     );
   }

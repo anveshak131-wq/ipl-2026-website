@@ -1,4 +1,5 @@
-// Cloudflare Pages Function for Matches API (IPL & WPL Isolated, Zero External Imports)
+// Cloudflare Pages Function for Matches API (IPL & WPL Isolated)
+import { requireAdminMutation } from '../_adminAuth.js';
 
 const DEFAULT_WPL_2027_MATCHES = [
   { id: 'wpl-2027-m01', matchNumber: 1, dayNumber: 1, dayOfWeek: 'Thu', date: '2027-01-14', displayDate: '14 Jan 2027', time: '7:30 PM', homeTeam: 'Royal Challengers Bengaluru', homeTeamId: '14', homeShort: 'RCB', awayTeam: 'Mumbai Indians', awayTeamId: '13', awayShort: 'MI', venue: 'Vadodara', stage: 'League', status: 'upcoming', league: 'wpl' },
@@ -192,6 +193,12 @@ export async function onRequest(context) {
       }
       const normalized = Array.isArray(matches) ? matches.map(m => normalizeMatch(m, league)) : [];
       return new Response(JSON.stringify(normalized), { status: 200, headers: corsHeaders });
+    }
+
+    // Require verified admin authorization for mutations
+    const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+    if (!auth.authorized) {
+      return auth.response;
     }
 
     const body = await request.json().catch(() => ({}));

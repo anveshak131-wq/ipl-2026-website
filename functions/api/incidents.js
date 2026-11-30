@@ -1,4 +1,6 @@
 // Cloudflare Pages Function: /api/incidents
+import { requireAdminMutation } from '../_adminAuth.js';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -39,6 +41,12 @@ export async function onRequest(context) {
       };
 
       return new Response(JSON.stringify({ success: true, incidents, stats }), { headers: corsHeaders });
+    }
+
+    // Require admin privileges for mutating incidents
+    const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+    if (!auth.authorized) {
+      return auth.response;
     }
 
     // POST: Create incident or add comment

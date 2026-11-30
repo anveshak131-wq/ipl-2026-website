@@ -1,5 +1,6 @@
 import { fallbackIplPlayers } from "../data/comprehensivePlayers.js";
 import { fallbackWplPlayers } from "../data/wplPlayers.js";
+import { requireAdminMutation } from "../_adminAuth.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -156,6 +157,12 @@ export const onRequest = async (context) => {
           ...corsHeaders
         }
       });
+    }
+
+    // Require verified admin authorization for mutations
+    const auth = await requireAdminMutation(request, env, ['super_admin', 'admin', 'players_admin']);
+    if (!auth.authorized) {
+      return auth.response;
     }
 
     // -------------------------------------------------------------

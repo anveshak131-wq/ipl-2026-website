@@ -5,9 +5,12 @@ import {
   getCookieValue,
   isLegacyAdminLoginAllowed,
   isLegacyAdminSetupAllowed,
+  isLocalHost,
   sanitizeReturnTo,
+  shouldBypassAdminAuthForLocalDev,
   verifyAdminCsrfToken,
   verifyAdminSession,
+  verifyAdminTokenOrSession,
 } from './_adminAuth.js';
 
 /**
@@ -57,14 +60,36 @@ const PLAYERS_ADMIN_ALLOWED_API_PATHS = new Set([
   '/api/admin/logout',
 ]);
 
+// Admin API paths that mutate tournament data and require admin authentication
+const ADMIN_MUTATION_PATH_PREFIXES = [
+  '/api/matches',
+  '/api/players',
+  '/api/teams',
+  '/api/scorecards',
+  '/api/wpl-live-score/save',
+  '/api/ipl-live-score/save',
+  '/api/probable-11',
+  '/api/restore-players',
+  '/api/seed',
+  '/api/seed-wpl',
+  '/api/content',
+  '/api/moderation',
+  '/api/incidents',
+  '/api/scorecard-sync',
+  '/api/key-players',
+  '/api/coaches',
+  '/api/achievements',
+] as const;
+
 function isLegacyProbe(pathname: string): boolean {
   return LEGACY_SCAN_PROBES.some((probe) => pathname === probe || pathname.startsWith(`${probe}/`));
 }
 
-function isProtectedPath(pathname: string, env?: Record<string, unknown>): boolean {
-  if (pathname.startsWith("/ops/wpl") || pathname.startsWith("/api/wpl")) {
-    return false;
-  }
+function isAdminMutationPath(pathname: string): boolean {
+  return ADMIN_MUTATION_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
@@ -94,30 +119,6 @@ function legacyAdminApiDisabledMessage(pathname: string): string {
   }
 
   return 'Legacy admin setup is disabled in production. Enable it explicitly only for a controlled setup window.';
-}
-
-function isLocalHost(hostname: string): boolean {
-  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
-}
-
-function shouldBypassAdminAuthForLocalDev(env: Record<string, unknown>, url: URL): boolean {
-  const environment = getEnvString(env, ['ENVIRONMENT', 'NODE_ENV']).toLowerCase();
-  const disabled = getEnvString(env, ['ADMIN_AUTH_DISABLED', 'GOOGLE_ADMIN_AUTH_DISABLED']).toLowerCase() === 'true';
-  const localBypass = getEnvString(env, ['ADMIN_AUTH_LOCAL_BYPASS', 'GOOGLE_ADMIN_AUTH_LOCAL_BYPASS']);
-
-  if (environment === 'production') {
-    return false;
-  }
-
-  if (disabled) {
-    return true;
-  }
-
-  if (isLocalHost(url.hostname) && localBypass.toLowerCase() !== 'false') {
-    return true;
-  }
-
-  return false;
 }
 
 function isApiRequest(url: URL): boolean {
@@ -212,17 +213,43 @@ export const onRequest = async (context: any) => {
     return notFoundResponse();
   }
 
-  // 2. Allow non-protected paths (homepage, live scores, teams, matches)
-  if (!isProtectedPath(url.pathname)) {
-    const hasBearerAuth = Boolean(request.headers.get("authorization")?.startsWith("Bearer "));
-    if (isApiRequest(url) && isAdminWriteRequest(request) && hasAdminSessionCookie(request) && !hasBearerAuth) {
-      const session = await verifyAdminSession(request, safeEnv);
+  // 2. Intercept mutating API calls on tournament data (matches, players, teams, scorecards, live score)
+  const isMutatingGet =
+    request.method === 'GET' &&
+    (url.pathname === '/api/seed' ||
+      url.pathname === '/api/seed-wpl' ||
+      (url.pathname === '/api/restore-players' && url.searchParams.get('restoreAll') === 'true'));
 
-      if (session && !(await verifyAdminCsrfToken(request, safeEnv, session))) {
+  if (isApiRequest(url) && (isAdminWriteRequest(request) || isMutatingGet) && isAdminMutationPath(url.pathname)) {
+    // Check dev bypass
+    if (shouldBypassAdminAuthForLocalDev(safeEnv, url)) {
+      return context.next();
+    }
+
+    const authResult = await verifyAdminTokenOrSession(request, safeEnv);
+    if (!authResult.valid) {
+      return unauthorizedJson(authResult.error || 'Admin authentication required for mutations');
+    }
+
+    // If authenticated via cookie only (not bearer token), enforce CSRF token
+    if (authResult.provider === 'google_session' && !request.headers.get('authorization')) {
+      const csrfValid = await verifyAdminCsrfToken(request, safeEnv, authResult.session);
+      if (!csrfValid) {
         return forbiddenJson(`Missing or invalid ${ADMIN_CSRF_HEADER}`);
       }
     }
 
+    // Role restrictions: players_admin can only mutate players endpoints
+    if (authResult.role === 'players_admin' && !url.pathname.startsWith('/api/players')) {
+      return forbiddenJson('This account only has privileges to manage players');
+    }
+
+    const adminRequest = requestWithAdminHeaders(request, authResult);
+    return context.next(adminRequest);
+  }
+
+  // 3. Allow non-protected paths (homepage, live scores, teams, matches GET requests)
+  if (!isProtectedPath(url.pathname)) {
     return context.next();
   }
 

@@ -3,6 +3,8 @@
  * Handles GET, POST, PUT, DELETE for content management
  */
 
+import { requireAdminMutation } from '../_adminAuth.js';
+
 // Helper: parse JSON body
 async function getBody(request) {
   if (request.method === 'GET' || request.method === 'HEAD') {
@@ -13,15 +15,6 @@ async function getBody(request) {
   } catch {
     return null;
   }
-}
-
-// Helper: basic admin token check (presence of Bearer token)
-function verifyAdminToken(request) {
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return false;
-  }
-  return true;
 }
 
 // KV namespace (bound by wrangler.toml)
@@ -87,17 +80,9 @@ export const onRequest = async (context) => {
 
     // POST - create new content (admin only)
     if (request.method === 'POST') {
-      if (!verifyAdminToken(request)) {
-        return new Response(
-          JSON.stringify({ error: 'Unauthorized' }),
-          {
-            status: 401,
-            headers: {
-              'Content-Type': 'application/json',
-              ...corsHeaders,
-            },
-          }
-        );
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
       }
 
       const body = await getBody(request);
@@ -167,17 +152,9 @@ export const onRequest = async (context) => {
 
     // PUT - update content (admin only)
     if (request.method === 'PUT') {
-      if (!verifyAdminToken(request)) {
-        return new Response(
-          JSON.stringify({ error: 'Unauthorized' }),
-          {
-            status: 401,
-            headers: {
-              'Content-Type': 'application/json',
-              ...corsHeaders,
-            },
-          }
-        );
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
       }
 
       const body = await getBody(request);
@@ -252,17 +229,9 @@ export const onRequest = async (context) => {
 
     // DELETE - remove content (admin only)
     if (request.method === 'DELETE') {
-      if (!verifyAdminToken(request)) {
-        return new Response(
-          JSON.stringify({ error: 'Unauthorized' }),
-          {
-            status: 401,
-            headers: {
-              'Content-Type': 'application/json',
-              ...corsHeaders,
-            },
-          }
-        );
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
       }
 
       const url = new URL(request.url);

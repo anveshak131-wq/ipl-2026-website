@@ -3,6 +3,7 @@
  * GET /api/probable-11?teamId=rcb
  * POST /api/probable-11 (Admin updates projected 11)
  */
+import { requireAdminMutation } from '../_adminAuth.js';
 
 const CANONICAL_PROBABLE_11 = {
   '1': {
@@ -191,25 +192,9 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   try {
-    const authHeader = context.request.headers.get('Authorization');
-    // Verify token if present
-    if (authHeader && context.env?.SPORTS_KV) {
-      const token = authHeader.replace('Bearer ', '').trim();
-      const userToken = await context.env.SPORTS_KV.get(`token:${token}`);
-      if (userToken) {
-        let tokenData;
-        try {
-          tokenData = JSON.parse(userToken);
-        } catch {
-          tokenData = { role: 'admin' };
-        }
-        if (tokenData.role !== 'admin' && tokenData.role !== 'super_admin') {
-          return new Response(JSON.stringify({ error: 'Admin access required' }), {
-            status: 403,
-            headers: { 'Content-Type': 'application/json' },
-          });
-        }
-      }
+    const auth = await requireAdminMutation(context.request, context.env, ['super_admin', 'admin']);
+    if (!auth.authorized) {
+      return auth.response;
     }
 
     const payload = await context.request.json();

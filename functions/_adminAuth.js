@@ -616,3 +616,175 @@ export function htmlError(message, status = 400, headers = {}) {
     },
   );
 }
+
+export function isLocalHost(hostname) {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+}
+
+export function shouldBypassAdminAuthForLocalDev(env, url) {
+  const environment = getEnvString(env, ['ENVIRONMENT', 'NODE_ENV']).toLowerCase();
+  const disabled = getEnvString(env, ['ADMIN_AUTH_DISABLED', 'GOOGLE_ADMIN_AUTH_DISABLED']).toLowerCase() === 'true';
+  const localBypass = getEnvString(env, ['ADMIN_AUTH_LOCAL_BYPASS', 'GOOGLE_ADMIN_AUTH_LOCAL_BYPASS']);
+
+  if (environment === 'production') {
+    return false;
+  }
+
+  if (disabled) {
+    return true;
+  }
+
+  if (url && isLocalHost(url.hostname) && localBypass.toLowerCase() !== 'false') {
+    return true;
+  }
+
+  return false;
+}
+
+export async function verifyAdminTokenOrSession(request, env) {
+  const safeEnv = env || {};
+  let url = null;
+  try {
+    url = new URL(request.url);
+  } catch {}
+
+  // 1. Local dev bypass check
+  if (url && shouldBypassAdminAuthForLocalDev(safeEnv, url)) {
+    return {
+      valid: true,
+      email: DEFAULT_ADMIN_EMAIL,
+      role: 'super_admin',
+      provider: 'local_dev',
+    };
+  }
+
+  // 2. Try Google session cookie verification
+  try {
+    const session = await verifyAdminSession(request, safeEnv);
+    if (session && session.email && isAllowedAdminEmail(safeEnv, session.email)) {
+      return {
+        valid: true,
+        email: session.email,
+        role: session.role || 'admin',
+        session,
+        provider: 'google_session',
+      };
+    }
+  } catch {
+    // Proceed to Bearer check
+  }
+
+  // 3. Try Bearer token extraction
+  const authHeader = request.headers.get('Authorization') || request.headers.get('authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return { valid: false, error: 'Unauthorized: Missing valid session cookie or Bearer token' };
+  }
+
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token || token.toLowerCase() === 'null' || token.toLowerCase() === 'undefined') {
+    return { valid: false, error: 'Unauthorized: Invalid token format' };
+  }
+
+  // Check token against KV
+  const kv = getAuthKV(safeEnv);
+  if (!kv) {
+    return { valid: false, error: 'Database unavailable for token verification' };
+  }
+
+  try {
+    const tokenValue = await kv.get(`token:${token}`);
+    if (!tokenValue) {
+      return { valid: false, error: 'Unauthorized: Invalid or expired admin token' };
+    }
+
+    let email = null;
+    let role = null;
+
+    if (tokenValue.trim().startsWith('{')) {
+      try {
+        const parsed = JSON.parse(tokenValue);
+        email = parsed.email;
+        role = parsed.role;
+      } catch {
+        email = tokenValue;
+      }
+    } else {
+      email = tokenValue;
+    }
+
+    if (!email || !isAllowedAdminEmail(safeEnv, email)) {
+      return { valid: false, error: 'Unauthorized: Account not permitted' };
+    }
+
+    const userRaw = await kv.get(`user:${email.toLowerCase()}`);
+    if (userRaw) {
+      try {
+        const user = JSON.parse(userRaw);
+        if (user.isBlocked) {
+          return { valid: false, error: 'Unauthorized: Admin account is blocked' };
+        }
+        if (user.role) role = user.role;
+      } catch {}
+    }
+
+    const effectiveRole = getAdminRoleForEmail(safeEnv, email, role || 'admin');
+    return {
+      valid: true,
+      email,
+      role: effectiveRole,
+      provider: 'bearer_token',
+    };
+  } catch (err) {
+    return { valid: false, error: err.message || 'Token verification failed' };
+  }
+}
+
+export async function requireAdminMutation(request, env, allowedRoles = ADMIN_ROLES) {
+  const result = await verifyAdminTokenOrSession(request, env);
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': `Content-Type, Authorization, ${ADMIN_CSRF_HEADER}`,
+  };
+
+  if (!result.valid) {
+    return {
+      authorized: false,
+      response: new Response(JSON.stringify({ error: result.error || 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      }),
+    };
+  }
+
+  // Check role authorization
+  const rolesSet = allowedRoles instanceof Set ? allowedRoles : new Set(allowedRoles);
+  if (!rolesSet.has(result.role)) {
+    return {
+      authorized: false,
+      response: new Response(JSON.stringify({ error: 'Forbidden: Insufficient privileges' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      }),
+    };
+  }
+
+  // If authenticated via cookie only (not bearer token), enforce CSRF token
+  if (result.provider === 'google_session' && !request.headers.get('authorization')) {
+    const csrfValid = await verifyAdminCsrfToken(request, env || {}, result.session);
+    if (!csrfValid) {
+      return {
+        authorized: false,
+        response: new Response(JSON.stringify({ error: `Forbidden: Missing or invalid ${ADMIN_CSRF_HEADER}` }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }),
+      };
+    }
+  }
+
+  return {
+    authorized: true,
+    user: result,
+  };
+}

@@ -5,21 +5,13 @@
 
 import { appendAdminAuditLog } from '../../_adminActivity.js';
 import { validateScorecardForPublish } from '../../_scorecardValidation.js';
+import { requireAdminMutation } from '../../../_adminAuth.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
-
-// Helper: basic admin token check
-function verifyAdminToken(request) {
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return false;
-  }
-  return true;
-}
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -33,11 +25,9 @@ export async function onRequest(context) {
   try {
     // PUT publish scorecard
     if (request.method === 'PUT') {
-      if (!verifyAdminToken(request)) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
       }
 
       const existingData = await env.IPL_CACHE.get(`scorecard_${scorecardId}`);

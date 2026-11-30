@@ -3,6 +3,7 @@
  * Handles GET (list all) and POST (create new) operations
  * Individual scorecard operations are handled by [id].js
  */
+import { requireAdminMutation } from '../_adminAuth.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -48,15 +49,6 @@ function getScorecardTimestamp(scorecard) {
     if (!Number.isNaN(t)) return t;
   }
   return 0;
-}
-
-// Helper: basic admin token check (presence of Bearer token)
-function verifyAdminToken(request) {
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return false;
-  }
-  return true;
 }
 
 // Helper: generate unique ID
@@ -162,11 +154,9 @@ export async function onRequest(context) {
 
     // POST new scorecard
     if (request.method === 'POST') {
-      if (!verifyAdminToken(request)) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
+      const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+      if (!auth.authorized) {
+        return auth.response;
       }
 
       const data = await request.json();

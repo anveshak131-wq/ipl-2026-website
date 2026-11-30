@@ -1,3 +1,5 @@
+import { requireAdminMutation } from '../../_adminAuth.js';
+
 // GET /api/wpl-live-score/save: return table data (optionally per match)
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -21,6 +23,11 @@ export async function onRequestGet(context) {
 }
 // Cloudflare Pages Function API route for saving WPL live score rows to KV
 export const onRequestPost = async ({ request, env }) => {
+  const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
   const KV = env.SPORTS_KV;
   if (!KV) {
     return new Response(JSON.stringify({ error: 'SPORTS_KV binding missing in env' }), { status: 500 });

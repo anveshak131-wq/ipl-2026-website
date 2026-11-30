@@ -1,5 +1,6 @@
 // Teams API (Cloudflare Pages Function)
 // Persists team edits from the admin panel in KV (env.IPL_CACHE, key: "teams").
+import { requireAdminMutation } from '../_adminAuth.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -643,10 +644,10 @@ export async function onRequest(context) {
     return json(responseTeams, 200, { 'X-Teams-Source': source });
   }
 
-  // Admin-only mutations (basic bearer presence check).
-  const token = getBearerToken(request);
-  if (!token) {
-    return json({ error: 'Unauthorized' }, 401);
+  // Admin-only mutations (verified token or session check)
+  const auth = await requireAdminMutation(request, env, ['super_admin', 'admin']);
+  if (!auth.authorized) {
+    return auth.response;
   }
   if (!env || !env.IPL_CACHE) {
     return json(

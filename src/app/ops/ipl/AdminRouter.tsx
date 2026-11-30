@@ -95,32 +95,8 @@ export default function AdminRouter() {
           setIsLoading(false);
         } catch (error) {
           console.error('Auth verification error:', error);
-          // If API call fails, try to validate token format as fallback
-          try {
-            // Parse token to see if it's a valid base64 admin token
-            const tokenPayload = JSON.parse(atob(token));
-            if (tokenPayload.role === 'admin' || tokenPayload.role === 'super_admin' || tokenPayload.role === 'players_admin') {
-              setUserRole(tokenPayload.role);
-              
-              // For players_admin, restrict to players pages only even in fallback
-              const allowedPlayersPages = [
-                '/ops/ipl/players',
-                '/ops/ipl/batting-stats',
-                '/ops/ipl/bowling-stats'
-              ];
-              if (tokenPayload.role === 'players_admin' && !allowedPlayersPages.includes(pathname)) {
-                router.push('/ops/ipl/players');
-                setIsLoading(false);
-                return;
-              }
-              
-              setIsAuthenticated(true);
-              setIsLoading(false);
-              return;
-            }
-          } catch {
-            // Token is not valid base64, continue to redirect
-          }
+          localStorage.removeItem('adminToken');
+          localStorage.removeItem('auth_token');
           
           const isLoginPage = pathname === '/ops/ipl' || pathname === '/ops/ipl/' || pathname === '/ops/ipl/setup';
           if (!isLoginPage) {
