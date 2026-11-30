@@ -737,7 +737,7 @@ function ContentManager({
                               <option value="">No match linked</option>
                               {matches.map((match) => (
                                 <option key={match.id} value={match.id}>
-                                  {match.team1.shortName} vs {match.team2.shortName}  b7 {match.date} {match.time}
+                                  {match.team1.shortName} vs {match.team2.shortName} b7 {match.date} {match.time}
                                 </option>
                               ))}
                             </select>

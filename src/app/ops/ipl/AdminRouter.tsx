@@ -186,7 +186,6 @@ export default function AdminRouter() {
       return <AdminLegalPage />;
     } else if (pathname === '/ops/ipl/engagement') {
       return <AdminEngagement />;
-      return <AdminTestLiveScore />;
     } else if (pathname === '/ops/ipl/key-players') {
       return <AdminKeyPlayers />;
     } else if (pathname === '/ops/ipl/playing-11') {

@@ -402,6 +402,18 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'A',
       },
       {
+        href: '/ops/ipl/coaches',
+        label: 'Coaches',
+        icon: renderIconFromType('coaches'),
+        group: 'Main',
+      },
+      {
+        href: '/ops/ipl/key-players',
+        label: 'Key Players',
+        icon: renderIconFromType('key-players'),
+        group: 'Main',
+      },
+      {
         href: '/ops/ipl/batting-stats',
         label: 'Batting Stats',
         icon: (
@@ -717,6 +729,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         '/ops/ipl/players',
         '/ops/ipl/achievements',
         '/ops/ipl/coaches',
+        '/ops/ipl/key-players',
       ]),
       Content: pick([
         '/ops/ipl/content',
