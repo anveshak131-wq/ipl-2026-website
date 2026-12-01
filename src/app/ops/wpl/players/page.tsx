@@ -3,9 +3,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search, Plus, RefreshCw, Trash2, Edit2, Shield, Download,
-  ExternalLink, Sparkles, User, Check, X, ChevronDown, ChevronUp, BarChart2, RotateCcw
+  ExternalLink, Link2Off, Sparkles, User, Check, X, ChevronDown, ChevronUp, BarChart2, RotateCcw
 } from 'lucide-react';
 import { adminFetchWithCsrfRetry } from '@/lib/admin/csrf';
+import { getCricbuzzProfileUrl } from '@/lib/admin/cricbuzzLink';
 import WplPlayersExportStudio from '@/components/admin/wpl/WplPlayersExportStudio';
 
 interface Player {
@@ -746,6 +747,7 @@ export default function WplPlayersCleanOpsPage() {
               const bowlStats = player.careerStats?.bowling || {};
               const hasStats = Object.keys(batStats).length > 0 || Object.keys(bowlStats).length > 0;
               const cardFormats = ['Test', 'ODI', 'T20', 'WPL'];
+              const cricbuzzHref = getCricbuzzProfileUrl(player);
 
               return (
                 <div
@@ -894,16 +896,28 @@ export default function WplPlayersCleanOpsPage() {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                    {player.cricbuzzUrl ? (
+                    {cricbuzzHref ? (
                       <a
-                        href={player.cricbuzzUrl}
+                        href={cricbuzzHref}
                         target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] text-slate-400 hover:text-cyan-400 flex items-center gap-1 transition-colors"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors"
+                        title={`Open Cricbuzz profile: ${cricbuzzHref}`}
                       >
-                        <ExternalLink className="w-3.5 h-3.5" /> Cricbuzz
+                        <ExternalLink className="w-3 h-3" />
+                        <span>CB Linked</span>
                       </a>
-                    ) : <span />}
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(player)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-2.5 py-1 text-[11px] font-bold text-orange-300 border border-orange-500/30 hover:bg-orange-500/25 transition-colors"
+                        title="No Cricbuzz link — click to edit & fetch"
+                      >
+                        <Link2Off className="w-3 h-3" />
+                        <span>No Cricbuzz</span>
+                      </button>
+                    )}
 
                     <div className="flex items-center gap-1.5">
                       <button

@@ -9,8 +9,11 @@ import {
   Trash2,
   Plane,
   UserPlus,
+  ExternalLink,
+  Link2Off,
 } from 'lucide-react';
 import { resolveIpl2027Team } from '@/lib/admin/ipl2027Teams';
+import { getCricbuzzProfileUrl } from '@/lib/admin/cricbuzzLink';
 import PlayerMonogramAvatar from '@/components/admin/players/PlayerMonogramAvatar';
 
 export interface Player2027CardProps {
@@ -93,6 +96,7 @@ export const Player2027Card = React.memo(function Player2027Card({
   const avg = (player as any).careerStats?.batting?.IPL?.Avg || player.stats?.average || player.stats?.battingAverage || 0;
   const sr = (player as any).careerStats?.batting?.IPL?.SR || player.stats?.strikeRate || player.stats?.battingStrikeRate || 0;
   const econ = (player as any).careerStats?.bowling?.IPL?.Econ || player.stats?.economy || 0;
+  const cricbuzzHref = getCricbuzzProfileUrl(player);
 
   return (
     <article
@@ -181,11 +185,34 @@ export const Player2027Card = React.memo(function Player2027Card({
             </div>
           </div>
 
-          {/* Cricket Role Tag */}
-          <div className="mb-3 flex items-center gap-1.5">
+          {/* Cricket Role & Cricbuzz Link Tag */}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5">
             <span className="rounded-lg bg-white/5 px-2.5 py-1 text-xs font-semibold text-white/80 border border-white/5">
               {player.role || 'Batsman'}
             </span>
+            {cricbuzzHref ? (
+              <a
+                href={cricbuzzHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2 py-1 text-[11px] font-bold text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors"
+                title={`Open Cricbuzz profile: ${cricbuzzHref}`}
+              >
+                <ExternalLink className="w-3 h-3" />
+                <span>CB Linked</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onEdit(player)}
+                className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-2 py-1 text-[11px] font-bold text-orange-300 border border-orange-500/30 hover:bg-orange-500/25 transition-colors"
+                title="No Cricbuzz link — click to edit & fetch"
+              >
+                <Link2Off className="w-3 h-3" />
+                <span>No Cricbuzz</span>
+              </button>
+            )}
           </div>
 
           {/* Key Stats Grid */}

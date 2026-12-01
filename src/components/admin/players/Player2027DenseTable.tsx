@@ -3,8 +3,9 @@
 import React, { useState, useMemo } from 'react';
 import type { Player, Team } from '@/types';
 import FlagImage from '@/components/ui/FlagImage';
-import { Table2, ChevronUp, ChevronDown, Eye, Edit2, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Table2, Eye, Edit2, Trash2, ChevronLeft, ChevronRight, ExternalLink, Link2Off } from 'lucide-react';
 import { resolveIpl2027Team } from '@/lib/admin/ipl2027Teams';
+import { getCricbuzzProfileUrl } from '@/lib/admin/cricbuzzLink';
 import PlayerMonogramAvatar from '@/components/admin/players/PlayerMonogramAvatar';
 
 interface Player2027DenseTableProps {
@@ -66,6 +67,9 @@ export default function Player2027DenseTable({
       } else if (sortField === 'role') {
         aVal = (a.role || '').toLowerCase();
         bVal = (b.role || '').toLowerCase();
+      } else if (sortField === 'cricbuzz') {
+        aVal = getCricbuzzProfileUrl(a) ? 1 : 0;
+        bVal = getCricbuzzProfileUrl(b) ? 1 : 0;
       }
 
       if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
@@ -163,6 +167,12 @@ export default function Player2027DenseTable({
               >
                 Wkts {sortField === 'wickets' && (sortOrder === 'asc' ? '▲' : '▼')}
               </th>
+              <th
+                onClick={() => handleSort('cricbuzz')}
+                className="py-3 px-4 cursor-pointer hover:text-white"
+              >
+                Cricbuzz {sortField === 'cricbuzz' && (sortOrder === 'asc' ? '▲' : '▼')}
+              </th>
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
@@ -173,6 +183,7 @@ export default function Player2027DenseTable({
               const wickets = (player as any).careerStats?.bowling?.IPL?.Wkts || player.stats?.wickets || 0;
               const status = player.squadStatus || 'Retained';
               const transferFee = (player as any).transferFee || '';
+              const cricbuzzHref = getCricbuzzProfileUrl(player);
 
               return (
                 <tr key={player.id} className="hover:bg-white/[0.03] transition-colors">
@@ -210,6 +221,30 @@ export default function Player2027DenseTable({
                   </td>
                   <td className="py-3 px-4 text-center font-black text-[#f2d39a]">{runs}</td>
                   <td className="py-3 px-4 text-center font-black text-[#a8e9ef]">{wickets}</td>
+                  <td className="py-3 px-4">
+                    {cricbuzzHref ? (
+                      <a
+                        href={cricbuzzHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors whitespace-nowrap"
+                        title={`Open Cricbuzz profile: ${cricbuzzHref}`}
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        <span>CB Linked</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(player)}
+                        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30 hover:bg-orange-500/25 transition-colors whitespace-nowrap"
+                        title="No Cricbuzz link — click to edit & fetch"
+                      >
+                        <Link2Off className="w-3 h-3" />
+                        <span>No Cricbuzz</span>
+                      </button>
+                    )}
+                  </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
