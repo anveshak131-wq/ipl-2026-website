@@ -21,16 +21,26 @@ export default function TeamNewsFeed({ team, maxItems = 5 }: TeamNewsFeedProps) 
     const fetchNews = async () => {
       try {
         const allNews = await api.getNews();
-        // Filter news related to this team (by team name or shortName in title/summary)
+        const nameLower = team.name.toLowerCase();
+        const shortLower = team.shortName.toLowerCase();
+        // Match only news articles specifically referencing this franchise
         const teamNews = allNews
-          .filter(
-            (item) =>
-              item.title.toLowerCase().includes(team.name.toLowerCase()) ||
-              item.title.toLowerCase().includes(team.shortName.toLowerCase()) ||
-              item.summary?.toLowerCase().includes(team.name.toLowerCase()) ||
-              item.summary?.toLowerCase().includes(team.shortName.toLowerCase()) ||
-              item.category === 'team'
-          )
+          .filter((item) => {
+            const titleLower = (item.title || '').toLowerCase();
+            const summaryLower = (item.summary || '').toLowerCase();
+            const contentLower = (item.content || '').toLowerCase();
+            const explicitTeamMatch =
+              (item as any).teamId === team.id ||
+              (Array.isArray((item as any).teamIds) && (item as any).teamIds.includes(team.id));
+            return (
+              explicitTeamMatch ||
+              titleLower.includes(nameLower) ||
+              titleLower.includes(shortLower) ||
+              summaryLower.includes(nameLower) ||
+              summaryLower.includes(shortLower) ||
+              contentLower.includes(nameLower)
+            );
+          })
           .slice(0, maxItems);
         setNews(teamNews);
       } catch (error) {

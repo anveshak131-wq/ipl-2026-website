@@ -17,7 +17,11 @@ import {
   Clock,
   History,
   Check,
+  Share2,
+  Download,
 } from 'lucide-react';
+import { copyTextToClipboard } from '@/lib/clipboard';
+import { downloadPlayingXISummaryImage } from '@/lib/exportPlayingXICard';
 import {
   resolveIpl2027Team,
   IPL_2027_TEAMS,
@@ -63,6 +67,7 @@ export default function PitchFormationView({
 
   // Persisted Probable 11 config from Cloudflare KV / API
   const [persistedConfig, setPersistedConfig] = useState<TeamProbable11Config>(canonicalSeed);
+  const [copiedXILink, setCopiedXILink] = useState(false);
 
   // Fetch persisted probable 11 on mount or when team changes
   useEffect(() => {
@@ -508,6 +513,37 @@ export default function PitchFormationView({
     );
   };
 
+  const handleShareXILink = async () => {
+    if (typeof window === 'undefined') return;
+    const shortLower = (metaTeam?.shortName || selectedTeamId || 'rcb').toLowerCase();
+    const shareUrl = `${window.location.origin}/teams/${encodeURIComponent(shortLower)}?tab=tactics`;
+    const ok = await copyTextToClipboard(shareUrl);
+    if (ok) {
+      setCopiedXILink(true);
+      setTimeout(() => setCopiedXILink(false), 2000);
+    }
+  };
+
+  const handleDownloadXICard = () => {
+    const shortName = metaTeam?.shortName || 'IPL';
+    const teamName = metaTeam?.name || 'IPL Franchise';
+    const modeLabel =
+      formationMode === 'last-match' && lastMatchData
+        ? `Previous Match XI vs ${lastMatchData.opponentName}`
+        : 'Projected Playing XI · IPL 2027';
+
+    downloadPlayingXISummaryImage({
+      teamName,
+      teamShortName: shortName,
+      primaryColor: metaTeam?.primaryColor,
+      secondaryColor: metaTeam?.secondaryColor,
+      modeLabel,
+      playing11,
+      impactPlayer,
+      overseasCount: xiOverseasCount,
+    });
+  };
+
   return (
     <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 p-6 shadow-2xl relative overflow-hidden space-y-6">
       {/* Pitch Header & Mode Toggles */}
@@ -619,8 +655,44 @@ export default function PitchFormationView({
             </div>
           )}
 
-          {/* BCCI Playing XI Overseas Compliance Chip */}
-          <div className="flex items-center gap-1.5">
+          {/* Share & Compliance Chips */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!isAll && !isPool && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleShareXILink}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                    copiedXILink
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                      : 'bg-white/5 hover:bg-white/10 text-white/80 hover:text-white border-white/10'
+                  }`}
+                  title="Copy direct link to this Playing XI & Tactics tab"
+                >
+                  {copiedXILink ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Link Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5 text-sky-400" />
+                      <span>Share XI Link</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadXICard}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white/80 hover:text-white transition-all cursor-pointer"
+                  title="Download a clean Playing XI summary image"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#f2d39a]" />
+                  <span>Download XI Card</span>
+                </button>
+              </>
+            )}
+
             <div
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold ${
                 isOverseasCompliant

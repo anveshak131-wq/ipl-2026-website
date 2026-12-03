@@ -43,8 +43,15 @@ export default function PlayerDetailClient({ playerId }: PlayerDetailClientProps
   useEffect(() => {
     const load = async () => {
       try {
-        const players = await api.getPlayers();
-        const found = players.find((p) => p.id === playerId);
+        const targetId = decodeURIComponent(String(playerId || '')).trim();
+        const iplPlayers = await api.getPlayers(undefined, 'ipl');
+        let found = iplPlayers.find((p) => String(p.id) === targetId);
+
+        if (!found) {
+          const wplPlayers = await api.getPlayers(undefined, 'wpl').catch(() => []);
+          found = wplPlayers.find((p) => String(p.id) === targetId);
+        }
+
         if (!found) {
           setPlayer(null);
           setIsLoading(false);
@@ -53,8 +60,13 @@ export default function PlayerDetailClient({ playerId }: PlayerDetailClientProps
         setPlayer(found);
 
         try {
-          const teams = await api.getTeams();
-          const t = teams.find((team) => team.id === found.teamId) || null;
+          const targetLeague = found.league || 'ipl';
+          const teams = await api.getTeams(targetLeague);
+          const norm = (v: unknown) => String(v || '').replace(/^team/i, '').trim();
+          const t =
+            teams.find((team) => norm(team.id) === norm(found!.teamId)) ||
+            teams.find((team) => found!.teamShortName && team.shortName?.toLowerCase() === found!.teamShortName.toLowerCase()) ||
+            null;
           setTeam(t);
         } catch (e) {
           console.error('Failed to fetch team for player detail:', e);

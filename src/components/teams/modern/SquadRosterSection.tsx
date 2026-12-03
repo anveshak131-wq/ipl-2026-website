@@ -84,6 +84,21 @@ export default function SquadRosterSection({
 
   const [spotlightPlayer, setSpotlightPlayer] = useState<any | null>(null);
   const [modalPlayerIndex, setModalPlayerIndex] = useState<number | null>(null);
+  const [hasResolvedInitialPlayer, setHasResolvedInitialPlayer] = useState(false);
+
+  const syncPlayerQueryParam = (player: any | null) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (player?.id !== undefined && player?.id !== null && String(player.id).trim() !== '') {
+      url.searchParams.set('player', String(player.id));
+    } else {
+      url.searchParams.delete('player');
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  };
 
   const getKeyRoleBadges = (player: any): string[] => {
     if (!keyPlayersConfig || !player?.id) return [];
@@ -162,6 +177,29 @@ export default function SquadRosterSection({
     });
   }, [players, roleFilter, onlyOverseas, searchQuery, sortBy, league]);
 
+  // Auto-open player modal if ?player= query parameter is present
+  useEffect(() => {
+    if (hasResolvedInitialPlayer || !players || players.length === 0 || typeof window === 'undefined') {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const playerParam = params.get('player');
+    if (playerParam) {
+      const q = playerParam.trim().toLowerCase();
+      const idx = filteredPlayers.findIndex(
+        (p) =>
+          String(p.id).toLowerCase() === q ||
+          String(p.name || '').toLowerCase() === q ||
+          String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '-') === q
+      );
+      if (idx >= 0) {
+        setSpotlightPlayer(filteredPlayers[idx]);
+        setModalPlayerIndex(idx);
+      }
+    }
+    setHasResolvedInitialPlayer(true);
+  }, [players, filteredPlayers, hasResolvedInitialPlayer]);
+
   const activeModalPlayer =
     modalPlayerIndex !== null && modalPlayerIndex >= 0 && modalPlayerIndex < filteredPlayers.length
       ? filteredPlayers[modalPlayerIndex]
@@ -173,6 +211,7 @@ export default function SquadRosterSection({
       (p) => (p.id && p.id === player.id) || p.name === player.name
     );
     setModalPlayerIndex(idx >= 0 ? idx : 0);
+    syncPlayerQueryParam(player);
   };
 
   const cycleSpotlight = (dir: -1 | 1) => {
@@ -861,7 +900,10 @@ export default function SquadRosterSection({
       <PlayerProfileModal
         player={activeModalPlayer}
         isOpen={Boolean(activeModalPlayer)}
-        onClose={() => setModalPlayerIndex(null)}
+        onClose={() => {
+          setModalPlayerIndex(null);
+          syncPlayerQueryParam(null);
+        }}
         league={league}
         teamName={teamName}
         teamShortName={teamShortName}
@@ -871,12 +913,20 @@ export default function SquadRosterSection({
         hasPrev={modalPlayerIndex !== null && modalPlayerIndex > 0}
         hasNext={modalPlayerIndex !== null && modalPlayerIndex < filteredPlayers.length - 1}
         onPrev={() =>
-          setModalPlayerIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev))
+          setModalPlayerIndex((prev) => {
+            if (prev === null || prev <= 0) return prev;
+            const nextIdx = prev - 1;
+            syncPlayerQueryParam(filteredPlayers[nextIdx]);
+            return nextIdx;
+          })
         }
         onNext={() =>
-          setModalPlayerIndex((prev) =>
-            prev !== null && prev < filteredPlayers.length - 1 ? prev + 1 : prev
-          )
+          setModalPlayerIndex((prev) => {
+            if (prev === null || prev >= filteredPlayers.length - 1) return prev;
+            const nextIdx = prev + 1;
+            syncPlayerQueryParam(filteredPlayers[nextIdx]);
+            return nextIdx;
+          })
         }
       />
     </div>

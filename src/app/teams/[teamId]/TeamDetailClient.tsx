@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import SmartDescription from '@/components/teams/SmartDescription';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Navbar from '@/components/layout/Navbar';
@@ -15,14 +16,16 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import AuroraBackground from '@/components/ui/AuroraBackground';
 import TeamAuroraBackground from '@/components/ui/TeamAuroraBackground';
 import IPLLogo from '@/components/ui/IPLLogo';
-import AnimatedSection from '@/components/ui/AnimatedSection';
 import CustomEmoji from '@/components/emoji/CustomEmoji';
 import UpcomingFixturesWidget from '@/components/teams/UpcomingFixturesWidget';
 import TeamNewsFeed from '@/components/teams/TeamNewsFeed';
 import SocialMediaLinks from '@/components/teams/SocialMediaLinks';
 import TeamHistoryTimeline from '@/components/teams/TeamHistoryTimeline';
 import TrophyShowcaseGallery from '@/components/teams/TrophyShowcaseGallery';
-import { Calendar, Filter } from 'lucide-react';
+import TeamQuickSwitcher from '@/components/teams/TeamQuickSwitcher';
+import TeamH2HMatrix from '@/components/teams/TeamH2HMatrix';
+import TeamScorecardModal from '@/components/teams/TeamScorecardModal';
+import { ArrowUpDown, Award, Radio, ArrowRight } from 'lucide-react';
 import { api } from '@/lib/data';
 import { 
   UsersIcon, 
@@ -35,9 +38,8 @@ import {
   CricketBatIcon,
   TrophyIcon
 } from '@/components/ui/CustomIcons';
-import { AchievementEntry, Team, Player, CoachingStaff, KeyPlayers, Match, Trophy } from '@/types';
+import { AchievementEntry, Team, Player, CoachingStaff, KeyPlayers, Match } from '@/types';
 import {
-  PlayerCardProps,
   KeyPlayersSectionProps,
   StatsTabProps,
   AboutTabProps,
@@ -50,7 +52,6 @@ import { getAnimatedLogoPath, getLogoPath } from '@/lib/logoUtils';
 import { SEASON_YEAR } from '@/lib/season';
 import RCBLottie from '@/components/ui/RCBLottie';
 import RCBLionLogo from '@/components/RCBLion/RCBLionLogo';
-import FlagImage from '@/components/ui/FlagImage';
 import { usePlayerUpdates } from '@/hooks/usePlayerUpdates';
 import ParticleBackground from '@/components/ui/ParticleBackground';
 import FormGuide from '@/components/teams/FormGuide';
@@ -60,7 +61,14 @@ import QualifiedBadge from '@/components/ui/QualifiedBadge';
 import { getMatchResult } from '@/lib/matchUtils';
 import { getMatchAdvisory } from '@/lib/matchAdvisory';
 import { isIplReigningChampionTeam } from '@/lib/reigningChampion';
-import { resolveIpl2027Team, computeFranchiseRosterHealth } from '@/lib/admin/ipl2027Teams';
+import { computeFranchiseRosterHealth } from '@/lib/admin/ipl2027Teams';
+import {
+  buildComputedIplRow,
+  formatNetRunRate,
+  getIplSeasonTeamIds,
+  readIplSavedRows,
+  type IplSavedRow,
+} from '@/lib/iplPointsTable';
 
 interface TeamDetailClientProps {
   teamId: string;
@@ -227,19 +235,44 @@ function getDefaultCoachingStaff(idOrName?: string | null): CoachingStaff | null
   return null;
 }
 
+function isDomesticIndianPlayer(player: Player): boolean {
+  const nat = String(player?.nationality || '').trim().toLowerCase();
+  return !nat || nat === 'india' || nat === 'ind' || nat === 'indian';
+}
+
+function normalizeRoleBucket(player: Player): 'batter' | 'wicketkeeper' | 'allrounder' | 'bowler' {
+  const role = String(player?.role || '').toLowerCase();
+  if (role.includes('keeper') || role.includes('wk')) return 'wicketkeeper';
+  if (role.includes('all')) return 'allrounder';
+  if (role.includes('bowl')) return 'bowler';
+  return 'batter';
+}
+
+type TeamTabId = 'overview' | 'matches' | 'squad' | 'tactics' | 'stats' | 'about';
+
+const VALID_TEAM_TABS = new Set<TeamTabId>(['overview', 'matches', 'squad', 'tactics', 'stats', 'about']);
+
+function parseTeamTab(raw: string | null): TeamTabId {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (clean === 'players') return 'squad';
+  if (VALID_TEAM_TABS.has(clean as TeamTabId)) return clean as TeamTabId;
+  return 'overview';
+}
+
+interface TeamStandingSummary {
+  rank: number;
+  points: number;
+  netRunRate: number;
+  matchesPlayed: number;
+  wins: number;
+  losses: number;
+  qualified: boolean;
+  eliminated: boolean;
+}
+
 const PitchFormationView = dynamic(() => import('@/components/admin/players/PitchFormationView'), {
   ssr: false,
   loading: () => <div className="py-16 text-center text-sm text-white/60">Loading tactics pitch…</div>,
-}) as any;
-
-const TeamFormationVisualizer = dynamic(() => import('@/components/teams/TeamFormationVisualizer'), {
-  ssr: false,
-  loading: () => <div className="py-16 text-center text-sm text-white/60">Loading formation…</div>,
-}) as any;
-
-const TeamPlayersTab = dynamic(() => import('@/components/teams/TeamPlayersTab'), {
-  ssr: false,
-  loading: () => <div className="py-16 text-center text-sm text-white/60">Loading players…</div>,
 }) as any;
 
 const PlayerComparisonTool = dynamic(() => import('@/components/teams/PlayerComparisonTool'), { ssr: false }) as any;
@@ -277,59 +310,6 @@ function createColorVariations(hex: string) {
   };
 }
 
-// Animated Counter Component
-function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: number }) {
-  const [count, setCount] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isVisible) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, [isVisible]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const startTime = Date.now();
-    const startValue = 0;
-    const endValue = value;
-
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / (duration * 1000), 1);
-      
-      // Easing function for smooth animation
-      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-      const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
-      
-      setCount(currentValue);
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        setCount(endValue);
-      }
-    };
-
-    requestAnimationFrame(animate);
-  }, [isVisible, value, duration]);
-
-  return <span ref={ref}>{count}</span>;
-}
-
 export default function TeamDetailClient({ teamId, league }: TeamDetailClientProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
@@ -337,11 +317,10 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [teamData, setTeamData] = useState<Team | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'matches' | 'squad' | 'tactics' | 'players' | 'stats' | 'about'>('overview');
-  const [nationalityFilter, setNationalityFilter] = useState<'all' | 'indian' | 'overseas'>('all');
-  const [battingStyleFilter, setBattingStyleFilter] = useState<'any' | 'right' | 'left'>('any');
+  const [activeTab, setActiveTab] = useState<TeamTabId>('overview');
+  const [hasInitializedTab, setHasInitializedTab] = useState(false);
   const [pendingScrollTarget, setPendingScrollTarget] = useState<null | {
-    tab: 'overview' | 'matches' | 'squad' | 'tactics' | 'players' | 'stats' | 'about';
+    tab: TeamTabId;
     section: string;
   }>(null);
   const [seasonStats, setSeasonStats] = useState<{
@@ -353,6 +332,9 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   } | null>(null);
   const [lastMatch, setLastMatch] = useState<Match | null>(null);
   const [nextMatch, setNextMatch] = useState<Match | null>(null);
+  const [liveMatch, setLiveMatch] = useState<Match | null>(null);
+  const [liveScoreSummary, setLiveScoreSummary] = useState<string | null>(null);
+  const [pointsStanding, setPointsStanding] = useState<TeamStandingSummary | null>(null);
   const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [playerStats, setPlayerStats] = useState<TeamPlayerStatRow[]>([]);
   const [seasonTeamStats, setSeasonTeamStats] = useState<any | null>(null);
@@ -365,7 +347,34 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const [showScorecardModal, setShowScorecardModal] = useState(false);
   const [scorecard, setScorecard] = useState<any>(null);
   const [loadingScorecard, setLoadingScorecard] = useState(false);
-  const [showPlayerCards, setShowPlayerCards] = useState(false);
+
+  // Sync ?tab= (and default to squad when ?player= is shared) from URL on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    const playerParam = params.get('player');
+    if (tabParam) {
+      setActiveTab(parseTeamTab(tabParam));
+    } else if (playerParam) {
+      setActiveTab('squad');
+    }
+    setHasInitializedTab(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hasInitializedTab || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (activeTab === 'overview') {
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.set('tab', activeTab);
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [activeTab, hasInitializedTab]);
 
   const renderMatchAdvisory = (match: Match | null) => {
     const advisory = getMatchAdvisory(match);
@@ -536,13 +545,6 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
       stat.playerName === player.name
     );
     
-    // Debug logging for first few players
-    if (player.name === 'Gautami Naik' || player.name === 'Smriti Mandhana') {
-      console.log('Debug - Player:', player.name, 'ID:', player.id);
-      console.log('Debug - Available stats:', playerStats.slice(0, 3).map(s => ({ id: s.playerId, name: s.playerName })));
-      console.log('Debug - Found stat:', playerStat ? 'YES' : 'NO');
-    }
-    
     if (playerStat) {
       return {
         ...player,
@@ -564,7 +566,6 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
       };
     }
     
-    // Fallback to original stats if no real stats found
     return player;
   };
 
@@ -579,7 +580,6 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
       if (response.ok) {
         const data = await response.json();
         const scorecards = Array.isArray(data) ? data : [];
-        // Find published scorecard only (draft = false)
         const published = scorecards.find((s: any) => s.draft === false);
         setScorecard(published || null);
         setShowScorecardModal(true);
@@ -598,197 +598,242 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
       setIsLoading(true);
 
       try {
-        console.log('TeamDetailClient: Starting fetch for teamId:', teamId, 'league:', league);
-        
-        // Handle different route formats: shortName (RCB, MI), numeric (1, 2), or team prefix (team1, team2)
         const numericId = teamId.replace('team', '');
         const shortNameUpper = teamId.toUpperCase();
         const shortNameLower = teamId.toLowerCase();
-        
-        // Fetch teams with league filter if provided (and ask API to resolve this teamId)
-        const baseTeamsUrl = league
-          ? `/api/teams?league=${league}&teamId=${encodeURIComponent(teamId)}`
-          : `/api/teams?teamId=${encodeURIComponent(teamId)}`;
-        const teamsUrl = `${baseTeamsUrl}${baseTeamsUrl.includes('?') ? '&' : '?'}_=${Date.now()}`;
-        console.log('TeamDetailClient: Fetching from URL:', teamsUrl);
-        
-        const teamsResponse = await fetch(teamsUrl, { cache: 'no-store' });
+        const targetLeague = league || 'ipl';
+
+        const [teamsResponse, allPlayers] = await Promise.all([
+          fetch(`/api/teams?league=${targetLeague}`),
+          api.getPlayers(undefined, targetLeague),
+        ]);
+
         if (!teamsResponse.ok) {
-          console.error('TeamDetailClient: Teams API response not OK:', teamsResponse.status, teamsResponse.statusText);
-          setTeamData(null);
+          if (!cancelled) setTeamData(null);
           return;
         }
-        
-        const allTeams = await teamsResponse.json();
-        console.log('TeamDetailClient: Looking for teamId:', teamId, 'shortNameLower:', shortNameLower, 'shortNameUpper:', shortNameUpper, 'league:', league);
-        console.log('TeamDetailClient: Available teams:', allTeams.map((t: any) => ({ id: t.id, name: t.name, shortName: t.shortName, league: t.league })));
-        
-        // First, filter teams by league if specified
+
+        const allTeamsRaw = await teamsResponse.json();
+        const allTeams: Team[] = Array.isArray(allTeamsRaw) ? allTeamsRaw : [];
         const filteredTeams = league ? allTeams.filter((t: Team) => t.league === league) : allTeams;
-        console.log('TeamDetailClient: Filtered teams by league:', filteredTeams.length);
-        
-        // Try to find team by shortName first (RCB, MI, etc.), then by ID
+
         let team = filteredTeams.find((t: Team) => {
           if (!t.shortName) return false;
           const tShortNameLower = t.shortName.toLowerCase();
-          
-          // Exact match - this should work for RCB-W
-          if (tShortNameLower === shortNameLower || t.shortName.toUpperCase() === shortNameUpper) {
-            console.log('TeamDetailClient: Exact match found:', t.name, 'shortName:', t.shortName, 'league:', t.league);
-            return true;
-          }
-          // Partial match for WPL teams (e.g., "rcb" matches "rcb-w")
-          if (tShortNameLower.includes(shortNameLower) || shortNameLower.includes(tShortNameLower.replace('-w', ''))) {
-            console.log('TeamDetailClient: Partial match found:', t.name, 'shortName:', t.shortName, 'league:', t.league);
-            return true;
-          }
-          // Match without -W suffix (e.g., "rcb" matches "rcb-w")
-          if (tShortNameLower.replace('-w', '') === shortNameLower || shortNameLower === tShortNameLower.replace('-w', '')) {
-            console.log('TeamDetailClient: Suffix match found:', t.name, 'shortName:', t.shortName, 'league:', t.league);
-            return true;
-          }
+          if (tShortNameLower === shortNameLower || t.shortName.toUpperCase() === shortNameUpper) return true;
+          if (tShortNameLower.includes(shortNameLower) || shortNameLower.includes(tShortNameLower.replace('-w', ''))) return true;
+          if (tShortNameLower.replace('-w', '') === shortNameLower || shortNameLower === tShortNameLower.replace('-w', '')) return true;
           return false;
         });
-        
-        // Fallback to ID matching if shortName not found (for backward compatibility)
-        if (!team) {
-          console.log('TeamDetailClient: No shortName match, trying ID matching with numericId:', numericId, 'teamId:', teamId);
-          team = filteredTeams.find((t: Team) => t.id === numericId || t.id === teamId);
-          if (team) {
-            console.log('TeamDetailClient: ID match found:', team.name, 'id:', team.id, 'league:', team.league);
-          }
-        }
-        
-        console.log('TeamDetailClient: Final team result:', team ? team.name : 'null');
-        
-        if (team) {
-          // Fetch players using api helper for better error handling and ID normalization
-          const teamLeague = league || (team.league as 'ipl' | 'wpl') || 'ipl';
-          console.log('TeamDetailClient: Fetching players for league:', teamLeague, 'team ID:', team.id);
-          
-          const allPlayers = await api.getPlayers(undefined, teamLeague);
-          console.log('TeamDetailClient: Fetched players:', allPlayers.length);
-          
-          if (allPlayers.length > 0) {
-            const normalizeId = (id: any) => {
-              if (!id) return '';
-              const idStr = String(id);
-              // Remove 'team' prefix if present
-              return idStr.replace(/^team/i, '');
-            };
 
-            console.log('TeamDetailClient: Sample player teamIds:', allPlayers.slice(0, 5).map(p => ({ 
-              name: p.name, 
-              teamId: p.teamId, 
-              normalizedTeamId: normalizeId(p.teamId)
-            })));
-            
-            const normalizedTeamId = normalizeId(team.id);
-            console.log('TeamDetailClient: Normalized team ID:', normalizedTeamId, 'from:', team.id);
-            
-            const teamIdVariations = [
-              String(team.id),
-              normalizedTeamId,
-              `team${normalizedTeamId}`,
-              String(team.id).replace(/^team/i, ''),
-              String(team.id).toLowerCase(),
-              String(team.id).toUpperCase()
-            ];
-            
-            const teamPlayers = allPlayers.filter((p: Player) => {
-              const normalizedPlayerTeamId = normalizeId(p.teamId);
-              const playerTeamIdVariations = [
-                String(p.teamId),
-                normalizedPlayerTeamId,
-                `team${normalizedPlayerTeamId}`,
-                String(p.teamId).replace(/^team/i, ''),
-                String(p.teamId).toLowerCase(),
-                String(p.teamId).toUpperCase()
-              ];
-              
-              // Check if any variation matches
-              const matches = teamIdVariations.some(tv => 
-                playerTeamIdVariations.some(pv => pv === tv)
-              );
-              
-              if (matches) {
-                console.log('TeamDetailClient: Matched player:', p.name, 'playerTeamId:', p.teamId, 'normalized:', normalizedPlayerTeamId, 'to team:', team.id, 'normalized:', normalizedTeamId);
-              }
-              return matches;
-            });
-            
-            console.log('TeamDetailClient: Matched players count:', teamPlayers.length);
-            
-            // Use matched players if found, otherwise fall back to team's original players array
-            const finalPlayers = teamPlayers.length > 0 
-              ? teamPlayers 
-              : (team.players || []);
-            
-            console.log('TeamDetailClient: Final players count:', finalPlayers.length);
-            
-            const teamWithPlayers = {
-              ...team,
-              players: sortPlayersByRoleAndAge(finalPlayers)
-            };
-            setTeamData(teamWithPlayers);
-            
-          } else {
-            console.log('TeamDetailClient: No players found, using empty array');
-            const teamWithPlayers = {
-              ...team,
-              players: []
-            };
-            setTeamData(teamWithPlayers);
-          }
-          
-          // Fetch coaching staff for this team
+        if (!team) {
+          team = filteredTeams.find((t: Team) => t.id === numericId || t.id === teamId);
+        }
+
+        if (!team) {
+          if (!cancelled) setTeamData(null);
+          return;
+        }
+
+        const normalizeId = (id: any) => (id ? String(id).replace(/^team/i, '') : '');
+        const normalizedTeamId = normalizeId(team.id);
+        const teamIdVariations = [
+          String(team.id),
+          normalizedTeamId,
+          `team${normalizedTeamId}`,
+          String(team.id).replace(/^team/i, ''),
+          String(team.id).toLowerCase(),
+          String(team.id).toUpperCase(),
+        ];
+
+        const teamPlayers = allPlayers.filter((p: Player) => {
+          const normalizedPlayerTeamId = normalizeId(p.teamId);
+          const playerTeamIdVariations = [
+            String(p.teamId),
+            normalizedPlayerTeamId,
+            `team${normalizedPlayerTeamId}`,
+            String(p.teamId).replace(/^team/i, ''),
+            String(p.teamId).toLowerCase(),
+            String(p.teamId).toUpperCase(),
+          ];
+          return teamIdVariations.some((tv) => playerTeamIdVariations.includes(tv));
+        });
+
+        const finalPlayers = teamPlayers.length > 0 ? teamPlayers : (team.players || []);
+        const resolvedTeam: Team = {
+          ...team,
+          players: sortPlayersByRoleAndAge(finalPlayers),
+        };
+
+        if (!cancelled) {
+          setTeamData(resolvedTeam);
+        }
+
+        const teamLeague = league || (team.league as 'ipl' | 'wpl') || 'ipl';
+
+        // Parallel fetch secondary modules (coaches, key-players, matches)
+        const [coachesRes, keyPlayersRes, matchesRes] = await Promise.allSettled([
+          fetch(`/api/coaches?teamId=${team.id}`),
+          fetch(`/api/key-players?teamId=${team.id}`),
+          fetch(`/api/matches?league=${teamLeague}`),
+        ]);
+
+        if (cancelled) return;
+
+        // Coaching staff (prefer shortName fallback so GT/LSG/DC/KKR match cleanly)
+        let resolvedCoaches: CoachingStaff | null = null;
+        if (coachesRes.status === 'fulfilled' && coachesRes.value.ok) {
           try {
-            const coachesResponse = await fetch(`/api/coaches?teamId=${team.id}`);
-            if (coachesResponse.ok) {
-              const coaches = await coachesResponse.json();
-              if (coaches && (coaches.headCoach || coaches.mentor)) {
-                setCoachingStaff(coaches);
+            const coaches = await coachesRes.value.json();
+            if (coaches && (coaches.headCoach || coaches.mentor)) {
+              resolvedCoaches = coaches;
+            }
+          } catch {}
+        }
+        setCoachingStaff(resolvedCoaches || getDefaultCoachingStaff(team.shortName || team.id));
+
+        // Key players
+        if (keyPlayersRes.status === 'fulfilled' && keyPlayersRes.value.ok) {
+          try {
+            const raw = await keyPlayersRes.value.json();
+            if (raw && raw.keyPlayers) {
+              setKeyPlayers({
+                captain: raw.keyPlayers.captain || '',
+                viceCaptain: raw.keyPlayers.viceCaptain || '',
+                wicketKeeper: raw.keyPlayers.wicketKeeper || '',
+                batters: raw.keyPlayers.batters || [],
+                allRounders: raw.keyPlayers.allRounders || [],
+                bowlers: raw.keyPlayers.bowlers || [],
+                allRoundXFactorIds: raw.keyPlayers.allRoundXFactorIds || [],
+              } as any);
+            } else {
+              setKeyPlayers(null);
+            }
+          } catch {}
+        }
+
+        // Matches + Live Match + Points Table Rank
+        if (matchesRes.status === 'fulfilled' && matchesRes.value.ok) {
+          try {
+            const matchesRaw = await matchesRes.value.json();
+            const matches: Match[] = Array.isArray(matchesRaw) ? matchesRaw : [];
+            const teamMatches = matches.filter(
+              (m: Match) =>
+                m.team1?.id === team!.id ||
+                m.team2?.id === team!.id ||
+                String(m.team1?.shortName || '').toLowerCase() === String(team!.shortName || '').toLowerCase() ||
+                String(m.team2?.shortName || '').toLowerCase() === String(team!.shortName || '').toLowerCase(),
+            );
+            setAllMatches(teamMatches);
+
+            const completed = teamMatches.filter((m: Match) => m.status === 'completed' && m.result);
+            const upcoming = teamMatches.filter((m: Match) => m.status === 'upcoming');
+            const activeLive = teamMatches.find((m: Match) => m.status === 'live') || null;
+            setLiveMatch(activeLive);
+
+            if (activeLive) {
+              fetch(`/api/${teamLeague}-live-score/save?matchId=${encodeURIComponent(activeLive.id)}`)
+                .then((r) => (r.ok ? r.json() : null))
+                .then((liveData) => {
+                  if (cancelled || !liveData) return;
+                  const rows = Array.isArray(liveData?.rows) ? liveData.rows : [];
+                  const latest = rows[rows.length - 1];
+                  const scoreStr =
+                    liveData?.score ||
+                    (latest?.runs !== undefined && latest?.wickets !== undefined
+                      ? `${latest.runs}/${latest.wickets}${latest.overs ? ` (${latest.overs} ov)` : ''}`
+                      : null);
+                  if (scoreStr) setLiveScoreSummary(String(scoreStr));
+                })
+                .catch(() => {});
+            } else {
+              setLiveScoreSummary(null);
+            }
+
+            let wins = 0;
+            let losses = 0;
+            let noResult = 0;
+            completed.forEach((m: Match) => {
+              const result = getMatchResult(m, team!.id);
+              if (result === 'win') wins += 1;
+              else if (result === 'loss') losses += 1;
+              else noResult += 1;
+            });
+
+            const matchesPlayed = completed.length;
+            const winPercentage = matchesPlayed > 0 ? Math.round((wins / matchesPlayed) * 100) : 0;
+            setSeasonStats({ matchesPlayed, wins, losses, noResult, winPercentage });
+
+            setLastMatch(
+              completed.length > 0
+                ? [...completed].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
+                : null,
+            );
+            setNextMatch(
+              upcoming.length > 0
+                ? [...upcoming].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+                : null,
+            );
+
+            // Compute league standings rank matching /ipl/points-table
+            if (teamLeague === 'ipl' && filteredTeams.length > 0) {
+              const savedRows = readIplSavedRows(SEASON_YEAR);
+              const seasonIds = new Set(getIplSeasonTeamIds(SEASON_YEAR));
+              const currentYear = new Date().getFullYear();
+
+              const standings = filteredTeams
+                .filter((t) => seasonIds.has(t.id) || t.id === team!.id)
+                .map((t) => {
+                  const computed = buildComputedIplRow(t, matches, SEASON_YEAR);
+                  const persisted = ((t as Team & { stats?: IplSavedRow }).stats ?? {}) as IplSavedRow;
+                  const seasonApi = SEASON_YEAR === currentYear ? persisted : {};
+                  const saved = savedRows[t.id] || {};
+                  const merged = { ...computed, ...seasonApi, ...saved };
+                  return {
+                    id: t.id,
+                    shortName: t.shortName,
+                    matchesPlayed: merged.matchesPlayed ?? 0,
+                    wins: merged.wins ?? 0,
+                    losses: merged.losses ?? 0,
+                    points: merged.points ?? 0,
+                    netRunRate: merged.netRunRate ?? 0,
+                    qualified: Boolean(merged.qualified),
+                    eliminated: Boolean(merged.eliminated),
+                  };
+                })
+                .sort(
+                  (a, b) =>
+                    b.points - a.points ||
+                    b.netRunRate - a.netRunRate ||
+                    b.wins - a.wins,
+                );
+
+              const idx = standings.findIndex(
+                (s) => s.id === team!.id || s.shortName.toLowerCase() === team!.shortName.toLowerCase(),
+              );
+              if (idx !== -1) {
+                const entry = standings[idx];
+                setPointsStanding({
+                  rank: idx + 1,
+                  points: entry.points,
+                  netRunRate: entry.netRunRate,
+                  matchesPlayed: entry.matchesPlayed,
+                  wins: entry.wins,
+                  losses: entry.losses,
+                  qualified: entry.qualified,
+                  eliminated: entry.eliminated,
+                });
               } else {
-                setCoachingStaff(getDefaultCoachingStaff(team.id || team.shortName));
+                setPointsStanding(null);
               }
             } else {
-              setCoachingStaff(getDefaultCoachingStaff(team.id || team.shortName));
+              setPointsStanding(null);
             }
-          } catch (err) {
-            console.error('Error fetching coaching staff:', err);
-            setCoachingStaff(getDefaultCoachingStaff(team.id || team.shortName));
-          }
-
-          // Fetch key players for this team
-          try {
-            const keyPlayersResponse = await fetch(`/api/key-players?teamId=${team.id}`);
-            if (keyPlayersResponse.ok) {
-              const raw = await keyPlayersResponse.json();
-              if (raw && raw.keyPlayers) {
-                const normalized = {
-                  captain: raw.keyPlayers.captain || '',
-                  viceCaptain: raw.keyPlayers.viceCaptain || '',
-                  wicketKeeper: raw.keyPlayers.wicketKeeper || '',
-                  batters: raw.keyPlayers.batters || [],
-                  allRounders: raw.keyPlayers.allRounders || [],
-                  bowlers: raw.keyPlayers.bowlers || [],
-                  allRoundXFactorIds: raw.keyPlayers.allRoundXFactorIds || [],
-                };
-                setKeyPlayers(normalized as any);
-              } else {
-                setKeyPlayers(null);
-              }
-            }
-          } catch (err) {
-            console.error('Error fetching key players:', err);
-          }
-        } else {
-          console.log('TeamDetailClient: No team found, setting teamData to null');
-          setTeamData(null);
+          } catch {}
         }
       } catch (error) {
         console.error('Error fetching team data:', error);
-        setTeamData(null);
+        if (!cancelled) setTeamData(null);
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -899,64 +944,11 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
     }
   }, [teamData?.id, league, selectedPlayer?.id]);
 
-  // Fetch matches and compute season snapshot once team data is available
+  // Fetch season player & team scorecard stats once team data is loaded
   useEffect(() => {
     if (!teamData) return;
-
-    const loadMatches = async () => {
-      try {
-        // Fetch matches with league filter if provided
-        const matchesUrl = league ? `/api/matches?league=${league}` : '/api/matches';
-        const res = await fetch(matchesUrl);
-        if (!res.ok) return;
-
-        const matches = await res.json();
-        const teamMatches = matches.filter((m: Match) => m.team1?.id === teamData.id || m.team2?.id === teamData.id);
-        setAllMatches(teamMatches);
-
-        const completed = teamMatches.filter((m: Match) => m.status === 'completed' && m.result);
-        const upcoming = teamMatches.filter((m: Match) => m.status === 'upcoming');
-
-        // Use getMatchResult function for consistency with FormGuide
-        let wins = 0;
-        let losses = 0;
-        let noResult = 0;
-
-        completed.forEach((m: Match) => {
-          const result = getMatchResult(m, teamData.id);
-          if (result === 'win') {
-            wins += 1;
-          } else if (result === 'loss') {
-            losses += 1;
-          } else {
-            noResult += 1;
-          }
-        });
-
-        const matchesPlayed = completed.length;
-        const winPercentage = matchesPlayed > 0 ? Math.round((wins / matchesPlayed) * 100) : 0;
-
-        setSeasonStats({ matchesPlayed, wins, losses, noResult, winPercentage });
-
-        // Last completed match (by date)
-        if (completed.length > 0) {
-          const sortedCompleted = [...completed].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-          setLastMatch(sortedCompleted[0]);
-        }
-
-        // Next upcoming match (by date)
-        if (upcoming.length > 0) {
-          const sortedUpcoming = [...upcoming].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-          setNextMatch(sortedUpcoming[0]);
-        }
-      } catch (err) {
-        console.error('Error loading matches for team snapshot:', err);
-      }
-    };
-
-    loadMatches();
     fetchPlayerStats();
-  }, [teamData, league]);
+  }, [teamData?.id, league]);
 
   const sortedTeamAchievements = [...teamAchievements].sort((a, b) => {
     const aTime = new Date(a.matchDate || a.updatedAt || '').getTime();
@@ -1013,7 +1005,6 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const safePalette = getSafeTeamPalette(teamData);
   const primaryColor = createColorVariations(safePalette.primary);
   const secondaryColor = createColorVariations(safePalette.secondary);
-  const numericId = teamId.replace('team', '');
   const teamLogoPath = getAnimatedLogoPath(teamData.id, teamData.shortName, teamData.league);
   const fallbackLogoPath = getLogoPath(teamData.id);
   const trophies = Array.isArray(teamData.trophies) ? teamData.trophies : [];
@@ -1021,31 +1012,17 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
   const trophyYears = trophies.map(trophy => trophy.year).filter(Boolean).sort((a, b) => a - b);
   const rosterHealth = computeFranchiseRosterHealth(teamData.id || teamData.shortName, teamData.players || []);
 
-  // Apply squad filters
-  const filteredPlayers = (teamData.players || []).filter((p) => {
-    let nationalityOk = true;
-    if (nationalityFilter === 'indian') {
-      nationalityOk = p.nationality === 'India';
-    } else if (nationalityFilter === 'overseas') {
-      nationalityOk = p.nationality !== 'India';
-    }
+  const squadPlayers = teamData.players || [];
+  const domesticPlayersCount = squadPlayers.filter(isDomesticIndianPlayer).length;
+  const overseasPlayersCount = squadPlayers.length - domesticPlayersCount;
 
-    let battingOk = true;
-    if (battingStyleFilter === 'right') {
-      battingOk = p.battingStyle.toLowerCase().includes('right');
-    } else if (battingStyleFilter === 'left') {
-      battingOk = p.battingStyle.toLowerCase().includes('left');
-    }
+  const batsmen = squadPlayers.filter((p) => normalizeRoleBucket(p) === 'batter');
+  const wicketkeepers = squadPlayers.filter((p) => normalizeRoleBucket(p) === 'wicketkeeper');
+  const allRounders = squadPlayers.filter((p) => normalizeRoleBucket(p) === 'allrounder');
+  const bowlers = squadPlayers.filter((p) => normalizeRoleBucket(p) === 'bowler');
 
-    return nationalityOk && battingOk;
-  });
-
-  const batsmen = filteredPlayers.filter(p => p.role === 'Batsman');
-  const wicketkeepers = filteredPlayers.filter(p => p.role === 'Wicket-keeper');
-  const allRounders = filteredPlayers.filter(p => p.role === 'All-rounder');
-  const bowlers = filteredPlayers.filter(p => p.role === 'Bowler');
-  const seasonPlayerRows = buildSeasonPlayerRows(teamData.players || [], playerStats);
-  const overallPlayerRows = buildOverallPlayerRows(teamData.players || []);
+  const seasonPlayerRows = buildSeasonPlayerRows(squadPlayers, playerStats);
+  const overallPlayerRows = buildOverallPlayerRows(squadPlayers);
   const chartRows = (statsScope === 'season' && seasonPlayerRows.some(r => r.matches > 0)) ? seasonPlayerRows : overallPlayerRows;
   const chartScopeLabel = (statsScope === 'season' && seasonPlayerRows.some(r => r.matches > 0)) ? `Season ${SEASON_YEAR}` : 'IPL Career Record';
   const chartSourceLabel = (statsScope === 'season' && seasonPlayerRows.some(r => r.matches > 0)) ? 'Published scorecards' : 'Official Cricbuzz Career Stats';
@@ -1057,13 +1034,22 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
     { metric: 'economy', title: 'Best Economy', color: '#10B981' },
     { metric: 'bowlingStrikeRate', title: 'Best Bowling Strike Rate', color: '#38BDF8' },
   ];
-  
+
+  // Overview Team Leaders Strip computations
+  const keyCaptainId = (keyPlayers as any)?.captain;
+  const teamCaptain =
+    squadPlayers.find((p) => p.isCaptain) ||
+    squadPlayers.find((p) => keyCaptainId && p.id === keyCaptainId) ||
+    null;
+  const topRunLeader = [...chartRows].sort((a, b) => b.runs - a.runs)[0] || null;
+  const topWicketLeader = [...chartRows].sort((a, b) => b.wickets - a.wickets)[0] || null;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen relative overflow-x-hidden">
         <TeamAuroraBackground primaryColor={primaryColor.solid} secondaryColor={secondaryColor.solid} />
         <Navbar />
+        <TeamQuickSwitcher currentShortName={teamData.shortName} league={teamLeague} activeTab={activeTab} />
         
         <main className="relative">
         {/* Enhanced Hero Section */}
@@ -1099,7 +1085,7 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
             {/* Back Button */}
             <motion.button 
               onClick={() => router.push(isWPL ? '/wpl/teams' : '/teams')}
-              className="mb-8 flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm"
+              className="mb-6 flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm"
               whileHover={{ x: -4 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -1109,30 +1095,73 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
               Back to Teams
             </motion.button>
 
+            {/* Live Match Banner (Context-Aware Hero Strip) */}
+            {liveMatch && (
+              <div className="mb-8 rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-950/75 via-slate-900/90 to-rose-950/60 p-4 backdrop-blur-xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-black uppercase tracking-wider">
+                    <Radio className="w-3.5 h-3.5 animate-pulse" />
+                    LIVE NOW
+                  </span>
+                  <div>
+                    <p className="text-sm sm:text-base font-bold text-white">
+                      {liveMatch.team1?.shortName} vs {liveMatch.team2?.shortName}
+                      {liveScoreSummary ? <span className="ml-2 text-amber-300 font-black">· {liveScoreSummary}</span> : null}
+                    </p>
+                    {liveMatch.venue && (
+                      <p className="text-xs text-white/60">{liveMatch.venue}</p>
+                    )}
+                  </div>
+                </div>
+                <Link
+                  href={isWPL ? '/wpl/live-score' : '/live-score'}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors shrink-0"
+                >
+                  <span>Live Match Center</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
               {/* Left: Team Info */}
               <div className="space-y-8">
-                {/* Team Badge */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-700 bg-gray-900/70 backdrop-blur-sm"
-                  style={{
-                    boxShadow: `0 4px 20px ${primaryColor.solid}20`,
-                  }}
-                >
-                  {!isWPL && <IPLLogo size="sm" />}
-                  {isWPL && <span className="text-sm font-bold text-purple-400">WPL</span>}
-                  <span className="text-sm font-bold text-white">{teamData.shortName}</span>
-                  <div className="ml-2">
-                    <QualifiedBadge
-                      qualified={Boolean((teamData as any).stats?.qualified)}
-                      eliminated={Boolean((teamData as any).stats?.eliminated)}
-                      season={SEASON_YEAR}
-                      showSeason
-                    />
-                  </div>
-                </motion.div>
+                {/* Team Badge + Live Points Table Rank */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-700 bg-gray-900/70 backdrop-blur-sm"
+                    style={{
+                      boxShadow: `0 4px 20px ${primaryColor.solid}20`,
+                    }}
+                  >
+                    {!isWPL && <IPLLogo size="sm" />}
+                    {isWPL && <span className="text-sm font-bold text-purple-400">WPL</span>}
+                    <span className="text-sm font-bold text-white">{teamData.shortName}</span>
+                    <div className="ml-2">
+                      <QualifiedBadge
+                        qualified={Boolean(pointsStanding?.qualified || (teamData as any).stats?.qualified)}
+                        eliminated={Boolean(pointsStanding?.eliminated || (teamData as any).stats?.eliminated)}
+                        season={SEASON_YEAR}
+                        showSeason
+                      />
+                    </div>
+                  </motion.div>
+
+                  {pointsStanding && (
+                    <Link
+                      href={isWPL ? '/wpl/points-table' : '/ipl/points-table'}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-xs font-bold text-amber-200 transition-colors"
+                      title="View full Points Table"
+                    >
+                      <Award className="w-3.5 h-3.5 text-amber-400" />
+                      <span>
+                        #{pointsStanding.rank} in Table · {pointsStanding.points} pts · NRR {formatNetRunRate(pointsStanding.netRunRate)}
+                      </span>
+                    </Link>
+                  )}
+                </div>
 
                 {/* Team Name with Animation */}
                 <motion.h1 
@@ -1191,12 +1220,8 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                 <QuickActionsBar
                   primaryColor={primaryColor.solid}
                   onSquadClick={() => {
-                    const shouldOpen = activeTab !== 'squad' || !showPlayerCards;
                     setActiveTab('squad');
-                    setShowPlayerCards(activeTab === 'squad' ? !showPlayerCards : true);
-                    if (shouldOpen) {
-                      setPendingScrollTarget({ tab: 'squad', section: 'squad' });
-                    }
+                    setPendingScrollTarget({ tab: 'squad', section: 'squad' });
                   }}
                   onFixturesClick={() => {
                     setActiveTab('matches');
@@ -1204,7 +1229,7 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                   }}
                   onNewsClick={() => router.push(isWPL ? '/wpl/news' : '/ipl/news')}
                   league={teamLeague}
-                  showPlayerCards={activeTab === 'squad' && showPlayerCards}
+                  showPlayerCards={false}
                 />
               </div>
 
@@ -1320,17 +1345,17 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                     <h2 className="text-2xl md:text-3xl font-black text-white">Team snapshot</h2>
                   </div>
                   <div className="text-sm text-white/60">
-                    Powered by Workers KV
+                    Season {SEASON_YEAR} Overview
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { label: 'Squad Size', value: teamData.players?.length || 0, Icon: UsersIcon },
-                    { label: 'Captains', value: teamData.players?.filter(p => p.isCaptain).length || 0, Icon: StarIcon },
-                    { label: 'Overseas', value: teamData.players?.filter(p => p.nationality !== 'India').length || 0, Icon: GlobeIcon },
-                    { label: 'All-rounders', value: teamData.players?.filter(p => p.role === 'All-rounder').length || 0, Icon: AllRounderIcon }
-                  ].map((stat, index) => (
+                    { label: 'Squad Size', value: squadPlayers.length, Icon: UsersIcon },
+                    { label: 'Captains', value: squadPlayers.filter(p => p.isCaptain).length, Icon: StarIcon },
+                    { label: 'Overseas', value: overseasPlayersCount, Icon: GlobeIcon },
+                    { label: 'All-rounders', value: allRounders.length, Icon: AllRounderIcon }
+                  ].map((stat) => (
                     <motion.div
                       key={stat.label}
                       className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 shadow-xl shadow-black/20"
@@ -1420,22 +1445,57 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                   </div>
                 )}
 
-                {/* Upcoming Fixtures Widget */}
-                <div
-                  className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl animate-fade-in scroll-mt-32"
-                  data-section="fixtures"
-                  style={{
-                    background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
-                    borderColor: primaryColor.medium,
-                    boxShadow: `0 10px 30px ${primaryColor.glow}15`,
-                  }}
-                >
-                  <h3 className="text-2xl font-black mb-6 flex items-center gap-3" style={{ color: primaryColor.textOnLight }}>
-                    <CricketBatIcon className="w-8 h-8" color={primaryColor.solid} />
-                    Fixtures
-                  </h3>
-                  <UpcomingFixturesWidget team={teamData} matches={allMatches} onViewScorecard={fetchScorecard} />
-                </div>
+                {/* Team Leaders & Core Strip */}
+                {(teamCaptain || coachingStaff?.headCoach || topRunLeader || topWicketLeader) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="rounded-2xl border border-white/10 bg-slate-900/65 p-4 backdrop-blur-xl">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Captain</p>
+                      <p className="text-base font-black text-white mt-1 truncate">
+                        {teamCaptain ? teamCaptain.name : 'TBA'}
+                      </p>
+                      <p className="text-xs text-white/55 mt-0.5">
+                        {teamCaptain?.role || 'Squad Skipper'}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-slate-900/65 p-4 backdrop-blur-xl">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-sky-300">Head Coach</p>
+                      <p className="text-base font-black text-white mt-1 truncate">
+                        {coachingStaff?.headCoach || 'TBA'}
+                      </p>
+                      <p className="text-xs text-white/55 mt-0.5">
+                        {coachingStaff?.mentor ? `Mentor: ${coachingStaff.mentor}` : 'Team Management'}
+                      </p>
+                    </div>
+                    <div
+                      onClick={() => setActiveTab('stats')}
+                      className="cursor-pointer rounded-2xl border border-white/10 bg-slate-900/65 hover:border-white/25 p-4 backdrop-blur-xl transition-colors"
+                    >
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Top Run-Scorer</p>
+                      <p className="text-base font-black text-white mt-1 truncate">
+                        {topRunLeader && topRunLeader.runs > 0 ? topRunLeader.playerName : '—'}
+                      </p>
+                      <p className="text-xs text-white/55 mt-0.5">
+                        {topRunLeader && topRunLeader.runs > 0
+                          ? `${topRunLeader.runs} runs · SR ${topRunLeader.strikeRate.toFixed(1)}`
+                          : 'View full batting stats'}
+                      </p>
+                    </div>
+                    <div
+                      onClick={() => setActiveTab('stats')}
+                      className="cursor-pointer rounded-2xl border border-white/10 bg-slate-900/65 hover:border-white/25 p-4 backdrop-blur-xl transition-colors"
+                    >
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Top Wicket-Taker</p>
+                      <p className="text-base font-black text-white mt-1 truncate">
+                        {topWicketLeader && topWicketLeader.wickets > 0 ? topWicketLeader.playerName : '—'}
+                      </p>
+                      <p className="text-xs text-white/55 mt-0.5">
+                        {topWicketLeader && topWicketLeader.wickets > 0
+                          ? `${topWicketLeader.wickets} wkts · Econ ${topWicketLeader.economy.toFixed(2)}`
+                          : 'View full bowling stats'}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Match & Season Snapshot */}
                 {seasonStats && (
@@ -1563,11 +1623,12 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                           {renderMatchAdvisory(nextMatch)}
                           <button
                             onClick={() => {
-                              setPendingScrollTarget({ tab: 'overview', section: 'fixtures' });
+                              setActiveTab('matches');
+                              setPendingScrollTarget({ tab: 'matches', section: 'fixtures' });
                             }}
                             className="mt-auto px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold transition-colors text-sm"
                           >
-                            See fixtures
+                            See all fixtures & H2H
                           </button>
                         </>
                       ) : (
@@ -1638,10 +1699,11 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-10"
+                className="space-y-10 scroll-mt-32"
+                data-section="fixtures"
               >
                 <div
-                  className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl"
+                  className="rounded-3xl backdrop-blur-xl p-6 sm:p-8 border shadow-xl"
                   style={{
                     background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
                     borderColor: primaryColor.medium,
@@ -1650,36 +1712,28 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                 >
                   <UpcomingFixturesWidget team={teamData} matches={allMatches} onViewScorecard={fetchScorecard} />
                 </div>
+
+                {!isWPL && (
+                  <TeamH2HMatrix
+                    teamShortName={teamData.shortName}
+                    teamId={teamData.id}
+                    primaryColor={primaryColor.solid}
+                    secondaryColor={secondaryColor.solid}
+                  />
+                )}
               </motion.div>
             )}
 
-            {(activeTab === 'squad' || activeTab === 'players') && (
+            {activeTab === 'squad' && (
               <motion.div 
                 key="squad"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-16 scroll-mt-32"
+                className="space-y-12 scroll-mt-32"
                 data-section="squad"
               >
-              {/* Team Formation Visualizer */}
-              {teamData && teamData.players && teamData.players.length > 0 && (
-                <div className="rounded-3xl backdrop-blur-xl p-8 border shadow-xl"
-                     style={{
-                       background: `linear-gradient(135deg, ${primaryColor.light}, ${secondaryColor.light})`,
-                       borderColor: primaryColor.medium,
-                       boxShadow: `0 10px 30px ${primaryColor.glow}15`,
-                     }}>
-                  <TeamFormationVisualizer
-                    players={teamData.players}
-                    primaryColor={primaryColor.solid}
-                    secondaryColor={secondaryColor.solid}
-                    league={league}
-                  />
-                </div>
-              )}
-
               {/* Player Comparison Button */}
               {teamData && teamData.players && teamData.players.length > 1 && (
                 <div className="flex justify-center gap-4">
@@ -1941,775 +1995,17 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
         />
       )}
 
-      {/* Scorecard Modal */}
-      {showScorecardModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.85)' }}>
-          <div className="relative w-full max-w-6xl max-h-[90vh] overflow-y-auto bg-gray-900 rounded-2xl border border-gray-700 shadow-2xl">
-            <button
-              onClick={() => {
-                setShowScorecardModal(false);
-                setScorecard(null);
-              }}
-              className="sticky top-4 right-4 float-right z-10 p-2 bg-gray-800 hover:bg-gray-700 rounded-full transition-colors"
-              aria-label="Close scorecard"
-            >
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-
-            {loadingScorecard ? (
-              <div className="p-20 text-center">
-                <div className="text-gray-300 mb-3 text-lg font-semibold">Loading scorecard...</div>
-              </div>
-            ) : scorecard ? (
-              <div className="space-y-8 p-6">
-                {/* Toss Info */}
-                {scorecard.matchInfo?.toss?.winner && (
-                  <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl">
-                    <div className="text-blue-400 text-sm font-semibold">Toss</div>
-                    <div className="text-white">
-                      {scorecard.matchInfo.toss.winner} won the toss and chose to {scorecard.matchInfo.toss.decision}
-                    </div>
-                  </div>
-                )}
-
-                {/* Match Result */}
-                {scorecard.result && scorecard.result.winner && (
-                  <div className="p-6 bg-gradient-to-r from-green-500/20 to-emerald-600/20 border-2 border-green-500/40 rounded-2xl">
-                    <div className="text-green-400 text-sm font-semibold mb-2">Match Result</div>
-                    <div className="text-white font-bold text-xl">
-                      {scorecard.result.winner}
-                      {scorecard.result.margin && ` won by ${scorecard.result.margin}`}
-                    </div>
-                    {scorecard.result.manOfTheMatch && (
-                      <div className="text-yellow-400 mt-2">Player of the Match: {scorecard.result.manOfTheMatch}</div>
-                    )}
-                  </div>
-                )}
-
-                {/* Innings */}
-                {scorecard.innings
-                  ?.sort((a: any, b: any) => (a.inningsNumber || 1) - (b.inningsNumber || 1))
-                  .map((inning: any, idx: number) => {
-                    const battingTeamName = inning.battingTeamId === scorecard.matchInfo.team1.id 
-                      ? scorecard.matchInfo.team1.name 
-                      : scorecard.matchInfo.team2.name;
-
-                    return (
-                      <div key={idx} className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
-                        <h3 className="text-xl font-bold text-white mb-4">
-                          {battingTeamName} - Innings {inning.inningsNumber || idx + 1}
-                        </h3>
-                        <div className="text-2xl font-bold text-green-400 mb-4">
-                          {inning.totalRuns}/{inning.totalWickets} ({inning.totalOvers} overs)
-                        </div>
-
-                        {/* Batting */}
-                        {inning.batting && inning.batting.length > 0 && (
-                          <div className="mb-6">
-                            <h4 className="text-lg font-semibold text-white mb-3">Batting</h4>
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-sm">
-                                <thead className="bg-gray-700/50">
-                                  <tr className="text-left text-gray-300">
-                                    <th className="p-2">Batter</th>
-                                    <th className="p-2 text-center">R</th>
-                                    <th className="p-2 text-center">B</th>
-                                    <th className="p-2 text-center">4s</th>
-                                    <th className="p-2 text-center">6s</th>
-                                    <th className="p-2 text-center">SR</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="text-gray-200">
-                                  {inning.batting.map((batter: any, i: number) => (
-                                    <tr key={i} className="border-t border-gray-700">
-                                      <td className="p-2">
-                                        <div className="font-semibold">{batter.name}</div>
-                                        {batter.dismissal?.details && (
-                                          <div className="text-xs text-gray-400">{batter.dismissal.details}</div>
-                                        )}
-                                      </td>
-                                      <td className="p-2 text-center font-bold">{batter.runs}</td>
-                                      <td className="p-2 text-center">{batter.balls}</td>
-                                      <td className="p-2 text-center">{batter.fours}</td>
-                                      <td className="p-2 text-center">{batter.sixes}</td>
-                                      <td className="p-2 text-center">{batter.strikeRate?.toFixed(2) || '-'}</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Bowling */}
-                        {inning.bowling && inning.bowling.length > 0 && (
-                          <div>
-                            <h4 className="text-lg font-semibold text-white mb-3">Bowling</h4>
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-sm">
-                                <thead className="bg-gray-700/50">
-                                  <tr className="text-left text-gray-300">
-                                    <th className="p-2">Bowler</th>
-                                    <th className="p-2 text-center">O</th>
-                                    <th className="p-2 text-center">M</th>
-                                    <th className="p-2 text-center">R</th>
-                                    <th className="p-2 text-center">W</th>
-                                    <th className="p-2 text-center">Econ</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="text-gray-200">
-                                  {inning.bowling.map((bowler: any, i: number) => (
-                                    <tr key={i} className="border-t border-gray-700">
-                                      <td className="p-2 font-semibold">{bowler.name}</td>
-                                      <td className="p-2 text-center">{bowler.overs}</td>
-                                      <td className="p-2 text-center">{bowler.maidens || 0}</td>
-                                      <td className="p-2 text-center">{bowler.runs}</td>
-                                      <td className="p-2 text-center font-bold text-red-400">{bowler.wickets}</td>
-                                      <td className="p-2 text-center">{bowler.economyRate?.toFixed(2) || '-'}</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Fall of Wickets */}
-                        {inning.fallOfWickets && inning.fallOfWickets.length > 0 && (
-                          <div className="mb-6">
-                            <h4 className="text-lg font-semibold text-white mb-3">Fall of Wickets</h4>
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-sm">
-                                <thead className="bg-gray-700/50">
-                                  <tr className="text-left text-gray-300">
-                                    <th className="p-2">Player</th>
-                                    <th className="p-2 text-center">Score</th>
-                                    <th className="p-2 text-center">Over</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="text-gray-200">
-                                  {inning.fallOfWickets.map((fow: any, i: number) => (
-                                    <tr key={i} className="border-t border-gray-700">
-                                      <td className="p-2 font-semibold">{fow.player}</td>
-                                      <td className="p-2 text-center font-bold text-yellow-400">{fow.score}</td>
-                                      <td className="p-2 text-center">{fow.over}</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Powerplays */}
-                        {inning.powerplays && (
-                          <div className="mb-6">
-                            <h4 className="text-lg font-semibold text-white mb-3">Powerplays</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              {inning.powerplays.mandatory && (
-                                <div className="bg-gray-700/30 rounded-lg p-4">
-                                  <div className="text-sm text-gray-400 mb-1">Mandatory Powerplay</div>
-                                  <div className="text-white font-semibold">{inning.powerplays.mandatory.overs || 'N/A'}</div>
-                                  <div className="text-green-400 font-bold">{inning.powerplays.mandatory.runs || 0} runs</div>
-                                </div>
-                              )}
-                              {inning.powerplays.optional && (
-                                <div className="bg-gray-700/30 rounded-lg p-4">
-                                  <div className="text-sm text-gray-400 mb-1">Optional Powerplay</div>
-                                  <div className="text-white font-semibold">{inning.powerplays.optional.overs || 'N/A'}</div>
-                                  <div className="text-green-400 font-bold">{inning.powerplays.optional.runs || 0} runs</div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Partnerships */}
-                        {inning.partnerships && inning.partnerships.length > 0 && (
-                          <div className="mb-6">
-                            <h4 className="text-lg font-semibold text-white mb-3">Partnerships</h4>
-                            <div className="space-y-3">
-                              {inning.partnerships.map((partnership: any, i: number) => (
-                                <div key={i} className="bg-gray-700/30 rounded-lg p-4">
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div>
-                                      <div className="text-sm text-gray-400 mb-1">Batsman 1</div>
-                                      <div className="text-white font-semibold">{partnership.batsman1}</div>
-                                      <div className="text-green-400">{partnership.batsman1Runs} ({partnership.batsman1Balls})</div>
-                                    </div>
-                                    <div>
-                                      <div className="text-sm text-gray-400 mb-1">Batsman 2</div>
-                                      <div className="text-white font-semibold">{partnership.batsman2}</div>
-                                      <div className="text-green-400">{partnership.batsman2Runs} ({partnership.batsman2Balls})</div>
-                                    </div>
-                                    <div>
-                                      <div className="text-sm text-gray-400 mb-1">Partnership</div>
-                                      <div className="text-yellow-400 font-bold text-lg">{partnership.totalRuns} runs</div>
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-              </div>
-            ) : (
-              <div className="p-20 text-center">
-                <div className="text-gray-400 mb-3 text-lg">No published scorecard available</div>
-                <div className="text-gray-500 text-sm">The scorecard for this match hasn't been published yet.</div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <TeamScorecardModal
+        isOpen={showScorecardModal}
+        loading={loadingScorecard}
+        scorecard={scorecard}
+        onClose={() => {
+          setShowScorecardModal(false);
+          setScorecard(null);
+        }}
+      />
       </div>
     </MotionConfig>
-  );
-}
-
-// Modern Player Card Component - Redesigned with Best UI/UX
-function PlayerCard({ player, primaryColor, secondaryColor, onClick, index, keyPlayers }: PlayerCardProps) {
-  const stats = player.stats || {};
-
-  // Derive role tags
-  const tags: string[] = [];
-
-  if (keyPlayers) {
-    if (keyPlayers.powerHitterIds?.includes(player.id)) {
-      tags.push('Power hitter');
-    }
-    if (keyPlayers.anchorIds?.includes(player.id)) {
-      tags.push('Anchor');
-    }
-    if (keyPlayers.finisherIds?.includes(player.id)) {
-      tags.push('Finisher');
-    }
-    if (keyPlayers.strikeBowlerIds?.includes(player.id)) {
-      tags.push('Strike bowler');
-    }
-    if (keyPlayers.deathSpecialistIds?.includes(player.id)) {
-      tags.push('Death specialist');
-    }
-    if (keyPlayers.allRoundXFactorIds?.includes(player.id)) {
-      tags.push('X-factor all-rounder');
-    }
-  }
-
-  // Key player highlight: high impact with bat or ball
-  const isKeyPlayer =
-    !!keyPlayers &&
-    (
-      keyPlayers.powerHitterIds?.includes(player.id) ||
-      keyPlayers.anchorIds?.includes(player.id) ||
-      keyPlayers.finisherIds?.includes(player.id) ||
-      keyPlayers.strikeBowlerIds?.includes(player.id) ||
-      keyPlayers.deathSpecialistIds?.includes(player.id) ||
-      keyPlayers.allRoundXFactorIds?.includes(player.id)
-    );
-
-  // Determine border color based on role (no pink/purple)
-  const getBorderColor = () => {
-    if (isKeyPlayer) return primaryColor.solid;
-    if (player.role === 'Batsman') return '#F59E0B'; // Amber
-    if (player.role === 'Bowler') return '#3B82F6'; // Blue
-    if (player.role === 'All-rounder') return '#10B981'; // Emerald/Green
-    if (player.role === 'Wicket-keeper') return '#F97316'; // Orange
-    return primaryColor.solid;
-  };
-
-  const borderColor = getBorderColor();
-
-  return (
-    <motion.div
-      onClick={onClick}
-      initial={{ opacity: 0, y: 40, scale: 0.9, rotateX: -5 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ 
-        duration: 0.6, 
-        delay: index * 0.05, 
-        ease: [0.22, 1, 0.36, 1],
-        type: "spring",
-        stiffness: 100
-      }}
-      whileHover={{ 
-        y: -12, 
-        scale: 1.03,
-        rotateY: 2,
-        transition: { duration: 0.3, ease: "easeOut" }
-      }}
-      className="group relative overflow-hidden rounded-3xl cursor-pointer transition-all duration-300 border-2"
-      style={{
-        background: `linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95))`,
-        borderColor: borderColor,
-        boxShadow: isKeyPlayer
-          ? `0 8px 32px ${primaryColor.glow}40, 0 0 0 2px ${borderColor}60, inset 0 0 20px ${borderColor}20`
-          : `0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 2px ${borderColor}50`,
-      }}
-    >
-      {/* Animated Gradient Background with Pulse */}
-      <motion.div 
-        className="absolute inset-0 opacity-0 group-hover:opacity-100"
-        style={{
-          background: `linear-gradient(135deg, ${primaryColor.solid}15, ${secondaryColor.solid}10, transparent)`,
-        }}
-        animate={{
-          opacity: [0, 0.3, 0]
-        }}
-        transition={{
-          duration: 3,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      
-      {/* Animated Border Glow */}
-      <motion.div
-        className="absolute -inset-0.5 rounded-3xl opacity-0 group-hover:opacity-100 -z-10 blur-md"
-        style={{
-          background: `linear-gradient(135deg, ${borderColor}, ${borderColor}80, transparent)`,
-        }}
-        animate={{
-          scale: [1, 1.05, 1],
-          opacity: [0, 0.6, 0]
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      
-      {/* Top Accent Line for Key Players */}
-      {isKeyPlayer && (
-        <motion.div 
-          className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl"
-          style={{
-            background: `linear-gradient(to right, transparent, ${primaryColor.solid}, transparent)`,
-          }}
-          animate={{
-            opacity: [0.5, 1, 0.5],
-            scaleX: [0.8, 1, 0.8]
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-      )}
-      
-      {/* Jersey Number Badge with Enhanced Animation */}
-      <motion.div
-        className="absolute top-4 right-4 w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-xl z-10"
-        style={{
-          background: `linear-gradient(135deg, ${primaryColor.solid}, ${secondaryColor.solid})`,
-          color: '#FFFFFF',
-          boxShadow: `0 4px 16px ${primaryColor.glow}50`,
-        }}
-        initial={{ scale: 0, rotate: -180 }}
-        whileInView={{ scale: 1, rotate: 0 }}
-        viewport={{ once: true }}
-        transition={{ 
-          duration: 0.5, 
-          delay: index * 0.05 + 0.2,
-          type: "spring",
-          stiffness: 200
-        }}
-        whileHover={{ 
-          scale: 1.15, 
-          rotate: 10,
-          boxShadow: `0 8px 24px ${primaryColor.glow}70`
-        }}
-      >
-        <motion.span
-          animate={{
-            y: [0, -3, 0]
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut"
-        }}
-      >
-        {player.jerseyNumber > 0 ? player.jerseyNumber : 'N/A'}
-        </motion.span>
-      </motion.div>
-
-      {/* Player Info Section */}
-      <div className="relative z-10 p-6">
-        <motion.div 
-          className="flex items-start gap-4 mb-4 pr-20"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: index * 0.05 + 0.3 }}
-        >
-        {player.nationality && (
-            <motion.div
-              className="relative"
-              initial={{ scale: 0, rotate: -180 }}
-              whileInView={{ scale: 1, rotate: 0 }}
-              viewport={{ once: true }}
-              transition={{ 
-                duration: 0.4, 
-                delay: index * 0.05 + 0.4,
-                type: "spring",
-                stiffness: 200
-              }}
-              whileHover={{ 
-                scale: 1.2, 
-                rotate: 15,
-                transition: { duration: 0.2 }
-              }}
-            >
-              <FlagImage nationality={player.nationality} size="md" />
-            </motion.div>
-          )}
-          <div className="flex-1 min-w-0">
-            <motion.h3 
-              className="text-xl font-bold mb-1 truncate text-white group-hover:text-white transition-colors"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.05 + 0.35 }}
-              whileHover={{ scale: 1.05, x: 5 }}
-            >
-          {player.name}
-            </motion.h3>
-            <motion.p 
-              className="text-sm font-semibold mb-2"
-              style={{ color: borderColor }}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.05 + 0.4 }}
-            >
-        {player.role}
-            </motion.p>
-            {player.allrounderType && (
-              <motion.span 
-                className="inline-block px-3 py-1 rounded-full text-xs font-medium"
-                style={{
-                  background: `${borderColor}25`,
-                  color: borderColor,
-                  border: `1px solid ${borderColor}40`,
-                }}
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: index * 0.05 + 0.45 }}
-                whileHover={{ scale: 1.1 }}
-              >
-                {player.allrounderType}
-              </motion.span>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Badges Section with Stagger Animation */}
-        <motion.div 
-          className="flex flex-wrap gap-2 mb-4"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: index * 0.05 + 0.5 }}
-        >
-        {player.isCaptain && (
-            <motion.span 
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
-              style={{
-                background: `${primaryColor.solid}25`,
-                color: '#FFD700',
-                border: `1px solid ${primaryColor.solid}50`,
-              }}
-              initial={{ opacity: 0, scale: 0.8, x: -10 }}
-              whileInView={{ opacity: 1, scale: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: index * 0.05 + 0.55 }}
-              whileHover={{ 
-                scale: 1.1, 
-                y: -2,
-                boxShadow: `0 4px 12px ${primaryColor.glow}40`
-              }}
-            >
-              <motion.div
-                animate={{ rotate: [0, 360] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              >
-                <StarIcon className="w-3.5 h-3.5" color="#FFD700" filled />
-              </motion.div>
-            Captain
-            </motion.span>
-        )}
-        {player.nationality !== 'India' && (
-            <motion.span 
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
-              style={{
-                background: 'rgba(59, 130, 246, 0.25)',
-                color: '#93C5FD',
-                border: '1px solid rgba(59, 130, 246, 0.5)',
-              }}
-              initial={{ opacity: 0, scale: 0.8, x: -10 }}
-              whileInView={{ opacity: 1, scale: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: index * 0.05 + 0.6 }}
-              whileHover={{ 
-                scale: 1.1, 
-                y: -2,
-                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.4)'
-              }}
-            >
-              <GlobeIcon className="w-3.5 h-3.5" color="#93C5FD" />
-            Foreign
-            </motion.span>
-        )}
-        {isKeyPlayer && (
-            <motion.span 
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
-              style={{
-                background: 'rgba(245, 158, 11, 0.25)',
-                color: '#FCD34D',
-                border: '1px solid rgba(245, 158, 11, 0.5)',
-              }}
-              animate={{
-                boxShadow: [
-                  '0 0 0 rgba(245, 158, 11, 0.4)',
-                  '0 0 10px rgba(245, 158, 11, 0.6)',
-                  '0 0 0 rgba(245, 158, 11, 0.4)'
-                ]
-              }}
-              transition={{
-                duration: 0.3,
-                delay: index * 0.05 + 0.65,
-                boxShadow: {
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }
-              }}
-            >
-              <motion.div
-                animate={{ rotate: [0, 360] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-              >
-                <StarIcon className="w-3.5 h-3.5" color="#FCD34D" filled />
-              </motion.div>
-            Key Player
-            </motion.span>
-        )}
-        </motion.div>
-
-        {/* Role Tags with Stagger Animation */}
-      {tags.length > 0 && (
-          <motion.div 
-            className="flex flex-wrap gap-2 mb-4"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: index * 0.05 + 0.7 }}
-          >
-            {tags.slice(0, 3).map((tag: string, tagIndex) => (
-              <motion.span
-              key={tag}
-                className="px-3 py-1.5 rounded-full text-xs font-medium"
-                style={{
-                  background: `${borderColor}20`,
-                  color: borderColor,
-                  border: `1px solid ${borderColor}40`,
-                }}
-                initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ 
-                  duration: 0.3, 
-                  delay: index * 0.05 + 0.75 + tagIndex * 0.1,
-                  type: "spring",
-                  stiffness: 200
-                }}
-                whileHover={{ 
-                  scale: 1.15, 
-                  y: -3,
-                  boxShadow: `0 4px 12px ${borderColor}40`
-                }}
-            >
-              {tag}
-              </motion.span>
-            ))}
-          </motion.div>
-        )}
-
-        {/* Stats Section with Enhanced Animations */}
-        <motion.div 
-          className="grid grid-cols-3 gap-3 pt-4 border-t"
-          style={{ borderColor: `${borderColor}30` }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: index * 0.05 + 0.8 }}
-        >
-          <motion.div 
-            className="text-center group/stat"
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3, delay: index * 0.05 + 0.85 }}
-            whileHover={{ 
-              scale: 1.1, 
-              y: -5,
-              transition: { duration: 0.2, type: "spring", stiffness: 300 }
-            }}
-          >
-            <motion.div 
-              className="p-3 rounded-2xl"
-              style={{ background: `${primaryColor.solid}15` }}
-              whileHover={{
-                background: `${primaryColor.solid}25`,
-                boxShadow: `0 8px 20px ${primaryColor.glow}30`
-              }}
-            >
-              <motion.p 
-                className="text-2xl font-bold mb-1 text-white"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ 
-                  duration: 0.4, 
-                  delay: index * 0.05 + 0.9,
-                  type: "spring",
-                  stiffness: 200
-                }}
-              >
-                {stats.matches || 0}
-              </motion.p>
-              <p className="text-xs font-medium text-gray-200 uppercase tracking-wide">
-            Matches
-          </p>
-            </motion.div>
-          </motion.div>
-          <motion.div 
-            className="text-center group/stat"
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3, delay: index * 0.05 + 0.9 }}
-            whileHover={{ 
-              scale: 1.1, 
-              y: -5,
-              transition: { duration: 0.2, type: "spring", stiffness: 300 }
-            }}
-          >
-            <motion.div 
-              className="p-3 rounded-2xl"
-              style={{ background: `${secondaryColor.solid}15` }}
-              whileHover={{
-                background: `${secondaryColor.solid}25`,
-                boxShadow: `0 8px 20px ${secondaryColor.glow || primaryColor.glow}30`
-              }}
-            >
-              <motion.p 
-                className="text-2xl font-bold mb-1 text-white"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ 
-                  duration: 0.4, 
-                  delay: index * 0.05 + 0.95,
-                  type: "spring",
-                  stiffness: 200
-                }}
-              >
-                {stats.runs || 0}
-              </motion.p>
-              <p className="text-xs font-medium text-gray-200 uppercase tracking-wide">
-            Runs
-          </p>
-            </motion.div>
-          </motion.div>
-          <motion.div 
-            className="text-center group/stat"
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3, delay: index * 0.05 + 0.95 }}
-            whileHover={{ 
-              scale: 1.1, 
-              y: -5,
-              transition: { duration: 0.2, type: "spring", stiffness: 300 }
-            }}
-          >
-            <motion.div 
-              className="p-3 rounded-2xl"
-              style={{ background: `${primaryColor.solid}15` }}
-              whileHover={{
-                background: `${primaryColor.solid}25`,
-                boxShadow: `0 8px 20px ${primaryColor.glow}30`
-              }}
-            >
-              <motion.p 
-                className="text-2xl font-bold mb-1 text-white"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ 
-                  duration: 0.4, 
-                  delay: index * 0.05 + 1.0,
-                  type: "spring",
-                  stiffness: 200
-                }}
-              >
-                {stats.wickets || 0}
-              </motion.p>
-              <p className="text-xs font-medium text-gray-200 uppercase tracking-wide">
-            Wickets
-          </p>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* Hover Arrow Indicator with Animation */}
-      <motion.div 
-          className="absolute bottom-4 right-4 w-10 h-10 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100"
-          style={{
-            background: `linear-gradient(135deg, ${primaryColor.solid}, ${secondaryColor.solid})`,
-            boxShadow: `0 4px 16px ${primaryColor.glow}50`,
-          }}
-          initial={{ scale: 0, rotate: -180 }}
-          whileHover={{ 
-            x: 5, 
-            scale: 1.15,
-            boxShadow: `0 8px 24px ${primaryColor.glow}70`
-          }}
-          transition={{ 
-            duration: 0.3,
-            type: "spring",
-            stiffness: 200
-          }}
-        >
-          <motion.svg 
-            className="w-5 h-5 text-white" 
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-            animate={{
-              x: [0, 3, 0]
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-          </motion.svg>
-      </motion.div>
-      </div>
-    </motion.div>
   );
 }
 
@@ -2814,6 +2110,10 @@ function StatsTab({
   statsScope = 'season',
   onStatsScopeChange,
 }: StatsTabProps) {
+  const [tableView, setTableView] = useState<'all' | 'batting' | 'bowling'>('all');
+  const [sortKey, setSortKey] = useState<'playerName' | 'matches' | 'runs' | 'average' | 'strikeRate' | 'highestScore' | 'wickets' | 'economy' | 'bowlingStrikeRate'>('runs');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
   if (!teamData) return null;
   const squad: Player[] = (teamData.players || []) as Player[];
 
@@ -2849,7 +2149,31 @@ function StatsTab({
   const overallTopRunScorer = getLeader(overallPlayerRows, 'runs');
   const overallTopWicketTaker = getLeader(overallPlayerRows, 'wickets');
 
-  const displayedPlayerRows = statsScope === 'season' ? seasonPlayerRows : overallPlayerRows;
+  const rawPlayerRows = statsScope === 'season' ? seasonPlayerRows : overallPlayerRows;
+  const handleSortCol = (key: typeof sortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir(key === 'playerName' || key === 'economy' || key === 'bowlingStrikeRate' ? 'asc' : 'desc');
+    }
+  };
+
+  const displayedPlayerRows = [...rawPlayerRows].sort((a, b) => {
+    if (sortKey === 'playerName') {
+      return sortDir === 'asc'
+        ? a.playerName.localeCompare(b.playerName)
+        : b.playerName.localeCompare(a.playerName);
+    }
+    const aNum = Number(a[sortKey] || 0);
+    const bNum = Number(b[sortKey] || 0);
+    // Keep zero economy / bowling SR at bottom when sorting ascending
+    if ((sortKey === 'economy' || sortKey === 'bowlingStrikeRate') && sortDir === 'asc') {
+      if (aNum === 0 && bNum !== 0) return 1;
+      if (bNum === 0 && aNum !== 0) return -1;
+    }
+    return sortDir === 'asc' ? aNum - bNum : bNum - aNum;
+  });
 
   const seasonSummary = {
     matches: toStatNumber(seasonTeamStats?.matches ?? seasonTeamStats?.matchesPlayed),
@@ -2928,13 +2252,11 @@ function StatsTab({
             {[
               {
                 label: 'Indian Players',
-                value:
-                  teamData.players?.filter((p: Player) => p.nationality === 'India').length || 0,
+                value: squad.filter(isDomesticIndianPlayer).length,
               },
               {
                 label: 'Foreign Players',
-                value:
-                  teamData.players?.filter((p: Player) => p.nationality !== 'India').length || 0,
+                value: squad.filter((p) => !isDomesticIndianPlayer(p)).length,
               },
             ].map((item, i) => (
               <div
@@ -3098,71 +2420,138 @@ function StatsTab({
               Switch between {SEASON_YEAR} scorecard stats and stored overall career stats for the table and leaderboards.
             </p>
           </div>
-          <div className="inline-flex rounded-full border border-white/15 bg-black/20 p-1">
-            {[
-              { key: 'season', label: `Season ${SEASON_YEAR}` },
-              { key: 'overall', label: 'Overall' },
-            ].map((option) => {
-              const active = statsScope === option.key;
-              return (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex rounded-full border border-white/15 bg-black/25 p-1">
+              {[
+                { key: 'all', label: 'All Stats' },
+                { key: 'batting', label: 'Batting' },
+                { key: 'bowling', label: 'Bowling' },
+              ].map((v) => (
                 <button
-                  key={option.key}
-                  onClick={() => onStatsScopeChange?.(option.key as PlayerStatsScope)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${
-                    active ? 'text-white shadow-lg' : 'text-gray-300 hover:text-white'
-                  }`}
-                  style={{
-                    background: active ? `linear-gradient(135deg, ${primaryColor.solid}, ${secondaryColor.solid})` : 'transparent',
+                  key={v.key}
+                  type="button"
+                  onClick={() => {
+                    const nextView = v.key as 'all' | 'batting' | 'bowling';
+                    setTableView(nextView);
+                    if (nextView === 'bowling') {
+                      setSortKey('wickets');
+                      setSortDir('desc');
+                    } else if (nextView === 'batting') {
+                      setSortKey('runs');
+                      setSortDir('desc');
+                    }
                   }}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                    tableView === v.key ? 'bg-white/20 text-white' : 'text-gray-300 hover:text-white'
+                  }`}
                 >
-                  {option.label}
+                  {v.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="inline-flex rounded-full border border-white/15 bg-black/20 p-1">
+              {[
+                { key: 'season', label: `Season ${SEASON_YEAR}` },
+                { key: 'overall', label: 'Overall' },
+              ].map((option) => {
+                const active = statsScope === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    onClick={() => onStatsScopeChange?.(option.key as PlayerStatsScope)}
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                      active ? 'text-white shadow-lg' : 'text-gray-300 hover:text-white'
+                    }`}
+                    style={{
+                      background: active ? `linear-gradient(135deg, ${primaryColor.solid}, ${secondaryColor.solid})` : 'transparent',
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm text-left">
             <thead>
-              <tr className="border-b border-white/10 text-gray-300 uppercase tracking-[0.18em] text-[11px]">
-                <th className="py-3 pr-4">Player</th>
+              <tr className="border-b border-white/10 text-gray-300 uppercase tracking-[0.15em] text-[11px]">
+                <th onClick={() => handleSortCol('playerName')} className="py-3 pr-4 cursor-pointer hover:text-white">
+                  <span className="inline-flex items-center gap-1">
+                    Player {sortKey === 'playerName' ? (sortDir === 'asc' ? '▲' : '▼') : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                  </span>
+                </th>
                 <th className="py-3 pr-4">Role</th>
-                <th className="py-3 pr-4 text-right">Mat</th>
-                <th className="py-3 pr-4 text-right">Runs</th>
-                <th className="py-3 pr-4 text-right">Avg</th>
-                <th className="py-3 pr-4 text-right">SR</th>
-                <th className="py-3 pr-4 text-right">HS</th>
-                <th className="py-3 pr-4 text-right">4s/6s</th>
-                <th className="py-3 pr-4 text-right">50/100</th>
-                <th className="py-3 pr-4 text-right">Wkts</th>
-                <th className="py-3 pr-4 text-right">Econ</th>
-                <th className="py-3 pr-4 text-right">Bowl SR</th>
-                <th className="py-3 text-right">Best</th>
+                <th onClick={() => handleSortCol('matches')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                  Mat {sortKey === 'matches' && (sortDir === 'asc' ? '▲' : '▼')}
+                </th>
+                {tableView !== 'bowling' && (
+                  <>
+                    <th onClick={() => handleSortCol('runs')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      Runs {sortKey === 'runs' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th onClick={() => handleSortCol('average')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      Avg {sortKey === 'average' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th onClick={() => handleSortCol('strikeRate')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      SR {sortKey === 'strikeRate' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th onClick={() => handleSortCol('highestScore')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      HS {sortKey === 'highestScore' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th className="py-3 pr-4 text-right">4s/6s</th>
+                    <th className="py-3 pr-4 text-right">50/100</th>
+                  </>
+                )}
+                {tableView !== 'batting' && (
+                  <>
+                    <th onClick={() => handleSortCol('wickets')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      Wkts {sortKey === 'wickets' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th onClick={() => handleSortCol('economy')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      Econ {sortKey === 'economy' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th onClick={() => handleSortCol('bowlingStrikeRate')} className="py-3 pr-4 text-right cursor-pointer hover:text-white">
+                      Bowl SR {sortKey === 'bowlingStrikeRate' && (sortDir === 'asc' ? '▲' : '▼')}
+                    </th>
+                    <th className="py-3 text-right">Best</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
               {displayedPlayerRows.map((row) => (
-                <tr key={`${statsScope}-${row.playerId}`} className="border-b border-white/5">
+                <tr key={`${statsScope}-${row.playerId}`} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
                   <td className="py-3 pr-4">
                     <div className="font-semibold text-white">{row.playerName}</div>
                   </td>
                   <td className="py-3 pr-4 text-gray-300">{row.role}</td>
                   <td className="py-3 pr-4 text-right text-white">{row.matches}</td>
-                  <td className="py-3 pr-4 text-right text-white">{row.runs}</td>
-                  <td className="py-3 pr-4 text-right text-white">{row.average.toFixed(2)}</td>
-                  <td className="py-3 pr-4 text-right text-white">{row.strikeRate.toFixed(2)}</td>
-                  <td className="py-3 pr-4 text-right text-white">{row.highestScore}</td>
-                  <td className="py-3 pr-4 text-right text-white">
-                    {row.fours}/{row.sixes}
-                  </td>
-                  <td className="py-3 pr-4 text-right text-white">
-                    {row.fifties}/{row.hundreds}
-                  </td>
-                  <td className="py-3 pr-4 text-right text-white">{row.wickets}</td>
-                  <td className="py-3 pr-4 text-right text-white">{row.economy.toFixed(2)}</td>
-                  <td className="py-3 pr-4 text-right text-white">{row.bowlingStrikeRate.toFixed(2)}</td>
-                  <td className="py-3 text-right text-white">{row.bestBowling}</td>
+                  {tableView !== 'bowling' && (
+                    <>
+                      <td className="py-3 pr-4 text-right font-semibold text-white">{row.runs}</td>
+                      <td className="py-3 pr-4 text-right text-white">{row.average.toFixed(2)}</td>
+                      <td className="py-3 pr-4 text-right text-white">{row.strikeRate.toFixed(2)}</td>
+                      <td className="py-3 pr-4 text-right text-white">{row.highestScore}</td>
+                      <td className="py-3 pr-4 text-right text-white">
+                        {row.fours}/{row.sixes}
+                      </td>
+                      <td className="py-3 pr-4 text-right text-white">
+                        {row.fifties}/{row.hundreds}
+                      </td>
+                    </>
+                  )}
+                  {tableView !== 'batting' && (
+                    <>
+                      <td className="py-3 pr-4 text-right font-semibold text-white">{row.wickets}</td>
+                      <td className="py-3 pr-4 text-right text-white">{row.economy.toFixed(2)}</td>
+                      <td className="py-3 pr-4 text-right text-white">{row.bowlingStrikeRate.toFixed(2)}</td>
+                      <td className="py-3 text-right text-white">{row.bestBowling}</td>
+                    </>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -3241,7 +2630,7 @@ function AboutTab({ teamData, primaryColor, secondaryColor, coachingStaff }: Abo
               </li>
               <li className="flex items-center gap-3">
                 <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: primaryColor.solid }} />
-                Foreign Players: <span className="font-bold">{teamData.players?.filter((p: Player) => p.nationality !== 'India').length || 0}</span>
+                Foreign Players: <span className="font-bold">{teamData.players?.filter((p: Player) => !isDomesticIndianPlayer(p)).length || 0}</span>
               </li>
               <li className="flex items-center gap-3">
                 <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: primaryColor.solid }} />

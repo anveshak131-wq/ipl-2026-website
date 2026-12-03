@@ -1,17 +1,21 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
+  ArrowRight,
   Award,
   Calendar,
+  Check,
   ChevronLeft,
   ChevronRight,
   Crown,
   Globe,
   Hash,
+  Share2,
   Shield,
   Target,
   TrendingUp,
@@ -19,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { sanitizeNoPinkHex, hexToRgba } from '@/lib/teamColors';
+import { copyTextToClipboard } from '@/lib/clipboard';
 import { formatDateMonthDDYYYY, calculateAge } from '@/lib/dateUtils';
 import {
   extractMultiFormatBattingRows,
@@ -62,6 +67,7 @@ export default function PlayerProfileModal({
   roleBadges = [],
 }: PlayerProfileModalProps) {
   const [mounted, setMounted] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const safePrimary = sanitizeNoPinkHex(primaryColor, '#1D4ED8');
   const safeSecondary = sanitizeNoPinkHex(secondaryColor, '#F59E0B');
@@ -69,6 +75,22 @@ export default function PlayerProfileModal({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    setCopiedLink(false);
+  }, [player?.id, isOpen]);
+
+  const handleSharePlayer = async () => {
+    if (typeof window === 'undefined' || !player?.id) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', 'squad');
+    url.searchParams.set('player', String(player.id));
+    const ok = await copyTextToClipboard(url.toString());
+    if (ok) {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -535,13 +557,50 @@ export default function PlayerProfileModal({
                       ) : null}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold transition-all"
-                    >
-                      Close Profile
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {player?.id && (
+                        <button
+                          type="button"
+                          onClick={handleSharePlayer}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 font-bold transition-all"
+                          title="Copy shareable link to this player modal"
+                        >
+                          {copiedLink ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <span className="text-emerald-300">Link Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Share2 className="w-3.5 h-3.5" />
+                              <span>Share Link</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+
+                      {player?.id && (
+                        <Link
+                          href={`/players/${encodeURIComponent(String(player.id))}`}
+                          onClick={onClose}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-white transition-all border border-white/15 hover:brightness-110"
+                          style={{
+                            background: `linear-gradient(135deg, ${hexToRgba(safePrimary, 0.45)}, ${hexToRgba(safeSecondary, 0.35)})`,
+                          }}
+                        >
+                          <span>View Full Career Page</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold transition-all"
+                      >
+                        Close
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
