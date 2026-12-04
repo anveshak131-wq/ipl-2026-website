@@ -1,12 +1,10 @@
-import crypto from 'node:crypto';
-
-const encryptPassword = (password, salt) => {
-  const hash = crypto.createHash('sha256');
-  hash.update(password + salt);
-  return hash.digest('hex');
-};
-
-const generateSalt = () => crypto.randomBytes(16).toString('hex');
+import {
+  generateSaltHex,
+  hashPasswordPBKDF2,
+  resolveAuthSession,
+  upsertUser,
+  verifyUserPassword,
+} from '../../_userAuth.js';
 
 const COMMON_PASSWORDS = new Set([
   'password',
@@ -43,70 +41,41 @@ export const onRequest = async (context) => {
   }
 
   try {
-    if (!env || !env.SPORTS_KV) {
-      return new Response(
-        JSON.stringify({ error: 'KV not configured' }),
-        { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
-    }
-
-    const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace('Bearer', '').trim();
-
-    if (!token) {
+    const session = await resolveAuthSession(request, env || {});
+    if (!session) {
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
       );
     }
 
-    const tokenValue = await env.SPORTS_KV.get(`token:${token}`);
-    if (!tokenValue) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid token' }),
-        { status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
-    }
-
-    let email = tokenValue;
-    if (tokenValue.trim().startsWith('{')) {
-      try {
-        const parsed = JSON.parse(tokenValue);
-        if (parsed && typeof parsed.email === 'string') {
-          email = parsed.email;
-        }
-      } catch {
-        // fall back to using tokenValue directly
-      }
-    }
-
-    const userData = await env.SPORTS_KV.get(`user:${email}`);
-    if (!userData) {
-      return new Response(
-        JSON.stringify({ error: 'User not found' }),
-        { status: 404, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
-    }
-
-    const user = JSON.parse(userData);
-
-    const body = await request.json();
+    const user = session.user;
+    const body = await request.json().catch(() => ({}));
     const { currentPassword, newPassword } = body || {};
 
-    if (!currentPassword || !newPassword) {
+    if (!newPassword) {
       return new Response(
-        JSON.stringify({ error: 'currentPassword and newPassword are required' }),
+        JSON.stringify({ error: 'newPassword is required' }),
         { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
       );
     }
 
-    // Verify current password
-    const currentHash = encryptPassword(String(currentPassword), user.salt);
-    if (currentHash !== user.hashedPassword) {
-      return new Response(
-        JSON.stringify({ error: 'Current password is incorrect' }),
-        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
+    // Require & verify currentPassword only if user already has a password configured
+    if (user.hashedPassword) {
+      if (!currentPassword) {
+        return new Response(
+          JSON.stringify({ error: 'currentPassword is required' }),
+          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
+        );
+      }
+
+      const pwCheck = await verifyUserPassword(String(currentPassword), user);
+      if (!pwCheck.valid) {
+        return new Response(
+          JSON.stringify({ error: 'Current password is incorrect' }),
+          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
+        );
+      }
     }
 
     const normalizedNew = String(newPassword).trim();
@@ -124,18 +93,14 @@ export const onRequest = async (context) => {
       );
     }
 
-    const newSalt = generateSalt();
-    const newHashedPassword = encryptPassword(normalizedNew, newSalt);
+    const newSalt = generateSaltHex(16);
+    const newHashedPassword = await hashPasswordPBKDF2(normalizedNew, newSalt);
 
-    const updatedUser = {
+    await upsertUser(env || {}, {
       ...user,
       salt: newSalt,
       hashedPassword: newHashedPassword,
-      passwordChangedAt: new Date().toISOString(),
-    };
-
-    await env.SPORTS_KV.put(`user:${email}`, JSON.stringify(updatedUser), {
-      expirationTtl: 31536000,
+      passwordAlgo: 'pbkdf2-sha256',
     });
 
     return new Response(

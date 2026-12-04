@@ -76,3 +76,19 @@ id = "de6a22c437444d2eba9e63240f6e1f9b"
 [[env.preview.kv_namespaces]]
 binding = "IPL_CACHE"
 id = "de6a22c437444d2eba9e63240f6e1f9b"
+
+# D1 Database Binding (End-user accounts, profiles, and sessions)
+[[d1_databases]]
+binding = "DB"
+database_name = "sportsup99-users"
+database_id = "48a53d59-1827-4d8b-bad1-19a3a7e60de7"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "sportsup99-users"
+database_id = "48a53d59-1827-4d8b-bad1-19a3a7e60de7"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "sportsup99-users"
+database_id = "48a53d59-1827-4d8b-bad1-19a3a7e60de7"

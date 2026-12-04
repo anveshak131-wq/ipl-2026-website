@@ -1,3 +1,9 @@
+import {
+  listUserSessions,
+  resolveAuthSession,
+  revokeAllUserSessions,
+} from '../../_userAuth.js';
+
 export const onRequest = async (context) => {
   const { request, env } = context;
   const method = request.method;
@@ -20,96 +26,24 @@ export const onRequest = async (context) => {
   }
 
   try {
-    if (!env || !env.SPORTS_KV) {
-      return new Response(
-        JSON.stringify({ error: 'KV not configured' }),
-        { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
-    }
-
-    const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace('Bearer', '').trim();
-
-    if (!token) {
+    const session = await resolveAuthSession(request, env || {});
+    if (!session) {
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
       );
     }
 
-    const tokenValue = await env.SPORTS_KV.get(`token:${token}`);
-    if (!tokenValue) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid token' }),
-        { status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
-    }
-
-    let email = tokenValue;
-    if (tokenValue.trim().startsWith('{')) {
-      try {
-        const parsed = JSON.parse(tokenValue);
-        if (parsed && typeof parsed.email === 'string') {
-          email = parsed.email;
-        }
-      } catch {
-        // fall back to tokenValue as-is
-      }
-    }
-
     if (method === 'GET') {
-      const result = await env.SPORTS_KV.list({ prefix: 'token:' });
-      const sessions = [];
-
-      for (const key of result.keys) {
-        const value = await env.SPORTS_KV.get(key.name);
-        if (!value) continue;
-
-        let valueEmail = value;
-        if (value.trim().startsWith('{')) {
-          try {
-            const parsed = JSON.parse(value);
-            if (parsed && typeof parsed.email === 'string') {
-              valueEmail = parsed.email;
-            }
-          } catch {
-            // ignore parse errors
-          }
-        }
-
-        if (valueEmail === email) {
-          sessions.push({ id: key.name.replace('token:', '') });
-        }
-      }
-
+      const sessions = await listUserSessions(env || {}, session.email);
       return new Response(
         JSON.stringify({ sessions }),
         { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
       );
     }
 
-    // POST - revoke all sessions for this user
-    const result = await env.SPORTS_KV.list({ prefix: 'token:' });
-    for (const key of result.keys) {
-      const value = await env.SPORTS_KV.get(key.name);
-      if (!value) continue;
-
-      let valueEmail = value;
-      if (value.trim().startsWith('{')) {
-        try {
-          const parsed = JSON.parse(value);
-          if (parsed && typeof parsed.email === 'string') {
-            valueEmail = parsed.email;
-          }
-        } catch {
-          // ignore parse errors
-        }
-      }
-
-      if (valueEmail === email) {
-        await env.SPORTS_KV.delete(key.name);
-      }
-    }
+    // Revoke all other sessions for this user, preserving current session token
+    await revokeAllUserSessions(env || {}, session.email, session.token);
 
     return new Response(
       JSON.stringify({ success: true }),
