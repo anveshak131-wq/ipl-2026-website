@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer';
 import AuroraBackground from '@/components/ui/AuroraBackground';
 import MatchSelector from '@/components/predictions/MatchSelector';
 import PredictionForm from '@/components/predictions/PredictionForm';
+import MatchPredictorCard from '@/components/predictions/MatchPredictorCard';
 import PollCard from '@/components/predictions/PollCard';
 import Leaderboard from '@/components/predictions/Leaderboard';
 import PredictionHistory from '@/components/predictions/PredictionHistory';
@@ -20,6 +21,7 @@ export default function PredictionsPage() {
   const { currentLeague } = useLeague();
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [matchesList, setMatchesList] = useState<Match[]>([]);
   const [existingPrediction, setExistingPrediction] = useState<any | null>(null);
   const [poll, setPoll] = useState<Poll | null>(null);
   const [activeTab, setActiveTab] = useState<'predict' | 'leaderboard' | 'history' | 'stats'>('predict');
@@ -29,25 +31,40 @@ export default function PredictionsPage() {
   const [pageLoading, setPageLoading] = useState(true);
 
   useEffect(() => {
-    // Get current user
-    if (typeof window !== 'undefined') {
+    const hydrateUser = async () => {
+      if (typeof window === 'undefined') {
+        setPageLoading(false);
+        return;
+      }
+
       try {
-        const userStr = localStorage.getItem('user');
-        if (userStr) {
-          try {
-            setUser(JSON.parse(userStr));
-          } catch (e) {
-            console.error('Error parsing user:', e);
+        const storedToken = localStorage.getItem('auth_token') || localStorage.getItem('adminToken');
+        const res = await fetch('/api/auth/me', {
+          credentials: 'include',
+          headers: storedToken ? { Authorization: `Bearer ${storedToken}` } : {},
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data?.authenticated && data?.user) {
+            setUser(data.user);
+            if (data.token) localStorage.setItem('auth_token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            return;
           }
         }
+
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+          setUser(JSON.parse(userStr));
+        }
       } catch (e) {
-        console.error('Error accessing localStorage:', e);
+        console.error('Error checking auth state:', e);
       } finally {
         setPageLoading(false);
       }
-    } else {
-      setPageLoading(false);
-    }
+    };
+
+    hydrateUser();
   }, []);
 
   useEffect(() => {
@@ -64,6 +81,7 @@ export default function PredictionsPage() {
         setError(null);
         // Fetch match details
         const matches = await api.getMatches(currentLeague);
+        setMatchesList(matches);
         const match = matches.find((m: Match) => m.id === selectedMatchId);
         setSelectedMatch(match || null);
 
@@ -210,7 +228,13 @@ export default function PredictionsPage() {
                         onSelectMatch={setSelectedMatchId}
                       />
                       {selectedMatch && (
-                        <div className="mt-6 pt-6 border-t border-gray-700">
+                        <div className="mt-6 pt-6 border-t border-gray-700 space-y-6">
+                          <MatchPredictorCard
+                            match={selectedMatch}
+                            allMatches={matchesList}
+                            actualToss={selectedMatch.matchState?.toss || null}
+                            variant="full"
+                          />
                           <PredictionForm
                             match={selectedMatch}
                             existingPrediction={existingPrediction}

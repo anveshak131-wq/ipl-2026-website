@@ -25,6 +25,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import PollCard from '@/components/predictions/PollCard';
+import MatchPredictorCard from '@/components/predictions/MatchPredictorCard';
 import { useLeague } from '@/contexts/LeagueContext';
 import { api } from '@/lib/data';
 import { getAnimatedLogoPath, getLogoPath } from '@/lib/logoUtils';
@@ -413,6 +414,7 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
   const { setCurrentLeague } = useLeague();
 
   const [match, setMatch] = useState<Match | null>(null);
+  const [seasonMatches, setSeasonMatches] = useState<Match[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [scorecard, setScorecard] = useState<PublishedScorecard | null>(null);
   const [liveScoreState, setLiveScoreState] = useState<LiveScoreTableState>({ rows: [] });
@@ -549,6 +551,7 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
         }
 
         setCurrentLeague(selectedMatch.league);
+        setSeasonMatches(allMatches);
         setMatch(selectedMatch);
         setPlayers(leaguePlayers || []);
         setScorecard(publishedScorecard);
@@ -655,6 +658,7 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
         source: 'Awaiting data',
         team1Live: EMPTY_LIVE_TOTALS,
         team2Live: EMPTY_LIVE_TOTALS,
+        predictorLiveState: null,
       };
     }
 
@@ -683,6 +687,15 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
     const liveTeam1 = hasLiveRows ? `${team1Live.runs}/${team1Live.wickets} (${team1Live.overs} ov)` : '';
     const liveTeam2 = hasLiveRows ? `${team2Live.runs}/${team2Live.wickets} (${team2Live.overs} ov)` : '';
 
+    const oversToLegalBalls = (ovStr: string) => {
+      const [o, b] = String(ovStr || '0.0').split('.').map(Number);
+      return (Number.isFinite(o) ? o : 0) * 6 + (Number.isFinite(b) ? b : 0);
+    };
+
+    const hasInnings2 = rows.some((r) => String(r?.[2] || '') === '2');
+    const currentInnings: '1' | '2' = hasInnings2 ? '2' : '1';
+    const currentBattingKey = getBattingTeamKeyForInnings(match, currentInnings);
+
     return {
       hasLiveRows,
       team1: liveTeam1 || match.team1Score || structuredMatchScore('team1') || scorecardForTeam(match.team1?.id || ''),
@@ -690,6 +703,19 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
       source: hasLiveRows ? 'Live ball-by-ball' : scorecard ? 'Published scorecard' : 'Match record',
       team1Live,
       team2Live,
+      predictorLiveState: hasLiveRows
+        ? {
+            currentInnings,
+            battingTeamKey: currentBattingKey,
+            innings1Runs: innings1Totals.runs,
+            innings1Wickets: innings1Totals.wickets,
+            innings1LegalBalls: oversToLegalBalls(innings1Totals.overs),
+            innings2Runs: innings2Totals.runs,
+            innings2Wickets: innings2Totals.wickets,
+            innings2LegalBalls: oversToLegalBalls(innings2Totals.overs),
+            maxOvers: typeof match.reducedOversTo === 'number' && match.reducedOversTo > 0 ? match.reducedOversTo : 20,
+          }
+        : null,
     };
   }, [innings, liveScoreState, match, scorecard]);
 
@@ -979,6 +1005,26 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
               </div>
             )}
           </motion.section>
+
+          {match.status !== 'completed' && (
+            <motion.section
+              initial="hidden"
+              animate="visible"
+              variants={sectionAnimation}
+              transition={{ duration: 0.45, delay: 0.06 }}
+            >
+              <MatchPredictorCard
+                match={match}
+                allMatches={seasonMatches}
+                weather={weather?.current || null}
+                team1Players={players.filter((p) => String(p.teamId) === String(match.team1?.id))}
+                team2Players={players.filter((p) => String(p.teamId) === String(match.team2?.id))}
+                liveState={liveScoreSummary.predictorLiveState}
+                actualToss={scorecard?.matchInfo?.toss || match.matchState?.toss || null}
+                variant="full"
+              />
+            </motion.section>
+          )}
 
           <motion.section
             className="rounded-3xl border border-white/15 bg-black/25 p-6 md:p-8 backdrop-blur-xl"

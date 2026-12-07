@@ -56,6 +56,7 @@ import { usePlayerUpdates } from '@/hooks/usePlayerUpdates';
 import ParticleBackground from '@/components/ui/ParticleBackground';
 import FormGuide from '@/components/teams/FormGuide';
 import QuickActionsBar from '@/components/teams/QuickActionsBar';
+import MatchPredictorCard from '@/components/predictions/MatchPredictorCard';
 import TrophyCounter from '@/components/teams/TrophyCounter';
 import QualifiedBadge from '@/components/ui/QualifiedBadge';
 import { getMatchResult } from '@/lib/matchUtils';
@@ -1621,6 +1622,14 @@ export default function TeamDetailClient({ teamId, league }: TeamDetailClientPro
                           </p>
                           <p className="text-xs text-gray-400 mb-3">Status: {nextMatch.status}</p>
                           {renderMatchAdvisory(nextMatch)}
+                          <div className="mb-3">
+                            <MatchPredictorCard
+                              match={nextMatch}
+                              allMatches={allMatches}
+                              variant="compact"
+                              matchCenterHref={`/matches/${nextMatch.id}?league=${league}`}
+                            />
+                          </div>
                           <button
                             onClick={() => {
                               setActiveTab('matches');

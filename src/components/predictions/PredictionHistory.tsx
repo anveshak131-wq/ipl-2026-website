@@ -138,6 +138,29 @@ export default function PredictionHistory({ userId }: PredictionHistoryProps) {
                   )}
                 </div>
 
+                {(prediction.tossPrediction?.winner || prediction.tossPrediction?.decision) && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-gray-400">Toss Pick:</span>
+                    <span className="text-cyan-300 font-semibold">
+                      {prediction.tossPrediction.winner && match
+                        ? prediction.tossPrediction.winner === 'team1'
+                          ? match.team1.shortName
+                          : match.team2.shortName
+                        : 'Any'}{' '}
+                      {prediction.tossPrediction.decision ? `(${prediction.tossPrediction.decision} first)` : ''}
+                    </span>
+                  </div>
+                )}
+
+                {prediction.scorePrediction?.firstInningsBracket && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-gray-400">1st Inns Bracket:</span>
+                    <span className="text-emerald-300 font-semibold">
+                      {prediction.scorePrediction.firstInningsBracket} runs
+                    </span>
+                  </div>
+                )}
+
                 {prediction.playerPredictions && (
                   <div className="mt-2 pt-2 border-t border-gray-700 space-y-1">
                     {prediction.playerPredictions.topScorer && (

@@ -334,6 +334,14 @@ export interface Prediction {
   matchId: string;
   league: League;
   predictedWinner: 'team1' | 'team2';
+  tossPrediction?: {
+    winner?: 'team1' | 'team2';
+    decision?: 'bat' | 'bowl';
+  };
+  scorePrediction?: {
+    firstInningsBracket?: '<160' | '160-179' | '180-199' | '200-219' | '220+';
+    projectedRuns?: number;
+  };
   playerPredictions?: {
     topScorer?: string; // Player ID
     mostWickets?: string; // Player ID

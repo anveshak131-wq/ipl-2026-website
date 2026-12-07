@@ -1164,6 +1164,14 @@ export const api = {
   createPrediction: async (prediction: {
     matchId: string;
     predictedWinner: 'team1' | 'team2';
+    tossPrediction?: {
+      winner?: 'team1' | 'team2';
+      decision?: 'bat' | 'bowl';
+    };
+    scorePrediction?: {
+      firstInningsBracket?: '<160' | '160-179' | '180-199' | '200-219' | '220+';
+      projectedRuns?: number;
+    };
     playerPredictions?: {
       topScorer?: string;
       mostWickets?: string;
@@ -1172,16 +1180,14 @@ export const api = {
     league: 'ipl' | 'wpl';
   }): Promise<any> => {
     try {
-      const token = localStorage.getItem('auth_token');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
 
       const response = await fetch('/api/predictions', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(prediction)
       });
@@ -1225,6 +1231,14 @@ export const api = {
 
   updatePrediction: async (id: string, updates: {
     predictedWinner?: 'team1' | 'team2';
+    tossPrediction?: {
+      winner?: 'team1' | 'team2';
+      decision?: 'bat' | 'bowl';
+    };
+    scorePrediction?: {
+      firstInningsBracket?: '<160' | '160-179' | '180-199' | '200-219' | '220+';
+      projectedRuns?: number;
+    };
     playerPredictions?: {
       topScorer?: string;
       mostWickets?: string;
@@ -1232,16 +1246,14 @@ export const api = {
     };
   }): Promise<any> => {
     try {
-      const token = localStorage.getItem('auth_token');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
 
       const response = await fetch('/api/predictions', {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ id, ...updates })
       });

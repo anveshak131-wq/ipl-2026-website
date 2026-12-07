@@ -1,46 +1,18 @@
 /**
  * Cloudflare Pages Function for predictions API
- * Handles CRUD operations for predictions
+ * Handles CRUD operations for predictions (supports Google OAuth cookies & D1 users)
  */
+import { resolveAuthSession } from '../_userAuth.js';
 
-// Helper to get user from token
-async function getUserFromToken(token, env) {
-  if (!token) return null;
-  
-  const tokenValue = await env.SPORTS_KV.get(`token:${token}`);
-  if (!tokenValue) return null;
-
-  let email = tokenValue;
-  if (tokenValue.trim().startsWith('{')) {
-    try {
-      const parsed = JSON.parse(tokenValue);
-      if (parsed && typeof parsed.email === 'string') {
-        email = parsed.email;
-      }
-    } catch {
-      // fall back to using tokenValue directly
-    }
-  }
-
-  const userData = await env.SPORTS_KV.get(`user:${email}`);
-  if (!userData) return null;
-
-  const user = JSON.parse(userData);
-  // Ensure user.id is always a string and not undefined
-  if (!user.id) {
-    console.error(`[getUserFromToken] User data missing id field for email: ${email}`);
-    return null;
-  }
-  return { ...user, email, id: String(user.id).trim() };
-}
-
-// Helper to check if match is upcoming
+// Helper to check if match is upcoming (IST aware)
 function isMatchUpcoming(match) {
   if (!match || match.status !== 'upcoming') return false;
-  
-  const matchDateTime = new Date(`${match.date}T${match.time}`);
-  const now = new Date();
-  return matchDateTime > now;
+  const datePart = String(match.date || '').trim();
+  const timePart = (match.time ? String(match.time) : '19:30').trim() || '19:30';
+  const normalizedTime = timePart.length === 5 ? `${timePart}:00` : timePart;
+  const matchDateTime = new Date(`${datePart}T${normalizedTime}+05:30`);
+  if (Number.isNaN(matchDateTime.getTime())) return true;
+  return matchDateTime > new Date();
 }
 
 // Get all predictions (optionally filtered)
@@ -124,10 +96,10 @@ export const onRequest = async (context) => {
 
     // POST /api/predictions - Create prediction
     if (pathname === '/api/predictions' && method === 'POST') {
-      const token = request.headers.get('Authorization')?.replace('Bearer ', '');
-      const user = await getUserFromToken(token, env);
+      const session = await resolveAuthSession(request, env || {});
+      const user = session?.user ? { ...session.user, id: String(session.user.id || '').trim() } : null;
 
-      if (!user) {
+      if (!user || !user.id) {
         return new Response(
           JSON.stringify({ error: 'Unauthorized' }),
           { status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
@@ -142,7 +114,7 @@ export const onRequest = async (context) => {
       }
 
       const body = await request.json();
-      const { matchId, predictedWinner, playerPredictions, league } = body;
+      const { matchId, predictedWinner, tossPrediction, scorePrediction, playerPredictions, league } = body;
 
       if (!matchId || !predictedWinner || !league) {
         return new Response(
@@ -152,7 +124,9 @@ export const onRequest = async (context) => {
       }
 
       // Validate match exists and is upcoming
-      const matchesData = await env.SPORTS_KV.get('matches');
+      const matchesData =
+        (await env.SPORTS_KV.get('matches')) ||
+        (env.IPL_CACHE ? await env.IPL_CACHE.get('matches') : null);
       if (!matchesData) {
         return new Response(
           JSON.stringify({ error: 'Matches data not found' }),
@@ -161,7 +135,7 @@ export const onRequest = async (context) => {
       }
 
       const matches = JSON.parse(matchesData);
-      const match = matches.find((m) => m.id === matchId);
+      const match = matches.find((m) => String(m.id) === String(matchId));
       
       if (!match) {
         return new Response(
@@ -194,11 +168,13 @@ export const onRequest = async (context) => {
       
       const prediction = {
         id: predictionId,
-        userId: String(user.id || '').trim(), // Ensure userId is always a string
+        userId: String(user.id || '').trim(),
         userName: user.name || user.email || 'Anonymous',
         matchId,
         league,
         predictedWinner,
+        ...(tossPrediction ? { tossPrediction } : {}),
+        ...(scorePrediction ? { scorePrediction } : {}),
         playerPredictions: playerPredictions || {},
         createdAt: now,
         updatedAt: now,
@@ -239,10 +215,10 @@ export const onRequest = async (context) => {
 
     // PUT /api/predictions - Update prediction
     if (pathname === '/api/predictions' && method === 'PUT') {
-      const token = request.headers.get('Authorization')?.replace('Bearer ', '');
-      const user = await getUserFromToken(token, env);
+      const session = await resolveAuthSession(request, env || {});
+      const user = session?.user ? { ...session.user, id: String(session.user.id || '').trim() } : null;
 
-      if (!user) {
+      if (!user || !user.id) {
         return new Response(
           JSON.stringify({ error: 'Unauthorized. Please log in to update predictions.' }),
           { status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
@@ -266,7 +242,7 @@ export const onRequest = async (context) => {
         );
       }
 
-      const { id, predictedWinner, playerPredictions } = body;
+      const { id, predictedWinner, tossPrediction, scorePrediction, playerPredictions } = body;
 
       if (!id) {
         return new Response(
@@ -345,9 +321,15 @@ export const onRequest = async (context) => {
         }
       }
 
-      // Update prediction - merge playerPredictions if provided
+      // Update prediction - merge toss/score/playerPredictions if provided
       if (predictedWinner !== undefined) {
         prediction.predictedWinner = predictedWinner;
+      }
+      if (tossPrediction !== undefined) {
+        prediction.tossPrediction = tossPrediction;
+      }
+      if (scorePrediction !== undefined) {
+        prediction.scorePrediction = scorePrediction;
       }
       if (playerPredictions !== undefined) {
         // Merge player predictions instead of replacing entirely

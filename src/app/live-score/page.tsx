@@ -12,6 +12,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModernTeamLogo from '@/components/ui/ModernTeamLogo';
 import GradientText from '@/components/ui/GradientText';
 import LiveScoreStandbyView from '@/components/live-score/LiveScoreStandbyView';
+import MatchPredictorCard from '@/components/predictions/MatchPredictorCard';
 import { useLeague } from '@/contexts/LeagueContext';
 import { api } from '@/lib/data';
 import {
@@ -2043,6 +2044,14 @@ export default function LiveScorePage() {
                     Scheduled today ({selectedMatch.time} IST) at {selectedMatch.venue}. Live ball-by-ball commentary, playing XIs, and scoring telemetry unlock automatically once play begins.
                   </p>
                 </div>
+                <div className="text-left pt-2">
+                  <MatchPredictorCard
+                    match={selectedMatch}
+                    allMatches={matches}
+                    actualToss={selectedMatch.matchState?.toss || null}
+                    variant="full"
+                  />
+                </div>
                 {matchCenterHref && (
                   <div className="pt-2">
                     <Link
@@ -2410,6 +2419,29 @@ export default function LiveScorePage() {
                           )}
                         </div>
                       </div>
+
+                      {!isMatchComplete && (
+                        <div className="mt-6">
+                          <MatchPredictorCard
+                            match={selectedMatch}
+                            allMatches={matches}
+                            actualToss={selectedMatch.matchState?.toss || null}
+                            liveState={{
+                              currentInnings: derived.currentInnings,
+                              battingTeamKey: derived.battingTeamKey,
+                              innings1Runs: derived.innings1.teamTotal,
+                              innings1Wickets: derived.innings1.wickets,
+                              innings1LegalBalls: derived.innings1.legalBalls,
+                              innings2Runs: derived.innings2.teamTotal,
+                              innings2Wickets: derived.innings2.wickets,
+                              innings2LegalBalls: derived.innings2.legalBalls,
+                              maxOvers: MAX_OVERS,
+                              lastSixRuns: derived.lastSix.reduce((acc, item) => acc + (item.totalRuns || 0), 0),
+                            }}
+                            variant="live"
+                          />
+                        </div>
+                      )}
                     </motion.div>
                   ) : activeTab === 'commentary' ? (
                     <motion.div
