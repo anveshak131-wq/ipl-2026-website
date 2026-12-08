@@ -2,15 +2,7 @@
  * Cloudflare Pages Function for settings API
  * Handles GET and PUT operations for site settings
  */
-
-// Helper function to verify admin token
-function verifyAdminToken(request) {
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return false;
-  }
-  return true;
-}
+import { requireAdminMutation } from '../_adminAuth.js';
 
 // Default settings
 const defaultSettings = {
@@ -67,15 +59,13 @@ async function handleGetRequest(context) {
 // PUT - Update settings
 async function handlePutRequest(context) {
   const { env, request } = context;
-  
-  // Verify admin authentication
-  if (!verifyAdminToken(request)) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' }
-    });
+
+  // Verify admin authentication (Google session + CSRF or valid KV Bearer token)
+  const auth = await requireAdminMutation(request, env);
+  if (!auth.authorized) {
+    return auth.response;
   }
-  
+
   try {
     const body = await request.json();
     
@@ -120,7 +110,7 @@ export async function onRequest(context) {
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-CSRF-Token'
       }
     });
   }
@@ -144,7 +134,7 @@ export async function onRequest(context) {
   // Add CORS headers to response
   response.headers.set('Access-Control-Allow-Origin', '*');
   response.headers.set('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
   
   return response;
 }

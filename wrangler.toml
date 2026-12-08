@@ -16,7 +16,8 @@ ADMIN_PLAYERS_ADMIN_EMAILS = "anvesh.ak.131@gmail.com"
 
 [env.preview.vars]
   ENVIRONMENT = "development"
-  ADMIN_AUTH_DISABLED = "true"
+  # Keep ADMIN_AUTH_DISABLED unset on public *.pages.dev preview deployments;
+  # local dev (localhost / 127.0.0.1) still auto-bypasses via _adminAuth.js unless ADMIN_AUTH_LOCAL_BYPASS="false".
   ADMIN_ALLOWED_EMAILS = "anveshkoganti54@gmail.com"
   ADMIN_PLAYERS_ADMIN_EMAILS = "anvesh.ak.131@gmail.com"
 

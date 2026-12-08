@@ -28,20 +28,6 @@ export async function onRequest(context) {
     const scorecardPromises = keys.map(key => kvNamespace.get(key, 'json'));
     const allScorecards = (await Promise.all(scorecardPromises)).filter(Boolean);
     
-    const debugInfo = {
-      totalKeys: keys.length,
-      totalScorecards: allScorecards.length,
-      requestedLeague: league,
-      allScorecards: allScorecards.map(s => ({ 
-        id: s.id, 
-        matchId: s.matchId,
-        league: s.league, 
-        draft: s.draft,
-        hasInnings1: !!s.innings1,
-        hasInnings2: !!s.innings2
-      }))
-    };
-    
     // Filter by league and only get published (non-draft) scorecards
     const scorecards = allScorecards.filter(s => 
       s.league === league &&
@@ -49,12 +35,9 @@ export async function onRequest(context) {
       (requestedSeason ? getScorecardSeason(s) === requestedSeason : true)
     );
 
-    debugInfo.filteredCount = scorecards.length;
-
     if (scorecards.length === 0) {
       return new Response(JSON.stringify({ 
         error: 'No published scorecards found',
-        debug: debugInfo,
         battingStats: [],
         bowlingStats: [],
         teamStats: [],

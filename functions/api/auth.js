@@ -279,28 +279,24 @@ export const onRequest = async (context) => {
       let role = null;
       let tokenProvider = null;
 
-      if (token === 'eyJpZCI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwiZW1haWwiOiJhZG1pbkBpcGwyMDI2LmNvbSIsInJvbGUiOiJzdXBlcl9hZG1pbiIsImV4cCI6MTc2Njk2MTgzOTg4MX0=') {
-        email = 'admin@ipl2026.com';
-        role = 'super_admin';
-        tokenProvider = 'legacy';
-      } else {
-        const kv = getKv(env);
-        const tokenValue = kv ? await kv.get(`token:${token}`) : null;
-        if (tokenValue) {
-          email = tokenValue;
-          if (tokenValue.trim().startsWith('{')) {
-            try {
-              const parsed = JSON.parse(tokenValue);
-              if (parsed && typeof parsed.email === 'string') {
-                email = parsed.email;
-                role = parsed.role;
-                tokenProvider = typeof parsed.provider === 'string' ? parsed.provider : null;
-              }
-            } catch {
-              // treat as plain email
+      const kv = getKv(env);
+      const tokenValue = kv ? await kv.get(`token:${token}`) : null;
+      if (tokenValue) {
+        email = tokenValue;
+        if (tokenValue.trim().startsWith('{')) {
+          try {
+            const parsed = JSON.parse(tokenValue);
+            if (parsed && typeof parsed.email === 'string') {
+              email = parsed.email;
+              role = parsed.role;
+              tokenProvider = typeof parsed.provider === 'string' ? parsed.provider : null;
             }
+          } catch {
+            // treat as plain email
           }
-        } else if (env?.DB) {
+        }
+      } else if (env?.DB) {
+        try {
           const row = await env.DB.prepare(
             'SELECT email, provider, expires_at FROM user_sessions WHERE token = ? LIMIT 1',
           )
@@ -310,6 +306,8 @@ export const onRequest = async (context) => {
             email = row.email;
             tokenProvider = row.provider || null;
           }
+        } catch (dbErr) {
+          console.warn('D1 verify lookup warning:', dbErr);
         }
       }
 

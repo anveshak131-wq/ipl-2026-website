@@ -18,6 +18,9 @@
     "check:file-formats": "node scripts/check-file-format-conventions.mjs",
     "build:analyze": "ANALYZE=true next build",
     "test:e2e": "playwright test",
+    "test:security": "playwright test tests/playwright/security.api.spec.ts",
+    "test:routes": "playwright test tests/playwright/routes.e2e.spec.ts",
+    "verify:deploy": "npx wrangler pages functions build && npm run build && npm run test:e2e",
     "dev-next": "next dev --port 3000 --hostname localhost",
     "dev:next": "next dev --port 3000 --hostname 127.0.0.1"
   },

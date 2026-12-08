@@ -1,9 +1,29 @@
 // Simple AI-like commentary generator for live admin
+import { requireAdminMutation } from '../_adminAuth.js';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-CSRF-Token',
+};
+
 export async function onRequest(context) {
   const { request, env } = context;
 
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
   if (request.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders },
+    });
+  }
+
+  const auth = await requireAdminMutation(request, env);
+  if (!auth.authorized) {
+    return auth.response;
   }
 
   try {

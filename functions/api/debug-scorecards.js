@@ -1,9 +1,15 @@
 /**
- * Debug endpoint to see what scorecards are in KV
+ * Admin-only debug endpoint to see what scorecards are in KV
  */
+import { requireAdminMutation } from '../_adminAuth.js';
 
 export async function onRequest(context) {
-  const { env } = context;
+  const { env, request } = context;
+
+  const auth = await requireAdminMutation(request, env);
+  if (!auth.authorized) {
+    return auth.response;
+  }
   
   try {
     const kvNamespace = env.IPL_CACHE;

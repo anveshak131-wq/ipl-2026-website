@@ -79,6 +79,8 @@ const ADMIN_MUTATION_PATH_PREFIXES = [
   '/api/key-players',
   '/api/coaches',
   '/api/achievements',
+  '/api/settings',
+  '/api/live-commentary',
 ] as const;
 
 function isLegacyProbe(pathname: string): boolean {
@@ -231,8 +233,8 @@ export const onRequest = async (context: any) => {
       return unauthorizedJson(authResult.error || 'Admin authentication required for mutations');
     }
 
-    // If authenticated via cookie only (not bearer token), enforce CSRF token
-    if (authResult.provider === 'google_session' && !request.headers.get('authorization')) {
+    // If authenticated via cookie session, always enforce CSRF token
+    if (authResult.provider === 'google_session') {
       const csrfValid = await verifyAdminCsrfToken(request, safeEnv, authResult.session);
       if (!csrfValid) {
         return forbiddenJson(`Missing or invalid ${ADMIN_CSRF_HEADER}`);

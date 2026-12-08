@@ -1054,12 +1054,16 @@ export const api = {
   updateSettings: async (settings: any): Promise<any> => {
     try {
       const token = localStorage.getItem('adminToken');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token && token !== 'null' && token !== 'undefined') {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
       const response = await fetch('/api/settings', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
+        credentials: 'include',
+        headers,
         body: JSON.stringify(settings)
       });
       if (!response.ok) {

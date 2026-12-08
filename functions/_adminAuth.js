@@ -769,8 +769,8 @@ export async function requireAdminMutation(request, env, allowedRoles = ADMIN_RO
     };
   }
 
-  // If authenticated via cookie only (not bearer token), enforce CSRF token
-  if (result.provider === 'google_session' && !request.headers.get('authorization')) {
+  // If authenticated via cookie session, always enforce CSRF token
+  if (result.provider === 'google_session') {
     const csrfValid = await verifyAdminCsrfToken(request, env || {}, result.session);
     if (!csrfValid) {
       return {

@@ -2,7 +2,17 @@
   "version": 1,
   "include": [
     "/api/*",
-    "/cron/*"
+    "/cron/*",
+    "/ops",
+    "/ops/*",
+    "/admin",
+    "/admin/*",
+    "/admin-2026",
+    "/admin-2026/*",
+    "/ipl-admin-2026",
+    "/ipl-admin-2026/*",
+    "/wpl-admin-2026",
+    "/wpl-admin-2026/*"
   ],
   "exclude": []
 }
