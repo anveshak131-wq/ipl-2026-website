@@ -48,7 +48,12 @@ export default function PlayerDetailClient({ playerId }: PlayerDetailClientProps
         let found = iplPlayers.find((p) => String(p.id) === targetId);
 
         if (!found) {
-          const wplPlayers = await api.getPlayers(undefined, 'wpl').catch(() => []);
+          const allIplPlayers = await api.getPlayers(undefined, 'ipl', { includeInactive: true }).catch(() => []);
+          found = allIplPlayers.find((p) => String(p.id) === targetId);
+        }
+
+        if (!found) {
+          const wplPlayers = await api.getPlayers(undefined, 'wpl', { includeInactive: true }).catch(() => []);
           found = wplPlayers.find((p) => String(p.id) === targetId);
         }
 
@@ -231,10 +236,22 @@ export default function PlayerDetailClient({ playerId }: PlayerDetailClientProps
                     </span>
                   )}
                   <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-black/40 text-gray-100">
-                    <span>{player.jerseyNumber > 0 ? `#${player.jerseyNumber}` : 'N/A'}</span>
+                    <span>{player.jerseyNumber && player.jerseyNumber > 0 ? `#${player.jerseyNumber}` : 'N/A'}</span>
                     <span className="text-xs uppercase tracking-wide">Jersey</span>
                   </span>
+                  {(player.isActiveInSquad === false || /retire|withdrawn|mentor/i.test(String(player.squadStatus || ''))) && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-rose-500/40 bg-rose-500/20 text-rose-200 font-bold">
+                      {player.squadStatus || 'Inactive / Retired'}
+                    </span>
+                  )}
                 </div>
+                {(player.isActiveInSquad === false || /retire|withdrawn|mentor/i.test(String(player.squadStatus || ''))) && (player as any).transferNotes && (
+                  <p className="mt-3 text-xs text-rose-200/90 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2 max-w-2xl">
+                    <span className="font-bold uppercase tracking-wider mr-1.5">Season {SEASON_YEAR} Update:</span>
+                    {(player as any).transferNotes}
+                    {player.squadExitDate ? ` (${formatDateMonthDDYYYY(player.squadExitDate)})` : ''}
+                  </p>
+                )}
                 <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-300">
                   {age > 0 && (
                     <span>

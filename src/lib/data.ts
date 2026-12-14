@@ -830,7 +830,14 @@ export const api = {
         });
 
       const seasonNews = filterNewsForSeason(newsItems as unknown as News[], NEWS_SEASON_YEAR);
-      return seasonNews.length > 0 ? seasonNews : NEWS_2027_ARTICLES;
+      const kvIds = new Set(allContent.map((item) => String(item.id)));
+      const missingCuratedNews = NEWS_2027_ARTICLES.filter((article) => !kvIds.has(String(article.id)));
+      const merged = [...seasonNews, ...missingCuratedNews].sort((a, b) => {
+        const dateA = new Date(a.publishedAt || a.createdAt || '').getTime() || 0;
+        const dateB = new Date(b.publishedAt || b.createdAt || '').getTime() || 0;
+        return dateB - dateA;
+      });
+      return merged.length > 0 ? merged : NEWS_2027_ARTICLES;
     } catch (error) {
       console.error('Error fetching news:', error);
       // Fallback to curated 2027 season newsroom feed if API fails

@@ -177,7 +177,7 @@ export const CANONICAL_PROBABLE_11: Record<string, TeamProbable11Config> = {
     teamName: 'Lucknow Super Giants',
     playerIds: [
       '134', // 1. Aiden Markram (South Africa, Opener ✈️)
-      '137', // 2. Mitchell Marsh (Australia, Power Opener ✈️)
+      '7',   // 2. Josh Inglis (Australia, Explosive WK-Opener ✈️)
       '115', // 3. Nicholas Pooran (West Indies, WK / Destroyer ✈️)
       '118', // 4. Ayush Badoni (India, Middle-order Finisher)
       '163', // 5. Abdul Samad (India, Power Batter)
@@ -189,7 +189,7 @@ export const CANONICAL_PROBABLE_11: Record<string, TeamProbable11Config> = {
       '243', // 11. Akash Singh (India, Medium Pacer)
     ],
     impactPlayerId: '241', // Arshin Kulkarni (India, Young All-rounder)
-    tacticalNotes: 'Express raw speed from Mayank Yadav coupled with Pooran-Curran death-overs counter-punch.',
+    tacticalNotes: 'Explosive top order featuring Markram, Inglis & Pooran (following Mitchell Marsh IPL exit), express pace from Mayank Yadav, and Sam Curran all-round balance.',
   },
 
   // Punjab Kings
@@ -205,13 +205,13 @@ export const CANONICAL_PROBABLE_11: Record<string, TeamProbable11Config> = {
       '140', // 5. Marcus Stoinis (Australia, Power Surge ✈️)
       '119', // 6. Shashank Singh (India, Clutch Finisher)
       '228', // 7. Azmatullah Omarzai (Afghanistan, Seam AR ✈️)
-      '191', // 8. Marco Jansen (South Africa, Tall Left-arm Quick ✈️)
+      '310', // 8. Ben Dwarshuis (Australia, Left-arm Swing / Death Pacer ✈️)
       '127', // 9. Yuzvendra Chahal (India, All-time IPL Wicket Leader)
       '159', // 10. Harpreet Brar (India, Left-arm Tight Spinner)
       '179', // 11. Vijaykumar Vyshak (India, Right-arm Seamer)
     ],
     impactPlayerId: '178', // Yash Thakur (India, Death Pacer)
-    tacticalNotes: 'Formidable all-round spine powered by Hardik Pandya, Stoinis & Jansen, with Chahal steering spin.',
+    tacticalNotes: 'Formidable all-round spine powered by Hardik Pandya, Stoinis & Omarzai, with Dwarshuis steering left-arm pace (following Marco Jansen IPL retirement) alongside Chahal.',
   },
 
   // Rajasthan Royals

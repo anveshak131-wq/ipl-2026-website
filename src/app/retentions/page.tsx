@@ -58,19 +58,19 @@ interface PlayerRecord {
   nat: string;
   val: string;
   tag: string;
-  status: 'RETAINED' | 'TRADED IN' | 'RELEASED' | 'TRADED OUT';
+  status: 'RETAINED' | 'TRADED IN' | 'RELEASED' | 'TRADED OUT' | 'IPL RETIRED';
   note?: string;
 }
 
 const TEAMS_OVERVIEW: TeamOverview[] = [
-  { rank: 1, name: 'Lucknow Super Giants', code: 'LSG', coach: 'Justin Langer', captain: 'Nicholas Pooran', retainedCount: 18, tradedInCount: 2, releasedCount: 4, squadCount: 18, openSlots: 7, overseasSlots: 3, spentCap: 109.55, remainingPurse: 47.45, badgeColor: '#0D9488', priority: 'Top-order explosive openers, genuine fast bowling backups, middle-order domestic depth' },
+  { rank: 1, name: 'Lucknow Super Giants', code: 'LSG', coach: 'Justin Langer', captain: 'Nicholas Pooran', retainedCount: 17, tradedInCount: 2, releasedCount: 5, squadCount: 17, openSlots: 8, overseasSlots: 4, spentCap: 106.15, remainingPurse: 50.85, badgeColor: '#0D9488', priority: 'Overseas power opener (replacing retired Mitchell Marsh), genuine fast bowling backups, middle-order depth' },
   { rank: 2, name: 'Kolkata Knight Riders', code: 'KKR', coach: 'Chandrakant Pandit', captain: 'Shreyas Iyer', retainedCount: 17, tradedInCount: 0, releasedCount: 6, squadCount: 17, openSlots: 8, overseasSlots: 3, spentCap: 115.35, remainingPurse: 41.65, badgeColor: '#4338CA', priority: 'Death-overs spearhead (post-Pathirana release), overseas wicketkeeper, power-hitting top order' },
   { rank: 3, name: 'Sunrisers Hyderabad', code: 'SRH', coach: 'Daniel Vettori', captain: 'Pat Cummins', retainedCount: 18, tradedInCount: 3, releasedCount: 5, squadCount: 18, openSlots: 7, overseasSlots: 3, spentCap: 116.85, remainingPurse: 40.15, badgeColor: '#EA580C', priority: 'Overseas marquee opening batter (Travis Head successor), wrist-spin depth, lower-order finisher' },
   { rank: 4, name: 'Delhi Capitals', code: 'DC', coach: 'Hemang Badani', captain: 'Rishabh Pant', retainedCount: 16, tradedInCount: 1, releasedCount: 4, squadCount: 16, openSlots: 9, overseasSlots: 3, spentCap: 117.50, remainingPurse: 39.50, badgeColor: '#2563EB', priority: 'Overseas marquee fast bowler (Starc replacement), specialist wicketkeeper cover, domestic finishers' },
   { rank: 5, name: 'Mumbai Indians', code: 'MI', coach: 'Mahela Jayawardene', captain: 'Suryakumar Yadav', retainedCount: 16, tradedInCount: 1, releasedCount: 5, squadCount: 16, openSlots: 9, overseasSlots: 2, spentCap: 124.40, remainingPurse: 32.60, badgeColor: '#0284C7', priority: 'Overseas new-ball left-arm quick (Boult replacement), middle-order spin-hitter, domestic seam all-rounder' },
   { rank: 6, name: 'Chennai Super Kings', code: 'CSK', coach: 'Stephen Fleming', captain: 'Ruturaj Gaikwad', retainedCount: 19, tradedInCount: 2, releasedCount: 5, squadCount: 19, openSlots: 6, overseasSlots: 1, spentCap: 128.95, remainingPurse: 28.05, badgeColor: '#D97706', priority: 'Post-Dhoni era transition: domestic wicket-keeper, express overseas death bowler, spin bowling all-rounder' },
   { rank: 7, name: 'Rajasthan Royals', code: 'RR', coach: 'Rahul Dravid', captain: 'Yashasvi Jaiswal', retainedCount: 19, tradedInCount: 2, releasedCount: 4, squadCount: 19, openSlots: 6, overseasSlots: 2, spentCap: 129.95, remainingPurse: 27.05, badgeColor: '#1E40AF', priority: 'Overseas middle-order finisher (Hetmyer replacement), backup all-rounder, domestic pacers' },
-  { rank: 8, name: 'Punjab Kings', code: 'PBKS', coach: 'Ricky Ponting', captain: 'Hardik Pandya', retainedCount: 19, tradedInCount: 1, releasedCount: 4, squadCount: 19, openSlots: 6, overseasSlots: 2, spentCap: 138.40, remainingPurse: 18.60, badgeColor: '#B91C1C', priority: 'Death overs specialist bowler (filling Arshdeep void), top-order overseas anchor, wicketkeeping reserves' },
+  { rank: 8, name: 'Punjab Kings', code: 'PBKS', coach: 'Ricky Ponting', captain: 'Shreyas Iyer', retainedCount: 18, tradedInCount: 1, releasedCount: 5, squadCount: 18, openSlots: 7, overseasSlots: 3, spentCap: 131.40, remainingPurse: 25.60, badgeColor: '#B91C1C', priority: 'Overseas left-arm pace all-rounder (replacing retired Marco Jansen; ₹7.00 Cr purse restored), death bowler, WK reserves' },
   { rank: 9, name: 'Royal Challengers Bengaluru', code: 'RCB', coach: 'Andy Flower', captain: 'Rajat Patidar', retainedCount: 20, tradedInCount: 0, releasedCount: 5, squadCount: 20, openSlots: 5, overseasSlots: 1, spentCap: 142.85, remainingPurse: 14.15, badgeColor: '#991B1B', priority: 'Replacement dynamic overseas all-rounder (for injured Jacob Bethell), spin attack depth, young domestic batter' },
   { rank: 10, name: 'Gujarat Titans', code: 'GT', coach: 'Ashish Nehra', captain: 'Shubman Gill', retainedCount: 22, tradedInCount: 1, releasedCount: 4, squadCount: 22, openSlots: 3, overseasSlots: 1, spentCap: 148.25, remainingPurse: 8.75, badgeColor: '#0F766E', priority: 'Overseas pace bowler cover, specialist power-finisher backup, local scouting selections' }
 ];
@@ -103,7 +103,6 @@ const ROSTERS_DATA: Record<string, { retained: PlayerRecord[]; released: PlayerR
       { name: 'Akash Deep', role: 'Fast Bowler', style: 'Right-arm Fast Medium', nat: 'Indian', val: '₹8.00 Cr', tag: 'Pace Core', status: 'RETAINED' },
       { name: 'Ayush Badoni', role: 'Batter', style: 'RHB / Off-break', nat: 'Indian', val: '₹4.00 Cr', tag: 'Uncapped Retained', status: 'RETAINED' },
       { name: 'Mohsin Khan', role: 'Fast Bowler', style: 'Left-arm Fast Medium', nat: 'Indian', val: '₹4.00 Cr', tag: 'Uncapped Retained', status: 'RETAINED' },
-      { name: 'Mitchell Marsh', role: 'All-Rounder', style: 'RHB / Right-arm Medium', nat: 'Overseas (AUS)', val: '₹3.40 Cr', tag: 'Overseas Star', status: 'RETAINED' },
       { name: 'Abdul Samad', role: 'All-Rounder', style: 'RHB / Leg-break', nat: 'Indian', val: '₹4.20 Cr', tag: 'Domestic Core', status: 'RETAINED' },
       { name: 'Shahbaz Ahmed', role: 'All-Rounder', style: 'LHB / Slow Left-arm', nat: 'Indian', val: '₹2.40 Cr', tag: 'Domestic Core', status: 'RETAINED' },
       { name: 'Matthew Breetzke', role: 'Batter / Wicket-Keeper', style: 'RHB / WK', nat: 'Overseas (SA)', val: '₹0.75 Cr', tag: 'Overseas Depth', status: 'RETAINED' },
@@ -113,6 +112,7 @@ const ROSTERS_DATA: Record<string, { retained: PlayerRecord[]; released: PlayerR
       { name: 'Prince Yadav', role: 'All-Rounder', style: 'RHB / Right-arm Medium', nat: 'Indian', val: '₹0.30 Cr', tag: 'Domestic Reserve', status: 'RETAINED' }
     ],
     released: [
+      { name: 'Mitchell Marsh', role: 'All-Rounder', style: 'RHB / Right-arm Medium', nat: 'Overseas (AUS)', val: '₹3.40 Cr', tag: 'IPL RETIRED', status: 'IPL RETIRED', note: 'Retired from IPL ahead of Dec 16 Goa Auction citing family & schedule; signed in PSL. BCCI restored ₹3.40 Cr to LSG purse (now ₹50.85 Cr).' },
       { name: 'Shamar Joseph', role: 'Fast Bowler', style: 'Right-arm Express Fast', nat: 'Overseas (WI)', val: '₹3.00 Cr', tag: 'RELEASED', status: 'RELEASED', note: 'High economy rate in 2026; released for overseas slot optimization' },
       { name: 'Ashton Turner', role: 'All-Rounder', style: 'RHB / Off-break', nat: 'Overseas (AUS)', val: '₹1.00 Cr', tag: 'RELEASED', status: 'RELEASED', note: 'Overseas batting slot restructured' },
       { name: 'Yuvraj Singh (Dodiya)', role: 'Spin Bowler', style: 'Right-arm Off-break', nat: 'Indian', val: '₹0.30 Cr', tag: 'RELEASED', status: 'RELEASED', note: 'Domestic roster re-balancing' },
@@ -182,6 +182,33 @@ const ROSTERS_DATA: Record<string, { retained: PlayerRecord[]; released: PlayerR
       { name: 'Jordan Cox', role: 'Wicket-Keeper / Batter', style: 'RHB / WK', nat: 'Overseas (ENG)', val: '₹0.75 Cr', tag: 'RELEASED', status: 'RELEASED', note: 'Overseas backup keeper-batter released to create roster vacancy' },
       { name: 'Richard Gleeson', role: 'Fast Bowler', style: 'Right-arm Express Fast', nat: 'Overseas (ENG)', val: '₹0.50 Cr', tag: 'RELEASED', status: 'RELEASED', note: 'Overseas veteran bowler released' },
       { name: 'Mangesh Yadav', role: 'Fast Bowler', style: 'Left-arm Fast Medium', nat: 'Indian', val: '₹0.30 Cr', tag: 'RELEASED', status: 'RELEASED', note: 'Domestic seam reserve released' }
+    ]
+  },
+
+  PBKS: {
+    retained: [
+      { name: 'Shreyas Iyer', role: 'Batter', style: 'RHB', nat: 'Indian', val: '₹26.75 Cr', tag: 'Captain / Marquee', status: 'RETAINED' },
+      { name: 'Hardik Pandya', role: 'All-Rounder', style: 'RHB / Right-arm Fast Medium', nat: 'Indian', val: '₹18.00 Cr', tag: 'TRADED IN (from MI)', status: 'TRADED IN' },
+      { name: 'Yuzvendra Chahal', role: 'Spin Bowler', style: 'Right-arm Leg-break', nat: 'Indian', val: '₹18.00 Cr', tag: 'Lead Spinner', status: 'RETAINED' },
+      { name: 'Marcus Stoinis', role: 'All-Rounder', style: 'RHB / Right-arm Medium', nat: 'Overseas (AUS)', val: '₹11.00 Cr', tag: 'Overseas Core', status: 'RETAINED' },
+      { name: 'Shashank Singh', role: 'All-Rounder', style: 'RHB / Right-arm Medium', nat: 'Indian', val: '₹5.50 Cr', tag: 'Finisher Retained', status: 'RETAINED' },
+      { name: 'Ben Dwarshuis', role: 'Fast Bowler', style: 'Left-arm Fast Medium', nat: 'Overseas (AUS)', val: '₹4.40 Cr', tag: 'Overseas Pacer', status: 'RETAINED' },
+      { name: 'Prabhsimran Singh', role: 'Wicket-Keeper / Batter', style: 'RHB / WK', nat: 'Indian', val: '₹4.00 Cr', tag: 'Uncapped Retained', status: 'RETAINED' },
+      { name: 'Priyansh Arya', role: 'Batter', style: 'LHB', nat: 'Indian', val: '₹3.80 Cr', tag: 'Powerplay Opener', status: 'RETAINED' },
+      { name: 'Cooper Connolly', role: 'All-Rounder', style: 'LHB / Slow Left-arm', nat: 'Overseas (AUS)', val: '₹3.00 Cr', tag: 'Overseas Spin AR', status: 'RETAINED' },
+      { name: 'Azmatullah Omarzai', role: 'All-Rounder', style: 'RHB / Right-arm Fast Medium', nat: 'Overseas (AFG)', val: '₹2.40 Cr', tag: 'Overseas Seam AR', status: 'RETAINED' },
+      { name: 'Vijaykumar Vyshak', role: 'Fast Bowler', style: 'Right-arm Fast Medium', nat: 'Indian', val: '₹1.80 Cr', tag: 'Domestic Pace', status: 'RETAINED' },
+      { name: 'Yash Thakur', role: 'Fast Bowler', style: 'Right-arm Fast Medium', nat: 'Indian', val: '₹1.60 Cr', tag: 'Death Pacer', status: 'RETAINED' },
+      { name: 'Harpreet Brar', role: 'Spin Bowler', style: 'Slow Left-arm', nat: 'Indian', val: '₹1.50 Cr', tag: 'Domestic Spin', status: 'RETAINED' },
+      { name: 'Vishnu Vinod', role: 'Wicket-Keeper / Batter', style: 'RHB / WK', nat: 'Indian', val: '₹0.95 Cr', tag: 'Keeper Cover', status: 'RETAINED' },
+      { name: 'Xavier Bartlett', role: 'Fast Bowler', style: 'Right-arm Fast Medium', nat: 'Overseas (AUS)', val: '₹0.80 Cr', tag: 'Overseas Swing', status: 'RETAINED' },
+      { name: 'Harnoor Singh', role: 'Batter', style: 'LHB', nat: 'Indian', val: '₹0.30 Cr', tag: 'Domestic Reserve', status: 'RETAINED' },
+      { name: 'Suryansh Shedge', role: 'All-Rounder', style: 'RHB / Right-arm Medium', nat: 'Indian', val: '₹0.30 Cr', tag: 'Domestic Reserve', status: 'RETAINED' },
+      { name: 'Musheer Khan', role: 'All-Rounder', style: 'RHB / Slow Left-arm', nat: 'Indian', val: '₹0.30 Cr', tag: 'Domestic Reserve', status: 'RETAINED' }
+    ],
+    released: [
+      { name: 'Marco Jansen', role: 'All-Rounder', style: 'RHB / Left-arm Fast', nat: 'Overseas (SA)', val: '₹7.00 Cr', tag: 'IPL RETIRED', status: 'IPL RETIRED', note: 'Withdrew / retired from IPL ahead of Goa Mini-Auction citing mental well-being & workload; BCCI restored ₹7.00 Cr to PBKS purse (now ₹25.60 Cr).' },
+      { name: 'Arshdeep Singh', role: 'Fast Bowler', style: 'Left-arm Fast Medium', nat: 'Indian', val: '₹18.00 Cr', tag: 'TRADED OUT', status: 'TRADED OUT', note: 'Direct blockbuster swap to Mumbai Indians for Hardik Pandya (₹18.00 Cr).' }
     ]
   }
 };
@@ -262,23 +289,23 @@ export default function RetentionsPage() {
               <div className="text-xs uppercase font-semibold text-slate-400 flex items-center gap-1.5">
                 <Coins className="w-3.5 h-3.5 text-emerald-400" /> Available Purse
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-400 mt-1">₹297.95 Cr</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">League aggregate war chest</div>
+              <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-400 mt-1">₹308.35 Cr</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">Includes PBKS (+₹7 Cr) & LSG (+₹3.4 Cr) BCCI restorations</div>
             </div>
 
             <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
               <div className="text-xs uppercase font-semibold text-slate-400 flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-amber-400" /> Open Vacancies
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono text-amber-400 mt-1">66 Slots</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Includes 21 overseas vacancies</div>
+              <div className="text-xl sm:text-2xl font-bold font-mono text-amber-400 mt-1">68 Slots</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">Includes 23 overseas vacancies</div>
             </div>
 
             <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
               <div className="text-xs uppercase font-semibold text-slate-400 flex items-center gap-1.5">
                 <Trophy className="w-3.5 h-3.5 text-indigo-400" /> Retained Players
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono text-indigo-400 mt-1">184 Players</div>
+              <div className="text-xl sm:text-2xl font-bold font-mono text-indigo-400 mt-1">182 Players</div>
               <div className="text-[11px] text-slate-500 mt-0.5">Across all 10 franchises</div>
             </div>
           </div>
@@ -553,7 +580,9 @@ export default function RetentionsPage() {
                         <td className="py-2.5 px-4 text-right font-mono text-slate-500">{p.val}</td>
                         <td className="py-2.5 px-4 text-center">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            p.status === 'RELEASED'
+                            p.status === 'IPL RETIRED'
+                              ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                              : p.status === 'RELEASED'
                               ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
                               : 'bg-slate-700 text-slate-300'
                           }`}>

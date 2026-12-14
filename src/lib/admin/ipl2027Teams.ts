@@ -138,11 +138,11 @@ export const IPL_2027_TEAMS: IPL2027TeamMeta[] = [
     badge: 'bg-sky-500/20 text-sky-300',
     primaryColor: '#0284c7',
     secondaryColor: '#f97316',
-    remainingPurse: '₹47.45 Cr',
-    purseAmountCr: 47.45,
-    openSlots: 7,
-    overseasSlotsOpen: 3,
-    retainedCount: 18,
+    remainingPurse: '₹50.85 Cr',
+    purseAmountCr: 50.85,
+    openSlots: 8,
+    overseasSlotsOpen: 4,
+    retainedCount: 17,
   },
   {
     id: '5',
@@ -154,11 +154,11 @@ export const IPL_2027_TEAMS: IPL2027TeamMeta[] = [
     badge: 'bg-red-500/20 text-red-300',
     primaryColor: '#dc2626',
     secondaryColor: '#d1d5db',
-    remainingPurse: '₹18.60 Cr',
-    purseAmountCr: 18.6,
-    openSlots: 6,
-    overseasSlotsOpen: 2,
-    retainedCount: 19,
+    remainingPurse: '₹25.60 Cr',
+    purseAmountCr: 25.6,
+    openSlots: 7,
+    overseasSlotsOpen: 3,
+    retainedCount: 18,
   },
   {
     id: '8',
@@ -267,20 +267,24 @@ export function computeFranchiseRosterHealth(
   const teamMeta = typeof teamIdOrMeta === 'string' ? resolveIpl2027Team(teamIdOrMeta) : teamIdOrMeta;
   if (!teamMeta) return null;
 
-  // Active squad players in this franchise
+  // Active squad players in this franchise (excludes released pool and retired/inactive exits)
   const activePlayers = players.filter((p) => {
     const isTeam =
       String(p.teamId) === teamMeta.id ||
       (p.teamShortName && p.teamShortName.toUpperCase() === teamMeta.shortName) ||
       (p.team && p.team.toLowerCase().includes(teamMeta.name.toLowerCase()));
-    
-    const isReleased =
-      (p.squadStatus || '').toLowerCase().includes('release') ||
+
+    const st = String(p.squadStatus || '').toLowerCase();
+    const isReleasedOrExited =
+      st.includes('release') ||
+      st.includes('retire') ||
+      st.includes('mentor') ||
+      p.isActiveInSquad === false ||
       (p.team || '').toLowerCase().includes('standby') ||
       p.teamId === 'pool' ||
       p.teamId === 'STANDBY_2027';
 
-    return isTeam && !isReleased;
+    return isTeam && !isReleasedOrExited;
   });
 
   const squadCount = activePlayers.length;

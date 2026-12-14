@@ -92,14 +92,14 @@ export default function Ipl2027SeasonStandby({
       phase: '01',
       date: '17 Nov 2026',
       title: 'Player Retentions Locked',
-      detail: '184 players locked in across 10 franchises committing ₹1,002.05 Cr; 66 vacancies left open.',
+      detail: '182 active players locked in across 10 franchises; 68 vacancies open after Jansen & Marsh IPL exits.',
       status: 'completed',
     },
     {
       phase: '02',
       date: '16 Dec 2026',
       title: 'Player Mini-Auction (Goa)',
-      detail: '11:00 AM IST @ ITC Grand Goa. Franchises battle with aggregate ₹297.95 Cr purse for 66 slots.',
+      detail: '11:00 AM IST @ ITC Grand Goa. Franchises battle with aggregate ₹308.35 Cr purse for 68 slots (Dec 15 BCCI rule review prior).',
       status: 'active',
     },
     {

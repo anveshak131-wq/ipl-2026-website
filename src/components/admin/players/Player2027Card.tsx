@@ -76,10 +76,17 @@ export const Player2027Card = React.memo(function Player2027Card({
         </span>
       );
     }
+    if (status.includes('retire')) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40">
+          🚪 IPL Retired
+        </span>
+      );
+    }
     if (status.includes('withdrawn') || status.includes('injur')) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-700/60 text-slate-400 border border-slate-600/40">
-          🏥 Withdrawn (Knee)
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-700/60 text-slate-300 border border-slate-500/40">
+          🏥 Withdrawn / Out
         </span>
       );
     }

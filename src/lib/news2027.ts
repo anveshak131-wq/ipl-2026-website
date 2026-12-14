@@ -16,7 +16,7 @@ export const SEASON_MILESTONES_2027: SeasonMilestone[] = [
     id: 'ipl-retentions-locked',
     league: 'ipl',
     title: 'IPL 2027 Squads Locked',
-    subtitle: '184 stars retained • ₹298 Cr left for 66 slots',
+    subtitle: '182 stars retained • ₹308.35 Cr left for 68 slots',
     dateLabel: 'Finalized 17 Nov',
     targetIso: '2026-11-17T11:30:00.000Z',
     location: 'BCCI • Mumbai',
@@ -52,6 +52,38 @@ export const DEFAULT_NEWS_FALLBACK_IMAGE = '/news/dual-2027-champions.svg';
  * and paired directly with Cloudflare KV `ipl:content`.
  */
 export const NEWS_2027_ARTICLES: News[] = [
+  {
+    id: 'ipl-2027-bcci-next-step-marco-jansen-mitchell-marsh-retirements-row',
+    league: 'ipl',
+    category: 'breaking',
+    isImportant: true,
+    publishedAt: '2026-12-14T09:00:00.000Z',
+    createdAt: '2026-12-14T09:00:00.000Z',
+    imageUrl: '/news/ipl-2027-bcci-retirements-row.svg',
+    image: '/news/ipl-2027-bcci-retirements-row.svg',
+    linkedTeamIds: ['5', '9', '7', '1', '2', '3', '4', '6', '8', '10'],
+    title: 'IPL Retirement Row: BCCI Restores PBKS & LSG Purses and Calls Goa Franchise Meeting After Marco Jansen, Mitchell Marsh Exits',
+    summary:
+      'Following post-retention IPL exits by Marco Jansen (PBKS) and Mitchell Marsh (LSG), the BCCI has restored ₹7.00 Cr and ₹3.40 Cr to their respective auction purses and convened franchise owners in Goa on December 15 to tighten contract rules.',
+    content: `A major pre-auction governance row has erupted ahead of the December 16 IPL 2027 mini-auction in Goa after overseas all-rounders Marco Jansen and Mitchell Marsh unexpectedly retired/withdrew from the tournament weeks after being retained by their franchises.
+
+HOW THE CONTROVERSY UNFOLDED
+• Marco Jansen (Punjab Kings): Retained by PBKS for ₹7.00 crore ahead of the November 17 retention deadline, the South African left-arm pace all-rounder pulled out citing mental well-being, workload management, and international duties.
+• Mitchell Marsh (Lucknow Super Giants): Retained by LSG for ₹3.40 crore, Australia white-ball skipper Marsh announced his IPL retirement citing family commitments and the 11-week league calendar — drawing intense scrutiny after signing a lucrative multi-year deal in the Pakistan Super League (PSL).
+
+BCCI PURSE RESTORATION & GOA STAKEHOLDERS MEETING
+Both exits came after the official retention and trading windows had closed, leaving Punjab Kings and Lucknow Super Giants scrambling to rework overseas team balance days before bidding begins in Goa.
+
+To prevent franchises from being penalized over sudden post-retention withdrawals, the BCCI cleared financial relief for both teams ahead of the mini-auction:
+• Punjab Kings (PBKS): ₹7.00 crore restored back to their auction wallet, taking PBKS's remaining purse up from ₹18.60 crore to ₹25.60 crore (with 7 open slots and 3 overseas vacancies).
+• Lucknow Super Giants (LSG): ₹3.40 crore restored back to their auction wallet, lifting LSG's remaining purse from ₹47.45 crore to ₹50.85 crore (with 8 open slots and 4 overseas vacancies).
+
+IPL Chairman Arun Dhumal expressed strong displeasure over the timing, noting that while retirement is a personal decision, retained players ought to inform franchises prior to the November retention cutoff rather than disrupting squad planning weeks before the auction.
+
+WHAT HAPPENS NEXT IN GOA (DECEMBER 15)
+• Franchise Consultation: BCCI officials will meet all 10 franchise owners in Goa on December 15 — 24 hours before the mini-auction — to close contractual loopholes around late "IPL retirements."
+• Tightening Retention Rules: Existing 2025–27 regulations penalize players picked at auction who withdraw without valid reasons (including multi-season bans), but late exits by retained players exposed a regulatory grey area that owners want addressed before the 2027–28 cycle.`,
+  },
   {
     id: 'ipl-2027-dhoni-retires-playing-career-csk-team-mentor',
     league: 'ipl',
@@ -89,18 +121,19 @@ Persistent physical wear and tear — culminating in recurring knee concerns and
     imageUrl: '/news/ipl-2027-retention-board.svg',
     image: '/news/ipl-2027-retention-board.svg',
     linkedTeamIds: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
-    title: 'IPL 2027 Retentions & Released List Revealed: 184 Players Retained, ₹298 Cr Left in Purse Across 10 Teams',
+    title: 'IPL 2027 Retentions & Released List Revealed: 182 Active Players Retained, ₹308.35 Cr Purse After BCCI Restorations',
     summary:
-      'BCCI confirms the finalized rosters for all 10 franchises ahead of the December 16 Goa mini-auction — 184 players retained, 66 slots vacant, with LSG holding the biggest war chest (₹47.45 Cr) and big names like Boult, Pathirana, and Head released.',
-    content: `All ten Indian Premier League franchises have formally submitted their final player retention, trade, and release rosters to the BCCI ahead of the December 16, 2026 mini-auction in Goa.
+      'BCCI confirms updated rosters ahead of the December 16 Goa mini-auction — 182 active retained players and 68 open slots after PBKS (₹25.60 Cr) and LSG (₹50.85 Cr) received purse restorations following Marco Jansen and Mitchell Marsh IPL exits.',
+    content: `All ten Indian Premier League franchises submitted their official player retention, trade, and release rosters to the BCCI ahead of the December 16, 2026 mini-auction in Goa — with two late pre-auction purse restorations approved on December 14 after Marco Jansen (PBKS) and Mitchell Marsh (LSG) exited the league.
 
-Across the league, franchises committed a combined ₹1,002.05 crore to retain 184 cricketers, leaving an aggregate remaining purse of ₹297.95 crore to compete for 66 open slots (including 21 overseas vacancies) under the ₹157 crore salary cap.
+Following those late withdrawals, franchises enter Goa with an updated aggregate remaining purse of ₹308.35 crore across 68 open slots (including 23 overseas vacancies) under the ₹157 crore salary cap.
 
 COMPLETE 10-FRANCHISE RETENTION & PURSE STATUS
 
 1. LUCKNOW SUPER GIANTS (LSG)
-• Retained (18): Nicholas Pooran, Mayank Yadav, Mohsin Khan, Ayush Badoni, and traded-in wrist-spinner Kuldeep Yadav.
-• Remaining Purse: ₹47.45 crore (Highest in IPL 2027) • 7 Slots Open.
+• Retained (17 Active): Nicholas Pooran, Mayank Yadav, Mohsin Khan, Ayush Badoni, Josh Inglis, and traded-in wrist-spinner Kuldeep Yadav.
+• Late Exit: Mitchell Marsh (₹3.40 Cr) retired from IPL ahead of the Goa auction; BCCI restored ₹3.40 Cr to LSG's purse.
+• Remaining Purse: ₹50.85 crore (Highest in IPL 2027) • 8 Slots Open (4 Overseas).
 
 2. KOLKATA KNIGHT RIDERS (KKR)
 • Retained (13): Rinku Singh, Sunil Narine, Varun Chakaravarthy, Harshit Rana, Ramandeep Singh.
@@ -128,9 +161,9 @@ COMPLETE 10-FRANCHISE RETENTION & PURSE STATUS
 • Remaining Purse: ₹23.80 crore • 6 Slots Open.
 
 7. PUNJAB KINGS (PBKS)
-• Retained (19): Shreyas Iyer (c), Yuzvendra Chahal, Shashank Singh, Prabhsimran Singh, Marco Jansen, and blockbuster trade arrival Hardik Pandya.
-• Key Releases: Lockie Ferguson, Nehal Wadhera, Mitchell Owen.
-• Remaining Purse: ₹21.75 crore • 6 Slots Open.
+• Retained (18 Active): Shreyas Iyer (c), Yuzvendra Chahal, Shashank Singh, Prabhsimran Singh, Ben Dwarshuis, and blockbuster trade arrival Hardik Pandya.
+• Key Releases & Late Exits: Marco Jansen (₹7.00 Cr — retired/withdrew from IPL; purse restored by BCCI), Lockie Ferguson, Nehal Wadhera, Mitchell Owen.
+• Remaining Purse: ₹25.60 crore • 7 Slots Open (3 Overseas).
 
 8. RAJASTHAN ROYALS (RR)
 • Retained (19): Riyan Parag, Yashasvi Jaiswal, Sandeep Sharma, Dhruv Jurel, Shimron Hetmyer.
@@ -216,14 +249,12 @@ These dynamic pre-auction exchanges ensure that several heavyweights walk into t
     title: 'Goa Mini-Auction War Chests: Complete Team-Wise Purse Balances, Open Slots & Target Strategies',
     summary:
       'Financial breakdown and tactical needs for all 10 franchises ahead of December 16 in Goa — who has the bidding power, who needs overseas quicks, and who will drive the price wars.',
-    content: `With the submission of official retention sheets on November 17, the financial playing field for the IPL 2027 mini-auction in Goa is now crystal clear. 
-
-Franchises will enter the ITC Grand Goa bidding hall with an aggregate wallet of ₹297.95 crore to fill 66 open slots. However, the distribution of that capital is heavily asymmetric, creating sharp tactical battlegrounds between cash-rich contenders and cap-constrained rosters.
+    content: `Ahead of the December 16 IPL 2027 mini-auction in Goa, franchises enter the ITC Grand Goa bidding hall with an updated aggregate wallet of ₹308.35 crore to fill 68 open slots following BCCI's late purse restorations to Punjab Kings and Lucknow Super Giants.
 
 AUCTION WAR CHESTS RANKED BY PURSE REMAINING
 
-1. Lucknow Super Giants: ₹47.45 Cr (7 slots, 3 overseas)
-• Target: High-impact overseas finisher and an aggressive top-order opening partner for Nicholas Pooran.
+1. Lucknow Super Giants: ₹50.85 Cr (8 slots, 4 overseas — +₹3.40 Cr restored after Mitchell Marsh's IPL exit)
+• Target: High-impact overseas opener/all-rounder and express bowling depth alongside Nicholas Pooran.
 
 2. Kolkata Knight Riders: ₹42.20 Cr (12 slots, 4 overseas)
 • Target: With Matheesha Pathirana released, KKR possesses massive bidding power to pursue frontline international quicks.
@@ -240,8 +271,8 @@ AUCTION WAR CHESTS RANKED BY PURSE REMAINING
 6. Chennai Super Kings: ₹23.80 Cr (6 slots, 2 overseas)
 • Target: Domestic pace all-rounder and middle-order insurance under Ruturaj Gaikwad and Team Mentor MS Dhoni.
 
-7. Punjab Kings: ₹21.75 Cr (6 slots, 2 overseas)
-• Target: Specialist death bowler and middle-order Indian batting depth.
+7. Punjab Kings: ₹25.60 Cr (7 slots, 3 overseas — +₹7.00 Cr restored after Marco Jansen's IPL exit)
+• Target: Overseas left-arm pace all-rounder, specialist death bowler, and middle-order depth.
 
 8. Rajasthan Royals: ₹19.40 Cr (6 slots, 2 overseas)
 • Target: Experienced middle-order finisher following Shimron Hetmyer's release.

@@ -391,11 +391,27 @@ function Ipl2027OpsPlayersPage() {
         const notes = (player as any).transferNotes || '';
 
         if (statusFilter === 'RETAINED') {
-          if (!s.includes('retained') || isUnassignedPoolPlayer(player)) return false;
+          if (
+            !s.includes('retained') ||
+            p.isActiveInSquad === false ||
+            s.includes('retire') ||
+            isUnassignedPoolPlayer(player)
+          ) {
+            return false;
+          }
         } else if (statusFilter === 'TRADED') {
           if (!s.includes('traded') && !notes.toLowerCase().includes('trade')) return false;
         } else if (statusFilter === 'RELEASED') {
           if (!isUnassignedPoolPlayer(player) && !s.includes('release')) return false;
+        } else if (statusFilter === 'RETIRED') {
+          if (
+            !s.includes('retire') &&
+            !s.includes('withdrawn') &&
+            !s.includes('injur') &&
+            player.isActiveInSquad !== false
+          ) {
+            return false;
+          }
         } else if (statusFilter === 'OVERSEAS') {
           const nat = (player.nationality || 'India').toLowerCase();
           if (nat === 'india' || nat === 'ind' || nat === 'indian') return false;
@@ -427,7 +443,8 @@ function Ipl2027OpsPlayersPage() {
   const playersCountByTeam = useMemo(() => {
     const counts: Record<string, number> = {};
     players.forEach((p) => {
-      if (isUnassignedPoolPlayer(p)) return;
+      const st = String(p.squadStatus || '').toLowerCase();
+      if (isUnassignedPoolPlayer(p) || p.isActiveInSquad === false || st.includes('retire') || st.includes('mentor')) return;
       if (p.teamId) {
         counts[String(p.teamId)] = (counts[String(p.teamId)] || 0) + 1;
       }
@@ -790,6 +807,7 @@ function Ipl2027OpsPlayersPage() {
               { id: 'ALL', label: 'All Players' },
               { id: 'RETAINED', label: '🟢 Retained' },
               { id: 'TRADED', label: '🔄 Traded' },
+              { id: 'RETIRED', label: '🚪 Retired / Exited' },
               { id: 'RELEASED', label: '🔴 Auction Pool' },
               { id: 'OVERSEAS', label: '✈️ Overseas' },
               { id: 'MENTOR', label: '👑 Mentors' },

@@ -266,18 +266,26 @@ export default function Player2027Drawer({
                   className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border ${
                     isPool
                       ? 'bg-red-500/20 text-red-300 border-red-500/40'
-                      : isInjured
+                      : isInjured || status.toLowerCase().includes('retire')
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                       : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                   }`}
                 >
-                  {isPool ? '2027 Auction Standby' : isInjured ? 'Injured / Ruled Out' : status}
+                  {isPool
+                    ? '2027 Auction Standby'
+                    : status.toLowerCase().includes('retire')
+                    ? 'IPL Retired (Exited 2027)'
+                    : isInjured
+                    ? 'Injured / Ruled Out'
+                    : status}
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between pt-1">
                 <span className="text-sm text-white/70">Contract Valuation:</span>
-                <span className="text-lg font-black text-[#f2d39a]">{transferFee || 'Retained Slab'}</span>
+                <span className="text-lg font-black text-[#f2d39a]">
+                  {transferFee || (status.toLowerCase().includes('retire') ? 'Purse Restored' : 'Retained Slab')}
+                </span>
               </div>
 
               {transferNotes && (

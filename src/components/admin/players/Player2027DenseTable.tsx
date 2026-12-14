@@ -215,7 +215,19 @@ export default function Player2027DenseTable({
                     {player.age ? `${player.age}y` : '—'}
                   </td>
                   <td className="py-3 px-4">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                        status.toLowerCase().includes('retire') || status.toLowerCase().includes('withdrawn')
+                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                          : status.toLowerCase().includes('release')
+                          ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                          : status.toLowerCase().includes('traded')
+                          ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                          : status.toLowerCase().includes('mentor')
+                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      }`}
+                    >
                       {status} {transferFee ? `(${transferFee})` : ''}
                     </span>
                   </td>

@@ -37,6 +37,7 @@ export default function PlayersPage() {
   const [expandedPlayer, setExpandedPlayer] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'runs' | 'wickets' | 'matches'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [includeRetired, setIncludeRetired] = useState(false);
 
   // Fetch player stats from scorecards
   const fetchPlayerStats = async () => {
@@ -120,7 +121,7 @@ export default function PlayersPage() {
     const fetchData = async () => {
       try {
         const [playersData, teamsData] = await Promise.all([
-          api.getPlayers(),
+          api.getPlayers(undefined, undefined, { includeInactive: includeRetired }),
           api.getTeams()
         ]);
         setPlayers(playersData);
@@ -137,7 +138,7 @@ export default function PlayersPage() {
     };
 
     fetchData();
-  }, []);
+  }, [includeRetired]);
 
   // Apply filters and search
   useEffect(() => {
@@ -337,6 +338,17 @@ export default function PlayersPage() {
                 </div>
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setIncludeRetired((prev) => !prev)}
+              className={`ml-auto px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors ${
+                includeRetired
+                  ? 'bg-rose-500/20 text-rose-200 border-rose-500/40'
+                  : 'bg-slate-700/40 text-gray-300 border-slate-600/60 hover:bg-slate-700/70'
+              }`}
+            >
+              {includeRetired ? 'Showing Active + Retired / Exited' : 'Include Retired / Exited Players'}
+            </button>
           </div>
         </div>
 
@@ -418,8 +430,13 @@ export default function PlayersPage() {
                                 />
                               )}
                               <span className="text-sm text-gray-300">
-                                {team?.shortName || 'N/A'}
+                                {team?.shortName || player.teamShortName || 'N/A'}
                               </span>
+                              {(player.isActiveInSquad === false || /retire|withdrawn|mentor/i.test(String(player.squadStatus || ''))) && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                  {player.squadStatus || 'Retired'}
+                                </span>
+                              )}
                             </div>
                           </div>
                           <div 

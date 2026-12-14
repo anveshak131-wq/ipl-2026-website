@@ -234,8 +234,13 @@ export default function PitchFormationView({
         String(p.teamId) === String(metaTeam?.id) ||
         (p.teamShortName && metaTeam && p.teamShortName.toUpperCase() === metaTeam.shortName) ||
         (p.team && metaTeam && p.team.toLowerCase().includes(metaTeam.name.toLowerCase()));
-      const isReleased = (p.squadStatus || '').toLowerCase().includes('release');
-      return isTeam && !isReleased;
+      const st = (p.squadStatus || '').toLowerCase();
+      const isReleasedOrExited =
+        st.includes('release') ||
+        st.includes('retire') ||
+        st.includes('mentor') ||
+        p.isActiveInSquad === false;
+      return isTeam && !isReleasedOrExited;
     });
 
     return sortPlayersByRoleAndAge(rawFiltered);

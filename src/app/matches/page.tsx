@@ -149,7 +149,7 @@ export default function MatchesPage() {
     const keyDates: CalendarEvent[] = [
       {
         title: 'IPL 2027 Player Mini-Auction (Goa)',
-        description: 'BCCI IPL 2027 Player Mini-Auction at ITC Grand Goa. 184 cricketers retained across 10 franchises; 66 vacancies (21 overseas) to be filled with ₹297.95 Cr purse.',
+        description: 'BCCI IPL 2027 Player Mini-Auction at ITC Grand Goa. 182 active cricketers retained across 10 franchises; 68 vacancies (23 overseas) to be filled with ₹308.35 Cr purse after PBKS & LSG BCCI restorations.',
         location: 'ITC Grand Goa Resort & Spa, Arossim Beach, Goa, India',
         startDate: new Date('2026-12-16T11:00:00+05:30'),
         endDate: new Date('2026-12-16T19:00:00+05:30'),

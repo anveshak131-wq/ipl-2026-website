@@ -114,18 +114,33 @@ export const onRequest = async (context) => {
               (!p.squadStatus || p.squadStatus === 'active') && Boolean(seed.squadStatus);
             const needsTradeTeamSync =
               seed.squadStatus === 'Traded' && String(p.teamId) !== String(seed.teamId);
+            const seedExited =
+              seed.isActiveInSquad === false &&
+              /retire|withdrawn/i.test(String(seed.squadStatus || ''));
+            const seedExitMs = seed.squadExitDate ? Date.parse(seed.squadExitDate) : Date.parse('2026-12-13T00:00:00Z');
+            const playerUpdatedMs = p.updatedAt ? Date.parse(p.updatedAt) : 0;
+            const needsExitSync =
+              seedExited &&
+              (!playerUpdatedMs || Number.isNaN(playerUpdatedMs) || playerUpdatedMs < seedExitMs) &&
+              (p.isActiveInSquad !== false ||
+                p.squadStatus !== seed.squadStatus ||
+                String(p.transferFee || '') !== String(seed.transferFee || '') ||
+                p.squadExitDate !== seed.squadExitDate);
 
-            if (needsFeeSync || needsNotesSync || needsStatusSync || needsTradeTeamSync) {
+            if (needsFeeSync || needsNotesSync || needsStatusSync || needsTradeTeamSync || needsExitSync) {
               healedAny = true;
               return {
                 ...p,
                 teamId: needsTradeTeamSync ? seed.teamId : (p.teamId || seed.teamId),
                 team: needsTradeTeamSync ? seed.team : (p.team || seed.team),
                 teamShortName: needsTradeTeamSync ? seed.teamShortName : (p.teamShortName || seed.teamShortName),
-                transferFee: p.transferFee || seed.transferFee || '',
-                transferNotes: p.transferNotes || seed.transferNotes || '',
+                transferFee: needsExitSync ? (seed.transferFee || '') : (p.transferFee || seed.transferFee || ''),
+                transferNotes: needsExitSync ? (seed.transferNotes || '') : (p.transferNotes || seed.transferNotes || ''),
                 transferAcquiredVia: p.transferAcquiredVia || seed.transferAcquiredVia || 'retention',
-                squadStatus: seed.squadStatus || p.squadStatus || 'Retained',
+                squadStatus: needsExitSync ? seed.squadStatus : (seed.squadStatus || p.squadStatus || 'Retained'),
+                isActiveInSquad: needsExitSync ? false : (p.isActiveInSquad ?? seed.isActiveInSquad),
+                squadExitReason: needsExitSync ? (seed.squadExitReason || p.squadExitReason) : p.squadExitReason,
+                squadExitDate: needsExitSync ? (seed.squadExitDate || p.squadExitDate) : p.squadExitDate,
               };
             }
             return p;
