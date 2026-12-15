@@ -32,6 +32,7 @@ import PlayersStatsSubNav from '@/components/admin/PlayersStatsSubNav';
 import BattingStatsWorkspace from '@/components/admin/player-stats/BattingStatsWorkspace';
 import BowlingStatsWorkspace from '@/components/admin/player-stats/BowlingStatsWorkspace';
 import { IPL_2027_TEAMS, resolveIpl2027Team, IPL2027TeamMeta } from '@/lib/admin/ipl2027Teams';
+import { dedupePlayersById } from '@/lib/data';
 
 // Centralized check for 2027 Unassigned / Standby / Released Pool Players
 function isUnassignedPoolPlayer(p: Player): boolean {
@@ -244,7 +245,7 @@ function Ipl2027OpsPlayersPage() {
         }
       }
 
-      setPlayers(rawPlayers);
+      setPlayers(dedupePlayersById(rawPlayers));
       setTeams(rawTeams);
     } catch (e) {
       console.error('Failed to load IPL 2027 players data:', e);
@@ -359,13 +360,14 @@ function Ipl2027OpsPlayersPage() {
           // If a franchise is selected (e.g. RCB), do NOT include unassigned/released players
           if (isUnassignedPoolPlayer(player)) return false;
 
-          const pTeamId = String(player.teamId || '');
-          const pTeamShort = (player.teamShortName || '').toUpperCase();
+          const pTeamId = String(player.teamId || '').trim();
+          const pTeamShort = (player.teamShortName || '').trim().toUpperCase();
+          const pTeamName = (player.team || '').trim().toLowerCase();
           const targetMeta = resolveIpl2027Team(selectedTeamId);
 
           const matchesId = pTeamId === selectedTeamId;
           const matchesShort = targetMeta ? pTeamShort === targetMeta.shortName : false;
-          const matchesName = targetMeta ? (player.team || '').includes(targetMeta.name) : false;
+          const matchesName = targetMeta ? pTeamName === targetMeta.name.toLowerCase() : false;
 
           if (!matchesId && !matchesShort && !matchesName) return false;
         }
@@ -466,10 +468,10 @@ function Ipl2027OpsPlayersPage() {
   const handlePlayerSaved = (savedPlayer: Player) => {
     setPlayers((prev) => {
       const exists = prev.some((p) => String(p.id) === String(savedPlayer.id));
-      if (exists) {
-        return prev.map((p) => (String(p.id) === String(savedPlayer.id) ? savedPlayer : p));
-      }
-      return [savedPlayer, ...prev];
+      const updated = exists
+        ? prev.map((p) => (String(p.id) === String(savedPlayer.id) ? savedPlayer : p))
+        : [savedPlayer, ...prev];
+      return dedupePlayersById(updated);
     });
 
     if (drawerPlayer && String(drawerPlayer.id) === String(savedPlayer.id)) {

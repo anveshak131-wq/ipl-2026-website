@@ -148,6 +148,17 @@ test.describe('API Security & Auth Loophole Regression Suite', () => {
       expect(statsRes.status()).toBe(200);
       const statsJson = await statsRes.json();
       expect(statsJson).not.toHaveProperty('debug');
+
+      const playersRes = await request.get(`/api/players?league=${league}&includeInactive=true`);
+      expect(playersRes.status()).toBe(200);
+      const playersList = await playersRes.json();
+      expect(Array.isArray(playersList)).toBeTruthy();
+      const seenIds = new Set<string>();
+      for (const player of playersList) {
+        const id = String(player?.id || '');
+        expect(seenIds.has(id), `Duplicate player ID detected in ${league}: ${id} (${player?.name})`).toBeFalsy();
+        seenIds.add(id);
+      }
     }
   });
 });

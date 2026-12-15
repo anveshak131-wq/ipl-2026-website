@@ -8,6 +8,53 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-CSRF-Token",
 };
 
+function dedupePlayersById(list) {
+  if (!Array.isArray(list)) return [];
+  const byId = new Map();
+
+  for (const player of list) {
+    if (!player || player.id === undefined || player.id === null) continue;
+    const key = String(player.id).trim();
+    if (!key) continue;
+
+    const existing = byId.get(key);
+    if (!existing) {
+      byId.set(key, player);
+      continue;
+    }
+
+    const existingTs = existing.updatedAt ? Date.parse(existing.updatedAt) : 0;
+    const incomingTs = player.updatedAt ? Date.parse(player.updatedAt) : 0;
+    const existingHasCb = Boolean(existing.cricbuzzId || existing.cricbuzzUrl);
+    const incomingHasCb = Boolean(player.cricbuzzId || player.cricbuzzUrl);
+
+    const preferIncoming =
+      (Number.isFinite(incomingTs) ? incomingTs : 0) > (Number.isFinite(existingTs) ? existingTs : 0) ||
+      ((Number.isFinite(incomingTs) ? incomingTs : 0) === (Number.isFinite(existingTs) ? existingTs : 0) &&
+        incomingHasCb &&
+        !existingHasCb);
+
+    const primary = preferIncoming ? player : existing;
+    const secondary = preferIncoming ? existing : player;
+
+    byId.set(key, {
+      ...secondary,
+      ...primary,
+      id: key,
+      cricbuzzId: primary.cricbuzzId || secondary.cricbuzzId || "",
+      cricbuzzUrl: primary.cricbuzzUrl || secondary.cricbuzzUrl || "",
+      careerStats:
+        primary.careerStats &&
+        (Object.keys(primary.careerStats.batting || {}).length > 0 ||
+          Object.keys(primary.careerStats.bowling || {}).length > 0)
+          ? primary.careerStats
+          : secondary.careerStats,
+    });
+  }
+
+  return Array.from(byId.values());
+}
+
 export const onRequest = async (context) => {
   const { request, env } = context;
 
@@ -101,6 +148,11 @@ export const onRequest = async (context) => {
             fallbackIplPlayers.map((sp) => [String(sp.name || "").trim().toLowerCase(), sp])
           );
           let healedAny = false;
+          const dedupedPlayers = dedupePlayersById(players);
+          if (dedupedPlayers.length !== players.length) {
+            players = dedupedPlayers;
+            healedAny = true;
+          }
 
           players = players.map((p) => {
             const seed =
@@ -256,6 +308,8 @@ export const onRequest = async (context) => {
         };
         currentPlayers.push(savedPlayer);
       }
+
+      currentPlayers = dedupePlayersById(currentPlayers);
 
       if (kv) {
         await kv.put(kvKey, JSON.stringify(currentPlayers));

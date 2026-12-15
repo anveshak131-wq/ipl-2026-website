@@ -25,11 +25,11 @@ export const SEASON_MILESTONES_2027: SeasonMilestone[] = [
   {
     id: 'ipl-goa-auction',
     league: 'ipl',
-    title: 'IPL 2027 Mini-Auction',
-    subtitle: 'Final cycle auction before 2028 mega-reset',
-    dateLabel: '16 Dec 2026',
-    targetIso: '2026-12-16T09:00:00.000Z',
-    location: 'ITC Grand Goa',
+    title: 'TATA IPL 2027 Player Auction',
+    subtitle: 'All 10 franchises assemble in Goa • 11:00 AM IST',
+    dateLabel: 'Wed, 16 Dec · 11 AM IST',
+    targetIso: '2026-12-16T11:00:00+05:30',
+    location: 'Goa, India',
     badge: 'Goa Auction',
   },
   {

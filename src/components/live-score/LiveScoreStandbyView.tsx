@@ -37,11 +37,12 @@ const IPL_2027_MILESTONES = [
     location: 'Mumbai • BCCI',
   },
   {
-    label: 'IPL 2027 Goa Mini-Auction',
-    sublabel: 'Final Cycle Mini-Auction Before 2028 Mega-Reset',
-    dateLabel: '16 Dec 2026',
-    iso: '2026-12-16T09:00:00.000Z',
-    location: 'ITC Grand Goa',
+    label: 'TATA IPL 2027 Player Auction',
+    sublabel: 'Returns to India after 3 overseas editions • All 10 franchises in Goa',
+    dateLabel: 'Wed, 16 Dec 2026 • 11:00 AM IST',
+    iso: '2026-12-16T11:00:00+05:30',
+    endIso: '2026-12-16T21:00:00+05:30',
+    location: 'Goa, India',
   },
   {
     label: 'IPL 2027 Season Opener',
@@ -70,8 +71,14 @@ export default function LiveScoreStandbyView({
   const todayLabel = nowMs ? formatISTTodayLabel(nowMs) : 'IST Schedule Check';
 
   const activeIplMilestone =
-    IPL_2027_MILESTONES.find((m) => !nowMs || Date.parse(m.iso) > nowMs) ||
+    IPL_2027_MILESTONES.find((m) => !nowMs || Date.parse((m as any).endIso || m.iso) > nowMs) ||
     IPL_2027_MILESTONES[IPL_2027_MILESTONES.length - 1];
+
+  const isAuctionLiveWindow =
+    !isWpl &&
+    Boolean(nowMs) &&
+    activeIplMilestone.iso === '2026-12-16T11:00:00+05:30' &&
+    nowMs! >= Date.parse(activeIplMilestone.iso);
 
   const targetIso = isWpl
     ? nextUpcomingMatch
@@ -158,7 +165,13 @@ export default function LiveScoreStandbyView({
           {/* Ticking Countdown Strip */}
           <div className="w-full rounded-2xl border border-white/15 bg-slate-950/75 p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-black uppercase tracking-[0.18em] text-amber-300">
+              <span className="font-black uppercase tracking-[0.18em] text-amber-300 inline-flex items-center gap-2">
+                {isAuctionLiveWindow && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] font-black text-rose-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+                    LIVE IN GOA
+                  </span>
+                )}
                 {isWpl ? 'Countdown to Next Matchday' : activeIplMilestone.label}
               </span>
               <span className="font-semibold text-slate-300 inline-flex items-center gap-1.5">
@@ -215,10 +228,10 @@ export default function LiveScoreStandbyView({
                 {isWpl ? 'Season 5 Window' : 'Key Dates'}
               </span>
               <span className="text-sm font-black text-white mt-1 block">
-                {isWpl ? 'Jan 14 – Feb 7, 2027' : 'Nov 17 Retentions • Dec 16 Auction'}
+                {isWpl ? 'Jan 14 – Feb 7, 2027' : 'Wed, Dec 16 · 11:00 AM IST'}
               </span>
               <span className="text-xs text-slate-400 mt-0.5 block">
-                {isWpl ? 'All 22 fixtures at 7:30 PM IST' : 'Goa Mini-Auction before Mar–May window'}
+                {isWpl ? 'All 22 fixtures at 7:30 PM IST' : 'TATA IPL 2027 Player Auction in Goa'}
               </span>
             </div>
 

@@ -531,6 +531,40 @@ export const mockHighlights: Highlight[] = [
 ];
 
 // TODO: Replace with actual API calls to Cloudflare Workers
+export function dedupePlayersById(list: Player[]): Player[] {
+  if (!Array.isArray(list)) return [];
+  const byId = new Map<string, Player>();
+
+  for (const player of list) {
+    if (!player || player.id === undefined || player.id === null) continue;
+    const key = String(player.id).trim();
+    if (!key) continue;
+
+    const existing = byId.get(key);
+    if (!existing) {
+      byId.set(key, { ...player, id: key });
+      continue;
+    }
+
+    const existingTs = existing.updatedAt ? Date.parse(existing.updatedAt) : 0;
+    const incomingTs = player.updatedAt ? Date.parse(player.updatedAt) : 0;
+    const existingHasCb = Boolean((existing as any).cricbuzzId || (existing as any).cricbuzzUrl);
+    const incomingHasCb = Boolean((player as any).cricbuzzId || (player as any).cricbuzzUrl);
+
+    const preferIncoming =
+      (Number.isFinite(incomingTs) ? incomingTs : 0) > (Number.isFinite(existingTs) ? existingTs : 0) ||
+      ((Number.isFinite(incomingTs) ? incomingTs : 0) === (Number.isFinite(existingTs) ? existingTs : 0) &&
+        incomingHasCb &&
+        !existingHasCb);
+
+    const primary = preferIncoming ? player : existing;
+    const secondary = preferIncoming ? existing : player;
+    byId.set(key, { ...secondary, ...primary, id: key });
+  }
+
+  return Array.from(byId.values());
+}
+
 export const api = {
   getTeams: async (league?: 'ipl' | 'wpl'): Promise<Team[]> => {
     try {
@@ -589,8 +623,8 @@ export const api = {
         return [];
       }
       
-      // Ensure all players have league property (migration for existing data)
-      players = players.map((p: Player) => ({
+      // Ensure all players are deduplicated by id and have normalized league & teamId
+      players = dedupePlayersById(players).map((p: Player) => ({
         ...p,
         league: p.league || 'ipl', // Default to 'ipl' if missing
         // Ensure teamId is a string for consistent comparison
