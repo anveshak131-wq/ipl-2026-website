@@ -334,7 +334,12 @@ function RoleSelector({ label, field, selectedIds = [], teamPlayers, onChange }:
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-300 mb-2">{label}</label>
+      <div className="flex items-center justify-between mb-2">
+        <label className="block text-sm font-medium text-gray-300">{label}</label>
+        <span className={`text-xs font-medium ${selectedIds.length > 0 ? 'text-ipl-gold' : 'text-gray-500'}`}>
+          {selectedIds.length > 0 ? `${selectedIds.length} tagged` : 'None tagged'}
+        </span>
+      </div>
       <div className="flex flex-wrap gap-2">
         {teamPlayers.map((player) => {
           const active = selectedIds.includes(player.id);

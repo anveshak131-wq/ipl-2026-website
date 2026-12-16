@@ -306,8 +306,48 @@ export default function AdminCoachesPage() {
             )}
           </form>
 
-          {/* Helper Text */}
-          <div className="mt-6 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+          {/* Helper Text & Completeness */}
+          {selectedTeamId && (
+            <div className="mt-6 p-4 bg-slate-800/80 border border-white/10 rounded-lg">
+              <div className="flex items-center justify-between text-xs text-gray-300 mb-2">
+                <span>Staff Roles Filled</span>
+                <span className="font-semibold text-ipl-gold">
+                  {[
+                    formData.headCoach,
+                    formData.mentor,
+                    formData.battingCoach,
+                    formData.bowlingCoach,
+                    formData.fieldingCoach,
+                    formData.physiotherapist,
+                    formData.teamManager,
+                  ].filter((v) => Boolean(v && v.trim())).length}{' '}
+                  / 7
+                </span>
+              </div>
+              <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-ipl-gold transition-all"
+                  style={{
+                    width: `${
+                      ([
+                        formData.headCoach,
+                        formData.mentor,
+                        formData.battingCoach,
+                        formData.bowlingCoach,
+                        formData.fieldingCoach,
+                        formData.physiotherapist,
+                        formData.teamManager,
+                      ].filter((v) => Boolean(v && v.trim())).length /
+                        7) *
+                      100
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="mt-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
             <h3 className="text-sm font-semibold text-blue-300 mb-2">Note:</h3>
             <ul className="text-xs text-gray-400 space-y-1">
               <li>• All coaching staff fields are optional</li>

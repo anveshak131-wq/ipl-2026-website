@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { api } from '@/lib/data';
 import { useLeague } from '@/contexts/LeagueContext';
 import type { Match, Poll } from '@/types';
-import { Target, Trophy, BarChart3, Users, MessageSquare } from 'lucide-react';
+import { Target, Trophy, BarChart3, Users, MessageSquare, Plus, CheckCircle2, Lock, Play, Trash2 } from 'lucide-react';
 import GlobalSearch from '@/components/admin/GlobalSearch';
 
 export default function AdminPredictionsPage() {
@@ -17,6 +17,81 @@ export default function AdminPredictionsPage() {
   const [stats, setStats] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+
+  // Admin Poll Builder state
+  type AdminPollStatus = 'Draft' | 'Live' | 'Locked' | 'Settled';
+  interface AdminPoll {
+    id: string;
+    matchId: string;
+    question: string;
+    options: { id: string; text: string; votes: number }[];
+    lockTime: string;
+    points: number;
+    status: AdminPollStatus;
+    winningOptionId?: string;
+    createdAt: string;
+  }
+
+  const [adminPolls, setAdminPolls] = useState<AdminPoll[]>([]);
+  const [showPollBuilder, setShowPollBuilder] = useState(false);
+  const [newPollMatchId, setNewPollMatchId] = useState('');
+  const [newPollQuestion, setNewPollQuestion] = useState('');
+  const [newPollOptions, setNewPollOptions] = useState<string[]>(['', '']);
+  const [newPollLockTime, setNewPollLockTime] = useState('');
+  const [newPollPoints, setNewPollPoints] = useState(10);
+  const [newPollStatus, setNewPollStatus] = useState<AdminPollStatus>('Draft');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('admin_custom_polls');
+      if (saved) setAdminPolls(JSON.parse(saved));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const saveAdminPolls = (next: AdminPoll[]) => {
+    setAdminPolls(next);
+    try {
+      localStorage.setItem('admin_custom_polls', JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleCreatePoll = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validOptions = newPollOptions.map((o) => o.trim()).filter(Boolean);
+    if (!newPollQuestion.trim() || validOptions.length < 2) return;
+
+    const created: AdminPoll = {
+      id: `poll_${Date.now()}`,
+      matchId: newPollMatchId || selectedMatchId || (matches[0]?.id ?? 'general'),
+      question: newPollQuestion.trim(),
+      options: validOptions.map((text, idx) => ({ id: `opt_${idx}_${Date.now()}`, text, votes: 0 })),
+      lockTime: newPollLockTime,
+      points: Number(newPollPoints) || 10,
+      status: newPollStatus,
+      createdAt: new Date().toISOString(),
+    };
+    saveAdminPolls([created, ...adminPolls]);
+    setNewPollQuestion('');
+    setNewPollOptions(['', '']);
+    setNewPollLockTime('');
+    setNewPollPoints(10);
+    setNewPollStatus('Draft');
+    setShowPollBuilder(false);
+  };
+
+  const updatePollStatus = (pollId: string, status: AdminPollStatus, winningOptionId?: string) => {
+    saveAdminPolls(
+      adminPolls.map((p) => (p.id === pollId ? { ...p, status, ...(winningOptionId ? { winningOptionId } : {}) } : p))
+    );
+  };
+
+  const deleteAdminPoll = (pollId: string) => {
+    saveAdminPolls(adminPolls.filter((p) => p.id !== pollId));
+  };
 
   // Ensure component is mounted before making API calls
   useEffect(() => {
@@ -217,6 +292,249 @@ export default function AdminPredictionsPage() {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Admin Poll & Prediction Builder */}
+          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-6 mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-purple-400" />
+                  Custom Polls &amp; Matchday Predictions ({adminPolls.length})
+                </h2>
+                <p className="text-sm text-gray-400 mt-1">
+                  Create matchday questions, control Draft → Live → Locked → Settled status, and award points.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPollBuilder((v) => !v)}
+                className="px-4 py-2 bg-ipl-gold text-black font-semibold rounded-lg hover:bg-ipl-gold/90 transition-colors flex items-center gap-2 text-sm"
+              >
+                <Plus className="w-4 h-4" />
+                {showPollBuilder ? 'Close Builder' : 'New Poll / Prediction'}
+              </button>
+            </div>
+
+            {showPollBuilder && (
+              <form onSubmit={handleCreatePoll} className="p-4 bg-gray-900/70 border border-gray-700 rounded-lg mb-6 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Match</label>
+                    <select
+                      value={newPollMatchId}
+                      onChange={(e) => setNewPollMatchId(e.target.value)}
+                      className="w-full p-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"
+                    >
+                      <option value="">General / Current League</option>
+                      {matches.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.team1.shortName} vs {m.team2.shortName} ({m.date})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Lock Time (e.g. Toss Time)</label>
+                    <input
+                      type="datetime-local"
+                      value={newPollLockTime}
+                      onChange={(e) => setNewPollLockTime(e.target.value)}
+                      className="w-full p-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-400 mb-1">Points</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={newPollPoints}
+                        onChange={(e) => setNewPollPoints(Number(e.target.value))}
+                        className="w-full p-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-400 mb-1">Initial Status</label>
+                      <select
+                        value={newPollStatus}
+                        onChange={(e) => setNewPollStatus(e.target.value as AdminPollStatus)}
+                        className="w-full p-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"
+                      >
+                        <option value="Draft">Draft</option>
+                        <option value="Live">Live</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Question</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder='e.g. "Who will score the most runs in Powerplay?"'
+                    value={newPollQuestion}
+                    onChange={(e) => setNewPollQuestion(e.target.value)}
+                    className="w-full p-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-medium text-gray-400">Options (2–4)</label>
+                    {newPollOptions.length < 4 && (
+                      <button
+                        type="button"
+                        onClick={() => setNewPollOptions([...newPollOptions, ''])}
+                        className="text-xs text-ipl-gold hover:underline"
+                      >
+                        + Add Option
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {newPollOptions.map((opt, idx) => (
+                      <div key={idx} className="flex gap-2">
+                        <input
+                          type="text"
+                          required={idx < 2}
+                          placeholder={`Option ${idx + 1}`}
+                          value={opt}
+                          onChange={(e) => {
+                            const next = [...newPollOptions];
+                            next[idx] = e.target.value;
+                            setNewPollOptions(next);
+                          }}
+                          className="flex-1 p-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"
+                        />
+                        {newPollOptions.length > 2 && (
+                          <button
+                            type="button"
+                            onClick={() => setNewPollOptions(newPollOptions.filter((_, i) => i !== idx))}
+                            className="px-2 text-red-400 hover:text-red-300"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPollBuilder(false)}
+                    className="px-4 py-2 bg-gray-700 text-white rounded-lg text-sm hover:bg-gray-600"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-ipl-gold text-black font-semibold rounded-lg text-sm hover:bg-ipl-gold/90"
+                  >
+                    Save Poll
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {adminPolls.length > 0 && (
+              <div className="space-y-3">
+                {adminPolls.map((poll) => {
+                  const match = matches.find((m) => m.id === poll.matchId);
+                  return (
+                    <div key={poll.id} className="p-4 bg-gray-900/50 border border-gray-700 rounded-lg">
+                      <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
+                                poll.status === 'Live'
+                                  ? 'bg-green-500/20 text-green-400'
+                                  : poll.status === 'Locked'
+                                  ? 'bg-yellow-500/20 text-yellow-400'
+                                  : poll.status === 'Settled'
+                                  ? 'bg-blue-500/20 text-blue-400'
+                                  : 'bg-gray-600/30 text-gray-300'
+                              }`}
+                            >
+                              {poll.status}
+                            </span>
+                            <span className="text-xs text-ipl-gold font-medium">{poll.points} pts</span>
+                            {match && (
+                              <span className="text-xs text-gray-400">
+                                {match.team1.shortName} vs {match.team2.shortName}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-white font-semibold mt-1">{poll.question}</h3>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {poll.status === 'Draft' && (
+                            <button
+                              type="button"
+                              onClick={() => updatePollStatus(poll.id, 'Live')}
+                              className="px-2.5 py-1 bg-green-600/20 text-green-400 border border-green-500/30 rounded text-xs flex items-center gap-1 hover:bg-green-600/30"
+                            >
+                              <Play className="w-3 h-3" /> Go Live
+                            </button>
+                          )}
+                          {poll.status === 'Live' && (
+                            <button
+                              type="button"
+                              onClick={() => updatePollStatus(poll.id, 'Locked')}
+                              className="px-2.5 py-1 bg-yellow-600/20 text-yellow-400 border border-yellow-500/30 rounded text-xs flex items-center gap-1 hover:bg-yellow-600/30"
+                            >
+                              <Lock className="w-3 h-3" /> Lock
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => deleteAdminPoll(poll.id)}
+                            className="p-1 text-gray-400 hover:text-red-400"
+                            title="Delete Poll"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                        {poll.options.map((opt) => {
+                          const isWinner = poll.winningOptionId === opt.id;
+                          return (
+                            <div
+                              key={opt.id}
+                              className={`flex items-center justify-between p-2 rounded border text-sm ${
+                                isWinner
+                                  ? 'bg-blue-500/15 border-blue-500/50 text-white'
+                                  : 'bg-gray-800/60 border-gray-700 text-gray-300'
+                              }`}
+                            >
+                              <span>{opt.text}</span>
+                              {poll.status === 'Locked' && (
+                                <button
+                                  type="button"
+                                  onClick={() => updatePollStatus(poll.id, 'Settled', opt.id)}
+                                  className="text-xs px-2 py-0.5 bg-blue-600 text-white rounded hover:bg-blue-500 flex items-center gap-1"
+                                >
+                                  <CheckCircle2 className="w-3 h-3" /> Set Winner
+                                </button>
+                              )}
+                              {isWinner && <span className="text-xs text-blue-400 font-semibold">Winner ✓</span>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Predictions List */}
