@@ -319,7 +319,7 @@ export default function AdminDatasetManagerPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-ipl-dark text-white">
+    <div className="w-full">
       <div className="flex-1">
         <div className="max-w-6xl mx-auto px-6 py-8">
           <div className="flex items-center justify-between mb-6">
@@ -458,7 +458,7 @@ export default function AdminDatasetManagerPage() {
 
               {dataset && (
                 <div className="overflow-auto max-h-[520px] border border-white/5 rounded-xl mt-2">
-                  <table className="min-w-full text-[11px]">
+                  <div className="overflow-x-auto"><table className="min-w-full text-[11px]">
                     <thead className="bg-white/5 sticky top-0 z-10">
                       <tr>
                         {dataset.headers.map((header) => (
@@ -502,7 +502,7 @@ export default function AdminDatasetManagerPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </table></div>
                 </div>
               )}
             </div>

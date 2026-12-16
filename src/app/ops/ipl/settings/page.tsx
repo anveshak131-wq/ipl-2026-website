@@ -92,7 +92,7 @@ export default function AdminSettings() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen bg-ipl-dark">
+      <div className="w-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Loading...</div>
         </div>
@@ -106,7 +106,7 @@ export default function AdminSettings() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen bg-ipl-dark">
+      <div className="w-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Loading settings...</div>
         </div>

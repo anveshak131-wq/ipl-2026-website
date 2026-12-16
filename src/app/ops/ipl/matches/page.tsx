@@ -2294,7 +2294,7 @@ export default function AdminMatches() {
 
     if (isLoading) {
         return (
-            <div className="flex min-h-screen bg-[#0B0F13]">
+            <div className="w-full">
                 <AuroraBackground />
                 <div className="flex-1 relative z-10 p-8">
                     <div className="space-y-6">
@@ -2331,7 +2331,7 @@ export default function AdminMatches() {
     }
 
     return (
-        <div className="flex min-h-screen bg-[#0B0F13]">
+        <div className="w-full">
             <AuroraBackground />
             <ToastContainer toasts={toasts} onClose={closeToast} />
 

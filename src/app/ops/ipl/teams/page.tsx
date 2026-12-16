@@ -504,7 +504,7 @@ export default function AdminTeams() {
     // Auth handled by layout, no need for loading/auth checks
 
     return (
-        <div className="flex min-h-screen bg-gray-950">
+        <div className="w-full">
             <AuroraBackground />
 
             <div className="flex-1 relative z-10">

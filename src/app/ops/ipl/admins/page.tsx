@@ -171,7 +171,7 @@ export default function AdminManagement() {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen bg-ipl-dark">
+      <div className="w-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Loading...</div>
         </div>
@@ -180,7 +180,7 @@ export default function AdminManagement() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-950">
+    <div className="w-full">
       <div className="flex-1">
         <div className="p-8">
           {/* Header */}

@@ -272,7 +272,7 @@ export default function AdminMlLabPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-ipl-dark text-white">
+    <div className="w-full">
       <div className="flex-1">
         <div className="max-w-6xl mx-auto px-6 py-8">
           <div className="flex items-center justify-between mb-6">

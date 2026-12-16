@@ -298,7 +298,7 @@ function ContentManager({
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen bg-ipl-dark">
+      <div className="w-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Loading...</div>
         </div>
@@ -312,7 +312,7 @@ function ContentManager({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen bg-ipl-dark relative overflow-hidden">
+      <div className="w-full">
         <AuroraBackground />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Loading content...</div>
@@ -322,7 +322,7 @@ function ContentManager({
   }
 
   return (
-    <div className="flex min-h-screen bg-ipl-dark relative overflow-hidden">
+    <div className="w-full">
       <AuroraBackground />
       
       <div className="flex-1 relative z-10">

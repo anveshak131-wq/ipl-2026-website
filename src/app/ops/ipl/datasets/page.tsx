@@ -232,7 +232,7 @@ export default function AdminDatasetsPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-ipl-dark text-white">
+    <div className="w-full">
       <div className="flex-1">
         <div className="max-w-6xl mx-auto px-6 py-8">
           <div className="flex items-center justify-between mb-6">
@@ -359,7 +359,7 @@ export default function AdminDatasetsPage() {
 
             <div className="overflow-auto max-h-[480px] border border-white/5 rounded-xl">
               {parsed.headers.length > 0 ? (
-                <table className="min-w-full text-xs">
+                <div className="overflow-x-auto"><table className="min-w-full text-xs">
                   <thead className="bg-white/5 sticky top-0 z-10">
                     <tr>
                       {parsed.headers.map((header) => (
@@ -387,7 +387,7 @@ export default function AdminDatasetsPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               ) : (
                 <div className="py-10 text-center text-sm text-gray-500">
                   Upload a CSV to see a table preview here.

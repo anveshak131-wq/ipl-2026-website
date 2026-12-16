@@ -285,7 +285,7 @@ export default function AdminLegalPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen bg-ipl-dark items-center justify-center">
+      <div className="w-full">
         <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-ipl-gold" />
       </div>
     );
@@ -314,7 +314,7 @@ export default function AdminLegalPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-slate-900">
+    <div className="w-full">
       <main className="flex-grow">
         <div className="max-w-5xl mx-auto px-6 py-8">
           <header className="mb-8">

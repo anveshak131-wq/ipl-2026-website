@@ -171,7 +171,7 @@ export default function UploadPlayersCSV() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-950">
+    <div className="w-full">
       <div className="flex-1">
         <div className="p-8">
           {/* Header */}

@@ -774,7 +774,7 @@ export default function Playing11Page() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen" style={bgStyle}>
+      <div className="w-full" style={bgStyle}>
         <AuroraBackground />
         <div className="flex-1 flex items-center justify-center">
           <LoadingSpinner size="lg" color={spinnerColor} />

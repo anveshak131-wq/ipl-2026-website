@@ -944,7 +944,7 @@ export default function AdminEmailNotificationsPage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen bg-[#0B0F13]">
+      <div className="w-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-[#E6EDF3]">Loading...</div>
         </div>
@@ -957,7 +957,7 @@ export default function AdminEmailNotificationsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#0B0F13]">
+    <div className="w-full">
       <div className="flex-1">
         <PageTransition>
           <div className="p-8 max-w-7xl mx-auto">

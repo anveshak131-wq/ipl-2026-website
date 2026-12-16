@@ -415,7 +415,7 @@ const WPLBattingStatsPage = () => {
   const teams = [...new Set(players.map((p) => p.teamId))];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-purple-900">
+    <div className="w-full">
 
       <main className="flex-1 p-6">
         {/* Header */}
@@ -468,7 +468,7 @@ const WPLBattingStatsPage = () => {
 
         {/* Table */}
         <div className="bg-purple-800/30 backdrop-blur-md rounded-lg border border-purple-600/30 overflow-hidden">
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full">
             <thead className="bg-purple-900/50 border-b border-purple-600/30">
               <tr>
                 <th className="px-4 py-3 text-left text-purple-200 font-semibold">Player</th>
@@ -519,7 +519,7 @@ const WPLBattingStatsPage = () => {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         </div>
 
         {/* Edit Modal */}
