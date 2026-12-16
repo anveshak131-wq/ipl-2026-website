@@ -483,6 +483,7 @@ export default function SmartIntakeModal({
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-[#f2d39a]"
                 >
                   <option value="Retained">Retained</option>
+                  <option value="Bought in Auction">Bought in Auction</option>
                   <option value="Traded">Traded (Player Swap / Cash)</option>
                   <option value="Released">Released to Auction Pool</option>
                   <option value="Active Squad">Active Squad</option>
