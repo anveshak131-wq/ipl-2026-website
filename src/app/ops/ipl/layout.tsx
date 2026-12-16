@@ -248,7 +248,7 @@ export default function AdminLayout({
             <AdminSidebar currentPage={pathname} onLogout={handleLogout} />
           )}
           
-          <div className="flex-1 flex flex-col">
+          <div className="flex-1 min-w-0 flex flex-col overflow-x-hidden">
             {userRole !== 'players_admin' && (
               <div className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur-sm border-b border-white/10">
                 <div className="px-6 py-3">
@@ -266,7 +266,7 @@ export default function AdminLayout({
                 </div>
               </div>
             )}
-            <main className="p-6 overflow-y-auto flex-1">
+            <main className="p-4 pt-16 md:p-6 md:pt-6 overflow-y-auto flex-1 min-w-0">
               {children}
             </main>
             {userRole !== 'players_admin' && isSearchOpen && (

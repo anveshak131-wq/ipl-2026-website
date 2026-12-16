@@ -604,7 +604,7 @@ As we look to the future of cricket, ${aiGenerator.prompt} will likely continue 
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Advanced Header */}
       <motion.header 
         className="bg-black/40 backdrop-blur-xl border-b border-purple-500/20 flex-shrink-0"

@@ -314,7 +314,6 @@ function ContentManager({
     return (
       <div className="flex min-h-screen bg-ipl-dark relative overflow-hidden">
         <AuroraBackground />
-        <AdminSidebar currentPage={currentPagePath} />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Loading content...</div>
         </div>
@@ -325,7 +324,6 @@ function ContentManager({
   return (
     <div className="flex min-h-screen bg-ipl-dark relative overflow-hidden">
       <AuroraBackground />
-      <AdminSidebar currentPage={currentPagePath} />
       
       <div className="flex-1 relative z-10">
         <div className="p-8">
