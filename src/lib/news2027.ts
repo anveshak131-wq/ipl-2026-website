@@ -53,6 +53,55 @@ export const DEFAULT_NEWS_FALLBACK_IMAGE = '/news/dual-2027-champions.svg';
  */
 export const NEWS_2027_ARTICLES: News[] = [
   {
+    id: 'ipl-2027-auction-matheesha-pathirana-mumbai-indians-28-crore',
+    league: 'ipl',
+    category: 'breaking',
+    isImportant: true,
+    publishedAt: '2026-12-16T08:45:00.000Z',
+    createdAt: '2026-12-16T08:45:00.000Z',
+    imageUrl: '/news/ipl-2027-goa-auction.svg',
+    image: '/news/ipl-2027-goa-auction.svg',
+    linkedTeamIds: ['2', '10', '5'],
+    title: 'IPL 2027 Auction Record: Mumbai Indians Sign Matheesha Pathirana for Historic ₹28 Crore',
+    summary:
+      'Sri Lankan sling-arm pacer Matheesha Pathirana becomes the most expensive player in IPL auction history as Mumbai Indians outlast Chennai Super Kings and Punjab Kings in Goa for ₹28.00 Cr.',
+    content: `History was rewritten in Goa on December 16 as Mumbai Indians (MI) landed Sri Lankan death-overs sensation Matheesha Pathirana for a staggering ₹28.00 crore at the IPL 2027 mini-auction, eclipsing Rishabh Pant's previous all-time auction mark of ₹27.00 crore.
+
+HOW THE BIDDING WAR UNFOLDED IN GOA
+• Opening Duel: Former franchise Chennai Super Kings (CSK) and Punjab Kings (PBKS) traded rapid paddles early, pushing Pathirana past the ₹18 crore mark within minutes.
+• Mumbai's Decisive Strike: Entering late with targeted purse room, Mumbai Indians went toe-to-toe until the hammer fell at ₹28.00 crore — cementing Pathirana alongside Jasprit Bumrah and Arshdeep Singh in arguably the tournament's most lethal pace trio.
+
+WHAT THE BCCI OVERSEAS SALARY CAP MEANS
+• Purse vs. Take-Home: Under the BCCI's mini-auction overseas player salary cap rule, Pathirana's actual seasonal payout is capped at ₹18.00 crore.
+• Purse Deduction: Mumbai Indians still have the full ₹28.00 crore deducted from their 2027 auction wallet, with the ₹10.00 crore differential routed to the BCCI player-welfare fund.
+
+TACTICAL IMPACT FOR MI IN 2027
+At Wankhede Stadium — where death-overs execution often separates playoff contenders from champions — pairing Pathirana's slingy yorkers with Jasprit Bumrah gives MI unmatched firepower across overs 16 to 20.`,
+  },
+  {
+    id: 'ipl-2027-auction-ben-stokes-kkr-14-crore',
+    league: 'ipl',
+    category: 'breaking',
+    isImportant: true,
+    publishedAt: '2026-12-16T08:15:00.000Z',
+    createdAt: '2026-12-16T08:15:00.000Z',
+    imageUrl: '/news/ipl-2027-goa-auction.svg',
+    image: '/news/ipl-2027-goa-auction.svg',
+    linkedTeamIds: ['4', '1'],
+    title: 'IPL 2027 Mini-Auction: Kolkata Knight Riders Snap Up Ben Stokes for ₹14 Crore After Fierce Battle',
+    summary:
+      'Kolkata Knight Riders outbid Royal Challengers Bengaluru in the opening session in Goa to secure England star all-rounder Ben Stokes for ₹14.00 Cr ahead of the 2027 season.',
+    content: `Kolkata Knight Riders (KKR) made one of the headline tactical acquisitions of the IPL 2027 mini-auction in Goa, signing England marquee all-rounder Ben Stokes for ₹14.00 crore.
+
+KEY HIGHLIGHTS FROM THE BIDDING TABLE
+• Intense Two-Way Contest: Royal Challengers Bengaluru (RCB) pushed hard to bring Stokes into their middle order, driving the price steadily past ₹10 crore before KKR landed the winning paddle at ₹14.00 crore.
+• High-Value Marquee Return: Returning to the IPL auction table as a premier seam-bowling all-rounder, Stokes gives Kolkata proven big-match temperament and leadership presence in high-pressure chases.
+
+HOW STOKES FITS INTO KKR'S 2027 XI
+• Middle-Order Muscle: Provides left-handed power and composure through the middle overs at Eden Gardens.
+• Crucial Seam Option: Adds heavy-ball overs through the middle phase, balancing KKR's spin-heavy attack and giving the franchise an extra all-round dimension.`,
+  },
+  {
     id: 'ipl-2027-bcci-next-step-marco-jansen-mitchell-marsh-retirements-row',
     league: 'ipl',
     category: 'breaking',
