@@ -229,7 +229,7 @@ export default function WPLOpsLayout({
           {/* Main Sidebar - rendered strictly once */}
           <WPLAdminSidebarNew />
 
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
             {/* Top Operational Toolbar */}
             <header
               className={`sticky top-0 z-20 backdrop-blur-md border-b transition-colors ${
@@ -289,7 +289,7 @@ export default function WPLOpsLayout({
             </header>
 
             {/* Page Content Slot */}
-            <main className="p-4 md:p-6 overflow-y-auto flex-1">
+            <main className="p-4 pt-16 md:p-6 md:pt-6 overflow-y-auto flex-1 min-w-0">
               {children}
             </main>
           </div>

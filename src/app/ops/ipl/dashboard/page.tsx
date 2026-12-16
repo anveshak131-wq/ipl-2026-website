@@ -193,7 +193,7 @@ export default function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen bg-gray-950">
+      <div className="w-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-6">
             <div className="admin-glass p-8 rounded-2xl">

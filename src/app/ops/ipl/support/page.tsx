@@ -253,25 +253,25 @@ export default function AdminSupportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="w-full text-white">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Support Management</h1>
-          <p className="text-gray-600">
+          <h1 className="text-3xl font-bold text-white mb-2">Support Management</h1>
+          <p className="text-gray-400">
             Manage and resolve user-reported issues and track support performance.
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex space-x-1 mb-8 border-b border-gray-200">
+        <div className="flex space-x-1 mb-8 border-b border-gray-800">
           <button
             onClick={() => setActiveTab('issues')}
             className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors ${

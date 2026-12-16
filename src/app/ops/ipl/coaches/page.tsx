@@ -126,7 +126,7 @@ export default function AdminCoachesPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+    <div className="w-full">
       
       <div className="flex-1 p-8">
         <div className="max-w-4xl mx-auto">
