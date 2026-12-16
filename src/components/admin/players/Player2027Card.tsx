@@ -61,6 +61,13 @@ export const Player2027Card = React.memo(function Player2027Card({
         </span>
       );
     }
+    if (!isPool && (status.includes('bought') || status.includes('auction'))) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          🔨 BOUGHT IN AUCTION{transferFee ? ` · ${transferFee}` : ''}
+        </span>
+      );
+    }
     if (status.includes('traded') || transferNotes.toLowerCase().includes('trade')) {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40">
