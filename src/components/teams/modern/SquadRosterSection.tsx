@@ -622,6 +622,12 @@ export default function SquadRosterSection({
             const status = (player.squadStatus || 'Retained').trim();
             const transferNotes = (player as any).transferNotes || '';
             const isTraded = status.toLowerCase().includes('traded') || transferNotes.toLowerCase().includes('trade');
+            const isAuctionBuy =
+              !isTraded &&
+              (status.toLowerCase().includes('bought') ||
+                status.toLowerCase().includes('auction') ||
+                String((player as any).transferAcquiredVia || '').toLowerCase() === 'auction' ||
+                transferNotes.toLowerCase().includes('bought by'));
 
             // Role-smart 3 metrics
             const statTriplet =
@@ -679,6 +685,10 @@ export default function SquadRosterSection({
                       {isTraded ? (
                         <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider">
                           🔄 Traded
+                        </span>
+                      ) : isAuctionBuy ? (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider">
+                          🔨 Auction Buy 2027
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">

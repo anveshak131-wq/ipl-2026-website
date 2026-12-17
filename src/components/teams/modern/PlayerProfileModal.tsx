@@ -208,6 +208,12 @@ export default function PlayerProfileModal({
               const status = (player.squadStatus || 'Retained').trim();
               const transferNotes = (player as any).transferNotes || '';
               const isTraded = status.toLowerCase().includes('traded') || transferNotes.toLowerCase().includes('trade');
+              const isAuctionBuy =
+                !isTraded &&
+                (status.toLowerCase().includes('bought') ||
+                  status.toLowerCase().includes('auction') ||
+                  String((player as any).transferAcquiredVia || '').toLowerCase() === 'auction' ||
+                  transferNotes.toLowerCase().includes('bought by'));
               const birthPlace = (player as any).birthPlace || '';
               const iccRankings = (player as any).iccRankings || (player?.careerStats as any)?.iccRankings || [];
 
@@ -319,8 +325,16 @@ export default function PlayerProfileModal({
                               Valuation: <strong className="font-black text-sm">{auctionFee}</strong>
                             </span>
                           )}
-                          <span className={`px-3 py-1 rounded-xl border font-bold ${isTraded ? 'bg-purple-500/10 border-purple-500/30 text-purple-300' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'}`}>
-                            {isTraded ? 'Traded' : 'Retained 2027'}
+                          <span
+                            className={`px-3 py-1 rounded-xl border font-bold ${
+                              isTraded
+                                ? 'bg-purple-500/10 border-purple-500/30 text-purple-300'
+                                : isAuctionBuy
+                                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                            }`}
+                          >
+                            {isTraded ? 'Traded' : isAuctionBuy ? 'Auction Buy 2027' : 'Retained 2027'}
                           </span>
                         </div>
                         {transferNotes && (
