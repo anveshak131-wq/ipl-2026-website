@@ -53,6 +53,152 @@ export const DEFAULT_NEWS_FALLBACK_IMAGE = '/news/dual-2027-champions.svg';
  */
 export const NEWS_2027_ARTICLES: News[] = [
   {
+    id: 'ipl-2027-goa-auction-complete-recap-68-players-223-crore',
+    league: 'ipl',
+    category: 'breaking',
+    isImportant: true,
+    publishedAt: '2026-12-17T10:00:00.000Z',
+    createdAt: '2026-12-17T10:00:00.000Z',
+    imageUrl: '/news/ipl-2027-goa-auction.svg',
+    image: '/news/ipl-2027-goa-auction.svg',
+    linkedTeamIds: ['1', '2', '3', '4', '4_gt', '5', '7', '8', '9', '10'],
+    title: 'IPL 2027 Goa Auction Recap: 68 Players Sold for ₹223.25 Crore as Records Tumble Across All 10 Teams',
+    summary:
+      'All 10 IPL franchises finalized their 2027 squads in Goa, spending ₹223.25 Cr across 68 signings — headlined by Matheesha Pathirana (₹28 Cr), Sonny Baker (₹24 Cr), and uncapped record-breaker Siddharth Joon (₹19.75 Cr).',
+    content: `The TATA IPL 2027 mini-auction in Goa delivered a day of record-shattering bids as all 10 franchises combined to spend ₹223.25 crore on 68 players — including 21 overseas stars and 43 uncapped Indian talents — to lock in their rosters for the landmark 20th edition of the league.
+
+HEADLINE RECORD SIGNINGS OF THE GOA AUCTION
+• Matheesha Pathirana (MI) — ₹28.00 Cr: Became the most expensive player in IPL auction history, eclipsing Rishabh Pant's ₹27.00 Cr mark.
+• Sonny Baker (DC) — ₹24.00 Cr: England's express pacer triggered a fierce bidding war before joining Delhi Capitals.
+• Siddharth Joon (LSG) — ₹19.75 Cr: Rewrote the all-time uncapped IPL auction record as Lucknow Super Giants landed the 20-year-old wicketkeeper.
+• Bailapudi Yeswanth (SRH) — ₹15.25 Cr: Sunrisers Hyderabad invested heavily in the uncapped Indian pacer.
+• Nahid Rana (RR) — ₹15.00 Cr: Bangladesh's tearaway fast bowler joined Rajasthan Royals for a marquee fee.
+• Ben Stokes (KKR) — ₹14.00 Cr: Kolkata Knight Riders outbid RCB to secure England's star all-rounder.
+
+FINAL SQUAD COUNTS & REMAINING PURSE BY TEAM
+• Chennai Super Kings (CSK): 25 players | 7 bought | ₹19.35 Cr left
+• Delhi Capitals (DC): 25 players | 9 bought | ₹2.70 Cr left
+• Gujarat Titans (GT): 25 players | 3 bought | ₹5.25 Cr left
+• Kolkata Knight Riders (KKR): 25 players | 8 bought | ₹10.25 Cr left
+• Lucknow Super Giants (LSG): 25 players | 8 bought | ₹16.80 Cr left
+• Mumbai Indians (MI): 24 players | 8 bought | ₹0.15 Cr left
+• Punjab Kings (PBKS): 25 players | 7 bought | ₹11.95 Cr left
+• Rajasthan Royals (RR): 25 players | 6 bought | ₹1.35 Cr left
+• Royal Challengers Bengaluru (RCB): 25 players | 5 bought | ₹9.65 Cr left
+• Sunrisers Hyderabad (SRH): 25 players | 7 bought | ₹10.60 Cr left`,
+  },
+  {
+    id: 'ipl-2027-auction-mi-csk-kkr-squad-reloads',
+    league: 'ipl',
+    category: 'analysis',
+    isImportant: true,
+    publishedAt: '2026-12-17T09:30:00.000Z',
+    createdAt: '2026-12-17T09:30:00.000Z',
+    imageUrl: '/news/ipl-2027-strategy-board.svg',
+    image: '/news/ipl-2027-strategy-board.svg',
+    linkedTeamIds: ['2', '10', '4'],
+    title: 'MI, CSK & KKR Reload: How the Heavyweights Built Around Pathirana, Stokes & Indian Pace',
+    summary:
+      'Mumbai Indians went all-in for Matheesha Pathirana (₹28 Cr), KKR landed Ben Stokes (₹14 Cr) and Dan Lawrence (₹9 Cr), while CSK reinforced their bowling with Avesh Khan and Tushar Deshpande.',
+    content: `Three of the IPL's most decorated franchises took distinct tactical routes in Goa to complete their 2027 squads.
+
+MUMBAI INDIANS (8 BUYS | ₹0.15 CR LEFT)
+• Marquee Strike: Matheesha Pathirana (₹28.00 Cr) joins Jasprit Bumrah and Arshdeep Singh to form a fearsome death-overs trio.
+• Depth Signings (₹0.30 Cr each): Krish Bhagat (Batter), SDNV Prasad (WK), Jhathavedh Subramanyan (Bowler), Rahul Kumar (Batter), Kartik Yadav (All-Rounder), Navpreet Singh (Bowler), and Divyansh Joshi (All-Rounder).
+
+CHENNAI SUPER KINGS (7 BUYS | ₹19.35 CR LEFT)
+• Indian Pace & All-Round Core: Samant Jakhar (₹5.20 Cr), Avesh Khan (₹3.20 Cr), and Tushar Deshpande (₹3.20 Cr) bolster CSK's bowling depth.
+• Overseas & Batting Additions: Nathan Smith (₹2.00 Cr, NZ), Nitish Rana (₹0.50 Cr), Prashant Veer (₹0.30 Cr), and Daksh Kamra (₹0.30 Cr).
+
+KOLKATA KNIGHT RIDERS (8 BUYS | ₹10.25 CR LEFT)
+• High-Impact Core: Ben Stokes (₹14.00 Cr), Dan Lawrence (₹9.00 Cr), and Nehal Wadhera (₹6.00 Cr) add serious middle-order firepower.
+• Supporting Cast: Shamar Joseph (₹0.75 Cr), Rahul Tripathi (₹0.75 Cr), Onkar Tarmale (₹0.30 Cr), Yudhvir Singh (₹0.30 Cr), and Sairaj Patil (₹0.30 Cr).`,
+  },
+  {
+    id: 'ipl-2027-auction-dc-lsg-srh-biggest-spenders',
+    league: 'ipl',
+    category: 'analysis',
+    isImportant: false,
+    publishedAt: '2026-12-17T09:00:00.000Z',
+    createdAt: '2026-12-17T09:00:00.000Z',
+    imageUrl: '/news/ipl-2027-goa-auction.svg',
+    image: '/news/ipl-2027-goa-auction.svg',
+    linkedTeamIds: ['7', '9', '3'],
+    title: 'DC, LSG & SRH Lead the Spending Charge: Baker, Joon & Yeswanth Headline Aggressive Bids',
+    summary:
+      'Delhi Capitals topped the auction spending chart (₹36.8 Cr for 9 players), Lucknow broke the uncapped record for Siddharth Joon (₹19.75 Cr), and Sunrisers Hyderabad landed Bailapudi Yeswanth (₹15.25 Cr).',
+    content: `With the largest purse flexibility entering Goa, Delhi Capitals, Lucknow Super Giants, and Sunrisers Hyderabad drove the most aggressive bidding battles of the day.
+
+DELHI CAPITALS (9 BUYS | ₹2.70 CR LEFT)
+• Pace & English Core: Sonny Baker (₹24.00 Cr), Paul Walter (₹5.20 Cr), and Mahli Beardman (₹4.40 Cr) headlined DC's 9-player haul.
+• Indian Depth: Sukhdeep Singh Bajwa (₹1.00 Cr), Jaydev Unadkat (₹1.00 Cr), Ashwin Hebbar (₹0.30 Cr), Vivek Shelar (₹0.30 Cr), Aryaman Singh (₹0.30 Cr), and Sahil Parakh (₹0.30 Cr).
+
+LUCKNOW SUPER GIANTS (8 BUYS | ₹16.80 CR LEFT)
+• Record Uncapped Buy: Siddharth Joon (WK, ₹19.75 Cr) became the costliest uncapped player in IPL history, joined by Uday Saharan (₹6.40 Cr) and Deepak Chahar (₹4.00 Cr).
+• Pace & Utility: Spencer Johnson (₹2.00 Cr), Dushmantha Chameera (₹1.00 Cr), Raj Limbani (₹0.30 Cr), Emanjot Singh Chahal (₹0.30 Cr), and Rohan Rana (₹0.30 Cr).
+
+SUNRISERS HYDERABAD (7 BUYS | ₹10.60 CR LEFT)
+• Headline Buys: Bailapudi Yeswanth (₹15.25 Cr), Shai Hope (₹3.80 Cr), Ravi Singh (₹3.20 Cr), and Abishek Porel (₹3.00 Cr).
+• Bargain Overseas Stars: Rachin Ravindra (₹2.00 Cr), Shimron Hetmyer (₹2.00 Cr), and Abhilash Shetty (₹0.30 Cr).`,
+  },
+  {
+    id: 'ipl-2027-auction-rcb-gt-pbks-rr-value-buys',
+    league: 'ipl',
+    category: 'analysis',
+    isImportant: false,
+    publishedAt: '2026-12-17T08:30:00.000Z',
+    createdAt: '2026-12-17T08:30:00.000Z',
+    imageUrl: '/news/ipl-2027-strategy-board.svg',
+    image: '/news/ipl-2027-strategy-board.svg',
+    linkedTeamIds: ['1', '4_gt', '5', '8'],
+    title: 'RCB, GT, PBKS & RR Complete 25-Man Squads: Boult, Nortje & Nahid Rana Anchor Targeted Picks',
+    summary:
+      'Punjab Kings snapped up Trent Boult for ₹5.20 Cr, Gujarat Titans added Anrich Nortje for ₹3.20 Cr, Rajasthan Royals bet ₹15 Cr on Nahid Rana, and RCB added Tom Curran and Shahrukh Khan.',
+    content: `With strong retained cores already locked in, RCB, Gujarat Titans, Punjab Kings, and Rajasthan Royals used the Goa mini-auction to plug specific gaps.
+
+PUNJAB KINGS (7 BUYS | ₹11.95 CR LEFT)
+• Experience & Pace: Trent Boult (₹5.20 Cr) and Akash Deep (₹3.20 Cr) lead PBKS's new-ball boost alongside Richard Gleeson (₹1.50 Cr).
+• Squad Depth: Nikhil Chaudhary (₹1.00 Cr), Tejasvi Dahiya (₹0.80 Cr), Kartik Chadha (₹0.65 Cr), and Aman Khan (₹0.30 Cr).
+
+RAJASTHAN ROYALS (6 BUYS | ₹1.35 CR LEFT)
+• High-Ceiling Pace & All-Rounders: Nahid Rana (₹15.00 Cr), James Coles (₹7.20 Cr), and Vikalp Tiwari (₹2.60 Cr).
+• Base-Price Picks: Pukhraj Mann (₹0.30 Cr), Kodimela Himateja (₹0.30 Cr), and JJ Basson (₹0.30 Cr).
+
+ROYAL CHALLENGERS BENGALURU (5 BUYS | ₹9.65 CR LEFT)
+• Targeted Additions: Tom Curran (₹2.00 Cr) and Shahrukh Khan (₹1.60 Cr) strengthen RCB's lower-order finishing, joined by Pratyush Kumar, Badal Rawat, and Manvanth Kumar (₹0.30 Cr each).
+
+GUJARAT TITANS (3 BUYS | ₹5.25 CR LEFT)
+• Finishing Touches: Having retained 22 players, GT needed just three signings — Anrich Nortje (₹3.20 Cr), Yash Rathod (₹0.30 Cr), and Md Kounain Quraishi (₹0.30 Cr).`,
+  },
+  {
+    id: 'ipl-2027-auction-uncapped-millionaires-and-overseas-steals',
+    league: 'ipl',
+    category: 'features',
+    isImportant: false,
+    publishedAt: '2026-12-17T08:00:00.000Z',
+    createdAt: '2026-12-17T08:00:00.000Z',
+    imageUrl: '/news/ipl-2027-goa-auction.svg',
+    image: '/news/ipl-2027-goa-auction.svg',
+    linkedTeamIds: ['9', '3', '5', '4_gt', '10', '1'],
+    title: 'Uncapped Millionaires & Bargain Steals: How Joon, Yeswanth, Boult & Nortje Stole the Show',
+    summary:
+      '43 uncapped Indian players earned IPL 2027 contracts in Goa led by Siddharth Joon (₹19.75 Cr) and Bailapudi Yeswanth (₹15.25 Cr), while Trent Boult, Anrich Nortje, Rachin Ravindra, and Shimron Hetmyer proved massive value steals.',
+    content: `Beyond the ₹20+ crore headlines, the IPL 2027 mini-auction will be remembered for two defining trends: franchise willingness to back uncapped Indian match-winners and smart bargain hunting for proven international stars.
+
+TOP UNCAPPED BREAKOUTS
+• Siddharth Joon (LSG) — ₹19.75 Cr: Shattered the all-time uncapped IPL auction record.
+• Bailapudi Yeswanth (SRH) — ₹15.25 Cr: One of the most sought-after domestic fast bowlers in the room.
+• Uday Saharan (LSG) — ₹6.40 Cr: India's rising batting talent commanded fierce interest.
+• Samant Jakhar (CSK) — ₹5.20 Cr: Handed a major payday by Chennai Super Kings.
+• Vikalp Tiwari (RR) — ₹2.60 Cr: Secured by Rajasthan Royals to boost their all-round core.
+
+BIGGEST BARGAIN STEALS OF THE AUCTION
+• Trent Boult (PBKS) — ₹5.20 Cr: World-class left-arm swing at a fraction of marquee pace prices.
+• Anrich Nortje (GT) — ₹3.20 Cr: Express 150+ kmph pace added to Gujarat's already lethal attack.
+• Rachin Ravindra & Shimron Hetmyer (SRH) — ₹2.00 Cr each: Two proven match-winners acquired at base-value territory.
+• Tom Curran (RCB) — ₹2.00 Cr & Nitish Rana (CSK) — ₹0.50 Cr: High-experience T20 campaigners at minimal purse impact.`,
+  },
+  {
     id: 'ipl-2027-auction-matheesha-pathirana-mumbai-indians-28-crore',
     league: 'ipl',
     category: 'breaking',
