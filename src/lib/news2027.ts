@@ -90,7 +90,7 @@ FINAL SQUAD COUNTS & REMAINING PURSE BY TEAM
   {
     id: 'ipl-2027-auction-mi-csk-kkr-squad-reloads',
     league: 'ipl',
-    category: 'analysis',
+    category: 'team',
     isImportant: true,
     publishedAt: '2026-12-17T09:30:00.000Z',
     createdAt: '2026-12-17T09:30:00.000Z',
@@ -117,7 +117,7 @@ KOLKATA KNIGHT RIDERS (8 BUYS | ₹10.25 CR LEFT)
   {
     id: 'ipl-2027-auction-dc-lsg-srh-biggest-spenders',
     league: 'ipl',
-    category: 'analysis',
+    category: 'team',
     isImportant: false,
     publishedAt: '2026-12-17T09:00:00.000Z',
     createdAt: '2026-12-17T09:00:00.000Z',
@@ -144,7 +144,7 @@ SUNRISERS HYDERABAD (7 BUYS | ₹10.60 CR LEFT)
   {
     id: 'ipl-2027-auction-rcb-gt-pbks-rr-value-buys',
     league: 'ipl',
-    category: 'analysis',
+    category: 'team',
     isImportant: false,
     publishedAt: '2026-12-17T08:30:00.000Z',
     createdAt: '2026-12-17T08:30:00.000Z',
@@ -173,7 +173,7 @@ GUJARAT TITANS (3 BUYS | ₹5.25 CR LEFT)
   {
     id: 'ipl-2027-auction-uncapped-millionaires-and-overseas-steals',
     league: 'ipl',
-    category: 'features',
+    category: 'player',
     isImportant: false,
     publishedAt: '2026-12-17T08:00:00.000Z',
     createdAt: '2026-12-17T08:00:00.000Z',
