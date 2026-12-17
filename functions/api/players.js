@@ -210,6 +210,27 @@ export const onRequest = async (context) => {
             players = [...players, ...missingPlayers];
           }
 
+          // Remove any leftover pool/released/standby players (except MS Dhoni as CSK Mentor)
+          const beforePoolClean = players.length;
+          players = players.filter((p) => {
+            const isDhoni = String(p.name || "").trim().toLowerCase() === "ms dhoni";
+            if (isDhoni) return true;
+            const tid = String(p.teamId || "").trim().toLowerCase();
+            const tsn = String(p.teamShortName || "").trim().toUpperCase();
+            const st = String(p.squadStatus || "").trim().toLowerCase();
+            const isPool =
+              !tid ||
+              tid === "pool" ||
+              tid === "standby_2027" ||
+              tsn === "POOL" ||
+              st.includes("release") ||
+              st.includes("standby");
+            return !isPool;
+          });
+          if (players.length !== beforePoolClean) {
+            healedAny = true;
+          }
+
           if (healedAny && kv) {
             context.waitUntil(kv.put(kvKey, JSON.stringify(players)).catch(() => {}));
           }
