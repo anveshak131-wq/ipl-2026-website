@@ -49,7 +49,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Mumbai Indians',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Mumbai Indians',
-    image: '/images/stadiums/ipl-wankhede.svg',
+    image: '/images/stadiums/ipl-wankhede.jpg',
     accentHex: '#004ba0',
     pitch: {
       soilType: 'Red Soil',
@@ -88,7 +88,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Chennai Super Kings',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Chennai Super Kings',
-    image: '/images/stadiums/ipl-chepauk.svg',
+    image: '/images/stadiums/ipl-chepauk.jpg',
     accentHex: '#facc15',
     pitch: {
       soilType: 'Traditional Black Soil',
@@ -127,7 +127,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Royal Challengers Bengaluru',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Royal Challengers Bengaluru',
-    image: '/images/stadiums/ipl-chinnaswamy.svg',
+    image: '/images/stadiums/ipl-chinnaswamy.jpg',
     accentHex: '#e11d48',
     pitch: {
       soilType: 'Red Soil / Composite Mix',
@@ -166,7 +166,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Royal Challengers Bengaluru',
     isPrimary: false,
     ipl2027Role: 'Secondary / Alternate Home Ground • RCB',
-    image: '/images/stadiums/ipl-raipur.svg',
+    image: '/images/stadiums/ipl-raipur.jpg',
     accentHex: '#e11d48',
     pitch: {
       soilType: 'Black & Red Clay Mix',
@@ -204,7 +204,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Kolkata Knight Riders',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Kolkata Knight Riders',
-    image: '/images/stadiums/ipl-eden.svg',
+    image: '/images/stadiums/ipl-eden.jpg',
     accentHex: '#9333ea',
     pitch: {
       soilType: 'Black Soil + Alluvial Topsoil',
@@ -242,7 +242,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Gujarat Titans',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Gujarat Titans',
-    image: '/images/stadiums/ipl-ahmedabad.svg',
+    image: '/images/stadiums/ipl-ahmedabad.jpg',
     accentHex: '#0ea5e9',
     pitch: {
       soilType: 'Dual Red & Black Soil Strips',
@@ -280,7 +280,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Sunrisers Hyderabad',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Sunrisers Hyderabad',
-    image: '/images/stadiums/ipl-hyderabad.svg',
+    image: '/images/stadiums/ipl-hyderabad.jpg',
     accentHex: '#f97316',
     pitch: {
       soilType: 'Red Soil',
@@ -318,7 +318,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Delhi Capitals',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Delhi Capitals',
-    image: '/images/stadiums/ipl-delhi.svg',
+    image: '/images/stadiums/ipl-delhi.jpg',
     accentHex: '#2563eb',
     pitch: {
       soilType: 'Relayed Black Soil',
@@ -356,7 +356,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Delhi Capitals',
     isPrimary: false,
     ipl2027Role: 'Secondary Home Ground • Delhi Capitals',
-    image: '/images/stadiums/ipl-vizag.svg',
+    image: '/images/stadiums/ipl-vizag.jpg',
     accentHex: '#2563eb',
     pitch: {
       soilType: 'Red Soil',
@@ -394,7 +394,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Lucknow Super Giants',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Lucknow Super Giants',
-    image: '/images/stadiums/ipl-ekana.svg',
+    image: '/images/stadiums/ipl-ekana.jpg',
     accentHex: '#06b6d4',
     pitch: {
       soilType: 'Black Soil / Sandy-Loam Mix',
@@ -432,7 +432,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Lucknow Super Giants',
     isPrimary: false,
     ipl2027Role: 'Secondary / Select Home Ground • LSG',
-    image: '/images/stadiums/ipl-varanasi.svg',
+    image: '/images/stadiums/ipl-varanasi.jpg',
     accentHex: '#06b6d4',
     pitch: {
       soilType: 'Alluvial & Red Clay Blend',
@@ -470,7 +470,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Punjab Kings',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Punjab Kings',
-    image: '/images/stadiums/ipl-mullanpur.svg',
+    image: '/images/stadiums/ipl-mullanpur.jpg',
     accentHex: '#dc2626',
     pitch: {
       soilType: 'Red Soil + Sand-Based Outfield',
@@ -508,7 +508,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Punjab Kings',
     isPrimary: false,
     ipl2027Role: 'Secondary Home Ground • Punjab Kings',
-    image: '/images/stadiums/ipl-dharamsala.svg',
+    image: '/images/stadiums/ipl-dharamsala.jpg',
     accentHex: '#dc2626',
     pitch: {
       soilType: 'Hybrid Turf (SISGrass + Natural Clay)',
@@ -546,7 +546,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Rajasthan Royals',
     isPrimary: true,
     ipl2027Role: 'Primary Home Ground • Rajasthan Royals',
-    image: '/images/stadiums/ipl-jaipur.svg',
+    image: '/images/stadiums/ipl-jaipur.jpg',
     accentHex: '#ec4899',
     pitch: {
       soilType: 'Sandy-Loam / Red Soil Mix',
@@ -584,7 +584,7 @@ export const IPL_STADIUMS: IplStadiumInfo[] = [
     homeTeamName: 'Rajasthan Royals',
     isPrimary: false,
     ipl2027Role: 'Secondary Home Ground • Rajasthan Royals',
-    image: '/images/stadiums/ipl-guwahati.svg',
+    image: '/images/stadiums/ipl-guwahati.jpg',
     accentHex: '#ec4899',
     pitch: {
       soilType: 'Reddish-Brown Clay',

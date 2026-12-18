@@ -472,7 +472,7 @@ export default function IPLHomePage() {
                     <Trophy className="h-5 w-5" />
                   </span>
                   <span className="text-xs font-black uppercase tracking-[0.24em] text-[#f5d7a3]">
-                    Indian Premier League Match Centre
+                    TATA IPL 2027 • Post-Auction Edition
                   </span>
                 </div>
 
@@ -494,7 +494,7 @@ export default function IPLHomePage() {
                   transition={{ duration: 0.7, delay: 0.18 }}
                   className="max-w-2xl text-base leading-8 text-[#e8dfcf] sm:text-lg lg:text-xl"
                 >
-                  Follow every IPL over with live scorecards, fixtures, results, table movement, NRR pressure, and the Orange Cap and Purple Cap races in one cricket-first hub.
+                  Explore all 10 finalized 2027 squads after the ₹223.25 Cr Goa mini-auction, build your Best XI, compare home ground pitch dossiers, and track live matchdays.
                 </motion.p>
 
                 <motion.div
@@ -554,6 +554,18 @@ export default function IPLHomePage() {
                   transition={{ duration: 0.65, delay: 0.54 }}
                   className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap"
                 >
+                  <Link
+                    href="/venues"
+                    className="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/10 px-4 py-3 text-sm font-black text-amber-200 transition-all hover:bg-amber-400/20"
+                  >
+                    15 Home Grounds &amp; Pitch Reports
+                  </Link>
+                  <Link
+                    href="/retentions"
+                    className="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-400/10 px-4 py-3 text-sm font-black text-emerald-200 transition-all hover:bg-emerald-400/20"
+                  >
+                    2027 Auction &amp; Purse Ledger
+                  </Link>
                   {matchCentreLinks.map((link, index) => {
                     const isPrimary = index === 0;
                     return (
