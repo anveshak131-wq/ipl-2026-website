@@ -45,7 +45,7 @@ import PublicLiveMatchStrip from '@/components/live-score/PublicLiveMatchStrip';
 export default function IPLHomePage() {
   const router = useRouter();
   const { currentLeague, setCurrentLeague } = useLeague();
-  const TARGET_SEASON_YEAR = 2026;
+  const TARGET_SEASON_YEAR = 2027;
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [lastAcceptanceDate, setLastAcceptanceDate] = useState<string | null>(null);
   const [needsReAcceptance, setNeedsReAcceptance] = useState(false);
@@ -484,7 +484,7 @@ export default function IPLHomePage() {
                 >
                   <span className="block text-[#fff4de] drop-shadow-[0_12px_36px_rgba(0,0,0,0.58)]">IPL</span>
                   <span className="block bg-[linear-gradient(100deg,#f4b44d_0%,#e66f2f_36%,#35b3a8_70%,#b06ad6_100%)] bg-clip-text text-transparent">
-                    2026
+                    2027
                   </span>
                 </motion.h1>
 

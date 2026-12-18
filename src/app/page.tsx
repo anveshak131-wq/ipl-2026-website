@@ -495,7 +495,7 @@ export default function Home() {
 	                  />
 	                </motion.div>
 	                <span className="text-xs font-black uppercase tracking-[0.2em] text-cyan-50">
-	                  IPL & WPL 2026 live cricket hub
+	                  IPL & WPL 2027 live cricket hub
 	                </span>
 	                <motion.div
 	                  className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -518,7 +518,7 @@ export default function Home() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
                   >
-	                    IPL 2026
+	                    IPL 2027
 	                  </motion.span>
 	                  <motion.span
 	                    className="block bg-gradient-to-r from-sky-200 via-blue-200 to-indigo-300 bg-clip-text text-transparent"
@@ -959,7 +959,7 @@ export default function Home() {
 	                      <div>
 	                        <h3 className="text-3xl md:text-4xl font-black text-white mb-3 leading-tight">Indian Premier League</h3>
 	                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-300/25 text-cyan-100 text-[11px] font-black tracking-[0.22em] uppercase">
-	                          IPL 2026
+	                          IPL 2027
 	                        </div>
 	                      </div>
 	                    </div>
@@ -970,7 +970,7 @@ export default function Home() {
 	                    Track the men&apos;s IPL season with live scores, fixtures, points table movement, NRR swings, squads, Orange Cap, Purple Cap, and match results.
 	                  </p>
 
-	                  <div className="grid grid-cols-3 gap-4 mb-8">
+	                  <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
 	                    {[
 	                      { label: 'Teams', value: iplTeams.filter((t) => !isPlaceholderTeam(t)).length, icon: Users },
 	                      { label: 'Matches', value: iplMatches.length, icon: Calendar },
@@ -1257,7 +1257,7 @@ export default function Home() {
 	                      <div>
 	                        <h3 className="text-3xl md:text-4xl font-black text-white mb-3 leading-tight">Women's Premier League</h3>
 	                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-300/25 text-pink-100 text-[11px] font-black tracking-[0.22em] uppercase">
-	                          WPL 2026
+	                          WPL 2027
 	                        </div>
 	                      </div>
 	                    </div>
@@ -1268,7 +1268,7 @@ export default function Home() {
 	                    Follow women&apos;s T20 cricket with fixtures, live scores, squad depth, player leaderboards, result summaries, and title-race context.
 	                  </p>
 
-	                  <div className="grid grid-cols-3 gap-4 mb-8">
+	                  <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
 	                    {[
 	                      { label: 'Teams', value: wplTeams.filter((t) => !isPlaceholderTeam(t)).length, icon: Users },
 	                      { label: 'Matches', value: wplMatches.length, icon: Calendar },
