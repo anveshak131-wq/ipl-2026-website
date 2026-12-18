@@ -140,7 +140,7 @@ export default function PostAuctionHub({ teams, players }: PostAuctionHubProps) 
             </h2>
           </div>
 
-          <div className="flex gap-2 bg-slate-950/80 p-1.5 rounded-xl border border-white/10">
+          <div className="flex flex-wrap items-center gap-2 bg-slate-950/80 p-1.5 rounded-xl border border-white/10">
             <button
               type="button"
               onClick={() => setActiveTab('best-xi')}
@@ -165,6 +165,18 @@ export default function PostAuctionHub({ teams, players }: PostAuctionHubProps) 
               <ArrowLeftRight className="w-3.5 h-3.5" />
               Squad Analyzer
             </button>
+            <a
+              href="/retentions"
+              className="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/10 transition-all"
+            >
+              Auction &amp; Retentions →
+            </a>
+            <a
+              href="/venues"
+              className="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-sky-300 hover:bg-sky-500/10 transition-all"
+            >
+              15 Grounds →
+            </a>
           </div>
         </div>
 

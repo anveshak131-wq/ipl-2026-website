@@ -596,6 +596,12 @@ export default function MatchesPage() {
                         >
                           Explore Final 2027 Squads →
                         </a>
+                        <a
+                          href="/venues"
+                          className="px-6 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 font-bold text-xs uppercase tracking-wider transition-all"
+                        >
+                          Explore 15 Home Grounds →
+                        </a>
                       </div>
                     </div>
                   </div>

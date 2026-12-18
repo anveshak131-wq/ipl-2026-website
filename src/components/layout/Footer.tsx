@@ -18,6 +18,8 @@ export default function Footer() {
     : [
         { href: '/matches', label: 'Match Schedule' },
         { href: '/teams', label: 'Teams' },
+        { href: '/venues', label: 'IPL Grounds & Pitch Reports' },
+        { href: '/retentions', label: '2027 Auction & Retentions' },
         { href: '/ipl/news', label: 'IPL News' },
       ];
 

@@ -90,8 +90,6 @@ export default function Navbar() {
     { href: getLeagueAwareHref('/matches'), label: 'Matches', emoji: 'cricket-bat' },
     // Explore & Discover
     { href: getLeagueAwareHref('/teams'), label: 'Teams', emoji: 'trophy' },
-    ...(currentLeague === 'ipl' ? [{ href: '/venues', label: 'Venues', emoji: 'sparkles' as NavEmojiName }] : []),
-    ...(currentLeague === 'ipl' ? [{ href: '/retentions', label: 'Retentions', emoji: 'sparkles' as NavEmojiName }] : []),
     { href: getLeagueAwareHref('/news'), label: 'News', emoji: 'fire' },
     // Fan Stories temporarily hidden from end-user navigation
     // { href: '/stories', label: 'Fan Stories', emoji: 'people' },
