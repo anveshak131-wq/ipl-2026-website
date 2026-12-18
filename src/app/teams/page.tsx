@@ -1049,7 +1049,7 @@ function TeamsPageContent() {
 
             <Footer />
 
-            <PostAuctionHub teams={teams} players={players} />
+            <PostAuctionHub teams={teams} players={teams.flatMap((t) => t.players || [])} />
 
             <PlayerModal
                 player={selectedPlayer}
