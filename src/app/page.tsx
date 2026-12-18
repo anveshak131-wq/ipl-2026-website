@@ -638,6 +638,22 @@ export default function Home() {
                     <ChevronRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
                 </Link>
 	              </motion.div>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Link
+                    href="/teams"
+                    className="group flex items-center gap-2 rounded-lg border border-amber-400/35 bg-amber-400/10 px-6 py-4 text-base font-black text-amber-200 backdrop-blur-2xl transition-all duration-300 hover:bg-amber-400/20"
+                  >
+                    2027 Squads &amp; Best XI
+                  </Link>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Link
+                    href="/venues"
+                    className="group flex items-center gap-2 rounded-lg border border-emerald-400/35 bg-emerald-400/10 px-6 py-4 text-base font-black text-emerald-200 backdrop-blur-2xl transition-all duration-300 hover:bg-emerald-400/20"
+                  >
+                    15 IPL Grounds
+                  </Link>
+                </motion.div>
 
 	              <motion.div
 	                initial={{ opacity: 0, y: 24 }}
