@@ -354,7 +354,8 @@ function RoleSelector({ label, field, selectedIds = [], teamPlayers, onChange }:
                   : 'bg-slate-700/80 text-gray-200 border-white/10 hover:bg-slate-600'
               }`}
             >
-              <span className="truncate max-w-[140px]">
+              <span className="truncate max-w-[160px]">
+                {(player.squadStatus || '').toLowerCase().includes('bought') ? '🔨 ' : ''}
                 {player.name} ({player.role})
               </span>
             </button>

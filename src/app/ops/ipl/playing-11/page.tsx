@@ -19,6 +19,7 @@ import { CheckCircle2, AlertCircle, Users, Save, RefreshCw, FileDown, FileText, 
 import { WPLColors } from '@/lib/wplColors';
 import { exportPlaying11ToCSV, exportPlaying11ToExcel, exportPlaying11ToPDF, exportPlaying11ToDatabase } from './playing-11-export';
 import { exportPlaying11ToPDFModern2025 } from './pdf-export-modern-2025';
+import PreSeasonProbableXIPanel from '@/components/admin/PreSeasonProbableXIPanel';
 
 const LEAGUE = 'ipl' as const;
 
@@ -854,6 +855,7 @@ export default function Playing11Page() {
                 borderColor: 'rgba(255, 255, 255, 0.1)',
               }}
             >
+              <PreSeasonProbableXIPanel players={players} />
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex flex-col gap-4 md:flex-row md:items-end">
                   <div>

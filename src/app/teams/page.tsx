@@ -8,6 +8,7 @@ import Footer from '@/components/layout/Footer';
 import EnhancedTeamCard from '@/components/teams/EnhancedTeamCard';
 import PlayerModal from '@/components/teams/PlayerModal';
 import TeamComparisonTool from '@/components/teams/TeamComparisonTool';
+import PostAuctionHub from '@/components/teams/PostAuctionHub';
 import { Team, Player, Match } from '@/types';
 import { api } from '@/lib/data';
 import { useLeague } from '@/contexts/LeagueContext';
@@ -1047,6 +1048,8 @@ function TeamsPageContent() {
             </main>
 
             <Footer />
+
+            <PostAuctionHub teams={teams} players={players} />
 
             <PlayerModal
                 player={selectedPlayer}

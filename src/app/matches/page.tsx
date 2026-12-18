@@ -564,21 +564,40 @@ export default function MatchesPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="text-center py-20 rounded-3xl bg-slate-900/60 border border-white/10 max-w-lg mx-auto p-10 space-y-4 shadow-xl">
-                    <ShieldCheck className="w-14 h-14 text-slate-500 mx-auto" />
-                    <h3 className="text-xl font-black text-white">No matches found</h3>
-                    <p className="text-sm text-slate-400">
-                      No fixtures matched &ldquo;{searchQuery || filter}&rdquo;. Try clearing your search query or choosing another team.
-                    </p>
-                    <button
-                      onClick={() => {
-                        setFilter('all');
-                        setSearchQuery('');
-                      }}
-                      className="px-6 py-2.5 rounded-xl bg-amber-400 text-black font-black text-xs uppercase tracking-wider cursor-pointer shadow-lg hover:brightness-110 transition-all"
-                    >
-                      Reset All Filters
-                    </button>
+                  <div className="space-y-6 max-w-2xl mx-auto">
+                    <div className="text-center py-12 rounded-3xl bg-slate-900/60 border border-amber-400/20 p-8 space-y-4 shadow-xl">
+                      <ShieldCheck className="w-14 h-14 text-amber-400 mx-auto" />
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+                        Post-Auction · Pre-Schedule
+                      </div>
+                      <h3 className="text-2xl font-black text-white">
+                        {searchQuery || filter !== 'all' ? 'No matching fixtures found' : 'IPL 2027 Schedule Coming Soon'}
+                      </h3>
+                      <p className="text-sm text-slate-400">
+                        {searchQuery || filter !== 'all'
+                          ? `No fixtures matched "${searchQuery || filter}". Try clearing your search query or choosing another team.`
+                          : 'The Goa mini-auction is complete with all 10 squads finalized. Official IPL 2027 dates and venues will appear here as soon as BCCI announces the fixture list.'}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        {(searchQuery || filter !== 'all') && (
+                          <button
+                            onClick={() => {
+                              setFilter('all');
+                              setSearchQuery('');
+                            }}
+                            className="px-6 py-2.5 rounded-xl bg-amber-400 text-black font-black text-xs uppercase tracking-wider cursor-pointer shadow-lg hover:brightness-110 transition-all"
+                          >
+                            Reset All Filters
+                          </button>
+                        )}
+                        <a
+                          href="/teams"
+                          className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all"
+                        >
+                          Explore Final 2027 Squads →
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 )}
               </AnimatePresence>
