@@ -157,7 +157,7 @@ export default function LegalPage() {
               <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 shadow-lg shadow-black/40">
                 <h2 className="text-lg font-semibold mb-3">Publisher / Operator</h2>
                 <p className="text-sm text-gray-300 leading-relaxed">
-                  SportsUP18 is an independent, fan-made IPL &amp; WPL 2026 experience
+                  SportsUP18 is an independent, fan-made IPL &amp; WPL 2027 experience
                   platform for exploring match data, team information, and modern sports
                   product design. It is not an official product and is not affiliated
                   with or endorsed by the BCCI, IPL, WPL, or any franchise.
@@ -266,7 +266,7 @@ export default function LegalPage() {
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
           <p>
-            &copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2026 Experience Platform.
+            &copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2027 Experience Platform.
             All rights reserved.
           </p>
           <div className="flex flex-wrap gap-4">

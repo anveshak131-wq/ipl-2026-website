@@ -84,7 +84,7 @@ export const exportToPDF = (players: Player[], filename: string = 'players') => 
   
   // Add title
   doc.setFontSize(18);
-  doc.text('IPL 2026 Players List', 14, 15);
+  doc.text('IPL 2027 Players List', 14, 15);
   doc.setFontSize(11);
   doc.setTextColor(100);
   doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 22);

@@ -235,10 +235,10 @@ export default function PlayersPage() {
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-            IPL 2026 Players
+            IPL 2027 Players
           </h1>
           <p className="text-gray-400 max-w-2xl mx-auto">
-            Explore the complete roster of players participating in IPL 2026. Filter by team, role, or search for specific players.
+            Explore the complete roster of players participating in IPL 2027. Filter by team, role, or search for specific players.
           </p>
         </div>
 

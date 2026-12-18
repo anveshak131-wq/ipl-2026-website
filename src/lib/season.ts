@@ -1,6 +1,6 @@
 import type { League, Match, News, Team } from '@/types';
 
-export const SEASON_YEAR = 2026 as const;
+export const SEASON_YEAR = 2027 as const;
 export const NEWS_SEASON_YEAR = 2027 as const;
 export const NEWS_2027_CYCLE_START_MS = Date.parse('2026-10-01T00:00:00.000Z');
 

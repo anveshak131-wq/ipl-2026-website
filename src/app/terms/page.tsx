@@ -95,7 +95,7 @@ export default function TermsPage() {
               {updatedAt ? formatDate(updatedAt) : FALLBACK_LAST_UPDATED}
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
-              Please read these terms carefully. By using SportsUP18 (IPL &amp; WPL 2026),
+              Please read these terms carefully. By using SportsUP18 (IPL &amp; WPL 2027),
               you agree to the conditions below.
             </p>
           </div>
@@ -174,7 +174,7 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">2. Nature of the service</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP18 is an independent, fan-made IPL &amp; WPL 2026 experience
+                SportsUP18 is an independent, fan-made IPL &amp; WPL 2027 experience
                 platform. It is not affiliated with or endorsed by the BCCI, IPL, WPL, or
                 any franchise. Features may change, break, or be reset as the project
                 evolves.
@@ -320,7 +320,7 @@ export default function TermsPage() {
         </section>
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
-          <p>&copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2026 Experience Platform.</p>
+          <p>&copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2027 Experience Platform.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/legal" className="hover:text-ipl-gold transition-colors">
               Legal

@@ -123,7 +123,7 @@ export default function MatchesPage() {
       .filter((event): event is CalendarEvent => event !== null);
   };
 
-  const handleDownloadIcalSeason = (season: number = 2026) => {
+  const handleDownloadIcalSeason = (season: number = 2027) => {
     const events = buildSeasonCalendarEvents(season);
     if (events.length === 0) {
       alert(`No matches found for season ${season} to export.`);
@@ -133,7 +133,7 @@ export default function MatchesPage() {
     exportToICal(events, `${leagueCode}-${season}-fixtures.ics`);
   };
 
-  const handleAddSeasonToGoogleCalendar = (season: number = 2026) => {
+  const handleAddSeasonToGoogleCalendar = (season: number = 2027) => {
     const events = buildSeasonCalendarEvents(season);
     if (events.length === 0) {
       alert(`No matches found for season ${season} to export.`);
@@ -204,7 +204,7 @@ export default function MatchesPage() {
       .filter((match) => {
         const isIpl = (match.league || 'ipl').toLowerCase() === 'ipl';
         const year = getMatchYear(match.date);
-        return isIpl && year === 2026;
+        return isIpl && year === 2027;
       })
       .map((match) => {
         let team1 = match.team1;
@@ -430,7 +430,7 @@ export default function MatchesPage() {
             {/* Quick Calendar Export */}
             <div className="flex items-center gap-2 self-end sm:self-auto pr-2">
               <button
-                onClick={() => handleDownloadIcalSeason(2026)}
+                onClick={() => handleDownloadIcalSeason(2027)}
                 title="Download .ics calendar file"
                 className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white flex items-center gap-1.5 transition-colors cursor-pointer"
               >

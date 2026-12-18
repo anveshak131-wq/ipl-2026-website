@@ -37,7 +37,7 @@ export default function IPLPointsTablePage() {
   const [sortBy, setSortBy] = useState<'points' | 'wins' | 'losses' | 'nrr'>('points');
   const [favorites, setFavorites] = useState<string[]>([]);
   const [showFavoritesFirst, setShowFavoritesFirst] = useState(false);
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const [selectedYear, setSelectedYear] = useState<number>(2027);
   const [availableYears, setAvailableYears] = useState<number[]>([]);
 
   // Load favorites from localStorage
@@ -199,7 +199,7 @@ export default function IPLPointsTablePage() {
               >
                 <Trophy className="w-5 h-5 text-yellow-400" />
                 <span className="text-sm font-black uppercase tracking-widest bg-gradient-to-r from-red-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
-                  {currentLeague === 'wpl' ? 'WPL 2026' : 'IPL 2026'} POINTS TABLE
+                  {currentLeague === 'wpl' ? 'WPL 2027' : 'IPL 2027'} POINTS TABLE
                 </span>
               </motion.span>
             </motion.div>

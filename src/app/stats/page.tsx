@@ -140,7 +140,7 @@ export default function StatsPage() {
   const [expandedPlayerId, setExpandedPlayerId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<StatsTabKey>('overview');
   const [leadersLimit, setLeadersLimit] = useState<10 | 50>(10);
-  const [pointsYear, setPointsYear] = useState<number>(2026);
+  const [pointsYear, setPointsYear] = useState<number>(2027);
   const [availablePointsYears, setAvailablePointsYears] = useState<number[]>([]);
   const [kvTeamAggregates, setKvTeamAggregates] = useState<TeamAggregate[] | null>(null);
   
