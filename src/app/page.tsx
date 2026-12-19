@@ -1229,7 +1229,7 @@ export default function Home() {
 	                  <div className="flex items-start justify-between mb-8">
 	                    <div className="flex items-center gap-5">
 	                      <div className="w-16 h-16 shrink-0 flex items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-600/25 border border-pink-300/25 shadow-xl">
-	                        <Sparkles className="w-8 h-8 text-pink-300" />
+	                        <Trophy className="w-8 h-8 text-pink-300" />
 	                      </div>
 	                      <div>
 	                        <h3 className="text-3xl md:text-4xl font-black text-white mb-3 leading-tight">Women's Premier League</h3>
