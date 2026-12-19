@@ -7,13 +7,10 @@ import AdminMatches from './matches/page';
 import AdminTeams from './teams/page';
 import AdminContent from './content/page';
 import AdminSettings from './settings/page';
-import AdminDatasets from './datasets/page';
 import AdminDatasetManager from './dataset-manager/page';
-import AdminMlLabPage from './ml-lab/page';
 import AdminEngagement from './engagement/page';
 import AdminKeyPlayers from './key-players/page';
 import AdminPlaying11 from './playing-11/page';
-import AdminNews from './news/page';
 import AdminModeration from './moderation/page';
 import AdminCoaches from './coaches/page';
 import AdminMatchday from './components/AdminMatchday';
@@ -150,12 +147,8 @@ export default function AdminRouter() {
       return <AdminPointsTable />;
     } else if (pathname === '/ops/ipl/content') {
       return <AdminContent />;
-    } else if (pathname === '/ops/ipl/datasets') {
-      return <AdminDatasets />;
     } else if (pathname === '/ops/ipl/dataset-manager') {
       return <AdminDatasetManager />;
-    } else if (pathname === '/ops/ipl/ml-lab') {
-      return <AdminMlLabPage />;
     } else if (pathname === '/ops/ipl/settings') {
       return <AdminSettings />;
     } else if (pathname === '/ops/ipl/legal') {
@@ -166,8 +159,6 @@ export default function AdminRouter() {
       return <AdminKeyPlayers />;
     } else if (pathname === '/ops/ipl/playing-11') {
       return <AdminPlaying11 />;
-    } else if (pathname === '/ops/ipl/news') {
-      return <AdminNews />;
     } else if (pathname === '/ops/ipl/moderation') {
       return <AdminModeration />;
     } else if (pathname === '/ops/ipl/coaches') {
