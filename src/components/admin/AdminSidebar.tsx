@@ -426,26 +426,14 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Main',
       },
       {
-        href: '/ops/ipl/batting-stats',
-        label: 'Batting Stats',
+        href: '/ops/ipl/injuries',
+        label: 'Injuries & Replacements',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
           </svg>
         ),
         group: 'Main',
-        shortcut: 'B',
-      },
-      {
-        href: '/ops/ipl/bowling-stats',
-        label: 'Bowling Stats',
-        icon: (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-        ),
-        group: 'Main',
-        shortcut: 'W',
       },
       {
         href: '/ops/ipl/scorecard',
@@ -472,15 +460,14 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'C',
       },
       {
-        href: '/ops/ipl/news',
-        label: 'News',
+        href: '/ops/ipl/announcements',
+        label: 'Announcements',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
           </svg>
         ),
         group: 'Content',
-        shortcut: 'N',
       },
       {
         href: '/ops/ipl/social',
@@ -503,17 +490,6 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         ),
         group: 'Content',
         shortcut: 'X',
-      },
-      {
-        href: '/ops/ipl/stories',
-        label: 'Fan Stories',
-        icon: (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        ),
-        group: 'Content',
-        shortcut: 'F',
       },
       // Statistics - only show for IPL, not WPL
       ...(currentLeague !== 'wpl' ? [{
@@ -605,24 +581,24 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Tools',
       },
       {
-        href: '/ops/ipl/ml-lab',
-        label: 'ML Lab',
+        href: '/ops/ipl/schedule-importer',
+        label: 'Schedule Importer',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12a7 7 0 0114 0 7 7 0 01-14 0zm7-5v10m-4-5h8" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
         ),
         group: 'Tools',
       },
       {
-        href: '/ops/ipl/datasets',
-        label: 'Datasets',
+        href: '/ops/ipl/audit-logs',
+        label: 'Audit Logs',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5h10M11 9h10M11 13h4M11 17h2M4 5h.01M4 9h.01M4 13h.01M4 17h.01M7 5h.01M7 9h.01M7 13h.01M7 17h.01" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         ),
-        group: 'Tools',
+        group: 'Settings',
       },
     ],
     Settings: [
@@ -742,12 +718,12 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         '/ops/ipl/achievements',
         '/ops/ipl/coaches',
         '/ops/ipl/key-players',
+        '/ops/ipl/injuries',
       ]),
       Content: pick([
         '/ops/ipl/content',
-        '/ops/ipl/news',
+        '/ops/ipl/announcements',
         '/ops/ipl/social',
-        '/ops/ipl/stories',
         '/ops/ipl/predictions',
         '/ops/ipl/moderation',
         '/ops/ipl/engagement',
@@ -756,13 +732,13 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
       'Data & AI': pick([
         '/ops/ipl/players/upload',
         '/ops/ipl/dataset-manager',
-        '/ops/ipl/datasets',
-        '/ops/ipl/ml-lab',
+        '/ops/ipl/schedule-importer',
       ]),
       Settings: pick([
         '/ops/ipl/settings',
         '/ops/ipl/email-notifications',
         '/ops/ipl/admins',
+        '/ops/ipl/audit-logs',
         '/ops/ipl/legal',
         '/ops/ipl/support',
         '/ops/ipl/setup',
