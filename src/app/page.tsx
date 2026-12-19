@@ -176,7 +176,13 @@ export default function Home() {
   }, [wplMatches]);
 
   const featuredLiveMatch = useMemo(() => {
-    const allLive = [...iplLiveMatches, ...wplLiveMatches];
+    const allLive = [...iplLiveMatches, ...wplLiveMatches].filter((m) => {
+      const t1 = String(m.team1?.shortName || '').trim().toUpperCase();
+      const t2 = String(m.team2?.shortName || '').trim().toUpperCase();
+      if (!t1 || !t2 || t1 === 'TBD' || t2 === 'TBD') return false;
+      const yr = new Date(m.date).getFullYear();
+      return Number.isNaN(yr) || yr >= 2027;
+    });
     return allLive[0] || null;
   }, [iplLiveMatches, wplLiveMatches]);
 
