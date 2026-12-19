@@ -145,9 +145,19 @@ export default function Home() {
   const [news, setNews] = useState<News[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
   
-  // Calculate derived data
-  const iplLiveMatches = useMemo(() => iplMatches.filter(m => m.status === 'live'), [iplMatches]);
-  const wplLiveMatches = useMemo(() => wplMatches.filter(m => m.status === 'live'), [wplMatches]);
+  const isReal2027Match = (m: Match) => {
+    const t1 = String(m.team1?.shortName || '').trim().toUpperCase();
+    const t2 = String(m.team2?.shortName || '').trim().toUpperCase();
+    if (!t1 || !t2 || t1 === 'TBD' || t2 === 'TBD') return false;
+    const yr = new Date(m.date).getFullYear();
+    return Number.isNaN(yr) || yr >= 2027;
+  };
+
+  // Calculate derived data (2027 season only, excluding TBD placeholders)
+  const ipl2027Matches = useMemo(() => iplMatches.filter(isReal2027Match), [iplMatches]);
+  const wpl2027Matches = useMemo(() => wplMatches.filter(isReal2027Match), [wplMatches]);
+  const iplLiveMatches = useMemo(() => ipl2027Matches.filter(m => m.status === 'live'), [ipl2027Matches]);
+  const wplLiveMatches = useMemo(() => wpl2027Matches.filter(m => m.status === 'live'), [wpl2027Matches]);
   const totalLiveMatches = iplLiveMatches.length + wplLiveMatches.length;
   
   // Calculate total players for each league
@@ -162,27 +172,21 @@ export default function Home() {
   const totalPlayers = iplTotalPlayers + wplTotalPlayers;
   
   const iplNextMatch = useMemo(() => {
-    const upcoming = iplMatches
+    const upcoming = ipl2027Matches
       .filter(m => m.status === 'upcoming')
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     return upcoming[0] || null;
-  }, [iplMatches]);
+  }, [ipl2027Matches]);
   
   const wplNextMatch = useMemo(() => {
-    const upcoming = wplMatches
+    const upcoming = wpl2027Matches
       .filter(m => m.status === 'upcoming')
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     return upcoming[0] || null;
-  }, [wplMatches]);
+  }, [wpl2027Matches]);
 
   const featuredLiveMatch = useMemo(() => {
-    const allLive = [...iplLiveMatches, ...wplLiveMatches].filter((m) => {
-      const t1 = String(m.team1?.shortName || '').trim().toUpperCase();
-      const t2 = String(m.team2?.shortName || '').trim().toUpperCase();
-      if (!t1 || !t2 || t1 === 'TBD' || t2 === 'TBD') return false;
-      const yr = new Date(m.date).getFullYear();
-      return Number.isNaN(yr) || yr >= 2027;
-    });
+    const allLive = [...iplLiveMatches, ...wplLiveMatches];
     return allLive[0] || null;
   }, [iplLiveMatches, wplLiveMatches]);
 
@@ -951,33 +955,9 @@ export default function Home() {
                 <div className="relative z-10">
                   <div className="flex items-start justify-between mb-8">
 	                    <div className="flex items-center gap-5">
-	                      <motion.div
-	                        className="relative p-6 rounded-3xl bg-black/25 border border-white/15 backdrop-blur-xl shadow-xl overflow-hidden"
-	                        whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
-	                        transition={{ duration: 0.5 }}
-	                      >
-                        <AnimatePresence mode="wait">
-                          {iplTeams.filter(t => !isPlaceholderTeam(t)).slice(0, 5).map((team, idx) => (
-                            idx === iplLogoIndex && (
-                              <motion.div
-                                key={team.id}
-                                initial={{ opacity: 0, scale: 0.5, rotate: -180 }}
-                                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                                exit={{ opacity: 0, scale: 0.5, rotate: 180 }}
-                                transition={{ duration: 0.6, type: "spring" }}
-                              >
-                                <Image
-                                  src={getAnimatedLogoPath(team.id, team.shortName, 'ipl')}
-                                  alt={team.shortName}
-                                  width={50}
-                                  height={50}
-                                  className="object-contain"
-                                />
-                              </motion.div>
-                            )
-                          ))}
-                        </AnimatePresence>
-	                      </motion.div>
+	                      <div className="w-16 h-16 shrink-0 flex items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/25 border border-cyan-300/25 shadow-xl">
+	                        <Trophy className="w-8 h-8 text-cyan-300" />
+	                      </div>
 	                      <div>
 	                        <h3 className="text-3xl md:text-4xl font-black text-white mb-3 leading-tight">Indian Premier League</h3>
 	                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-300/25 text-cyan-100 text-[11px] font-black tracking-[0.22em] uppercase">
@@ -995,7 +975,7 @@ export default function Home() {
 	                  <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
 	                    {[
 	                      { label: 'Teams', value: iplTeams.filter((t) => !isPlaceholderTeam(t)).length, icon: Users },
-	                      { label: 'Matches', value: iplMatches.length, icon: Calendar },
+	                      { label: 'Matches', value: ipl2027Matches.length > 0 ? ipl2027Matches.length : 'TBA', icon: Calendar },
 	                      { label: 'Live', value: iplLiveMatches.length, icon: Radio },
 	                    ].map((stat, idx) => {
 	                      const Icon = stat.icon;
@@ -1019,7 +999,7 @@ export default function Home() {
 	                  </div>
 
 	                  {(iplLastMatch || iplNextMatch) && (
-	                    <div className="grid gap-4 mb-8 sm:grid-cols-2">
+	                    <div className={`grid gap-4 mb-8 ${wplLastMatch && wplNextMatch ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
 	                      {/* Last Match Result */}
 	                      {iplLastMatch && (
 	                        <motion.div
@@ -1056,13 +1036,7 @@ export default function Home() {
 	                              </span>
 	                            </div>
 	                            {iplLastMatch.result && (
-	                              <motion.span
-	                                className="text-base text-amber-300 font-black"
-	                                animate={motionEnabled ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-	                                transition={motionEnabled ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
-	                              >
-	                                ✓
-	                              </motion.span>
+	                              <span className="text-base text-amber-300 font-black">✓</span>
 	                            )}
 	                          </div>
 	                          {iplLastMatch.result && (
@@ -1071,18 +1045,13 @@ export default function Home() {
 	                        </motion.div>
 	                      )}
 
-	                      {/* Next Match */}
-	                      {iplNextMatch && (
-	                        <motion.div
-	                          initial={{ opacity: 0 }}
-	                          whileInView={{ opacity: 1 }}
-	                          viewport={{ once: true }}
-	                          className="relative overflow-hidden rounded-2xl bg-black/20 border border-white/10 backdrop-blur-xl p-5"
-	                        >
+	                      {/* Next Match or Pre-Schedule State */}
+	                      {iplNextMatch ? (
+	                        <div className="relative overflow-hidden rounded-2xl bg-black/25 border border-white/10 p-5">
 	                          <div className="absolute inset-x-0 top-0 h-[2px] opacity-70" style={{ background: iplOil.accentLine }} />
-	                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+	                          <div className="flex flex-col gap-3">
 	                            <div className="min-w-0">
-	                              <p className="text-[11px] text-white/70 uppercase tracking-[0.22em] font-black mb-2 flex items-center gap-2">
+	                              <p className="text-[11px] text-white/70 uppercase tracking-[0.22em] font-black mb-1.5 flex items-center gap-2">
 	                                <Activity className="w-4 h-4 text-white/60" />
 	                                Next Match
 	                              </p>
@@ -1091,19 +1060,29 @@ export default function Home() {
 	                                {iplNextMatch.team2.shortName}
 	                              </p>
 	                              <p className="mt-1 text-xs text-white/60 flex items-center gap-2">
-	                                <Clock className="w-3.5 h-3.5" />
-	                                {iplNextMatch.time && iplNextMatch.date ? formatMatchTime(iplNextMatch.time, iplNextMatch.date) : 'TBD'}
+	                                <Clock className="w-3.5 h-3.5 shrink-0" />
+	                                <span className="truncate">{iplNextMatch.time && iplNextMatch.date ? formatMatchTime(iplNextMatch.time, iplNextMatch.date) : 'TBD'}</span>
 	                              </p>
 	                            </div>
-	                            <div className="w-full sm:w-[240px]">
-	                              <CountdownTimer
-	                                targetDate={iplNextMatch.date}
-	                                matchTime={iplNextMatch.time}
-	                                variant="panel"
-	                              />
-	                            </div>
+	                            <CountdownTimer
+	                              targetDate={iplNextMatch.date}
+	                              matchTime={iplNextMatch.time}
+	                              variant="panel"
+	                            />
 	                          </div>
-	                        </motion.div>
+	                        </div>
+	                      ) : (
+	                        <div className="relative overflow-hidden rounded-2xl bg-black/25 border border-white/10 p-5 flex flex-col justify-between">
+	                          <div className="absolute inset-x-0 top-0 h-[2px] opacity-70" style={{ background: iplOil.accentLine }} />
+	                          <div>
+	                            <p className="text-[11px] text-amber-300/90 uppercase tracking-[0.22em] font-black mb-1.5 flex items-center gap-2">
+	                              <Calendar className="w-4 h-4" />
+	                              IPL 2027 Schedule
+	                            </p>
+	                            <p className="text-base font-black text-white">Fixtures Coming Soon</p>
+	                            <p className="mt-1 text-xs text-white/60">Goa auction complete · 10 squads &amp; 15 venues live</p>
+	                          </div>
+	                        </div>
 	                      )}
 	                    </div>
 	                  )}
@@ -1249,33 +1228,9 @@ export default function Home() {
                 <div className="relative z-10">
 	                  <div className="flex items-start justify-between mb-8">
 	                    <div className="flex items-center gap-5">
-	                      <motion.div
-	                        className="relative p-6 rounded-3xl bg-black/25 border border-white/15 backdrop-blur-xl shadow-xl overflow-hidden"
-	                        whileHover={{ rotate: [0, 10, -10, 0], scale: 1.1 }}
-	                        transition={{ duration: 0.5 }}
-	                      >
-	                        <AnimatePresence mode="wait">
-	                          {wplTeams.filter((t) => !isPlaceholderTeam(t)).slice(0, 5).map((team, idx) => (
-	                            idx === wplLogoIndex && (
-	                              <motion.div
-	                                key={team.id}
-	                                initial={{ opacity: 0, scale: 0.5, rotate: 180 }}
-	                                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-	                                exit={{ opacity: 0, scale: 0.5, rotate: -180 }}
-	                                transition={{ duration: 0.6, type: "spring" }}
-	                              >
-	                                <Image
-	                                  src={getAnimatedLogoPath(team.id, team.shortName, 'wpl')}
-	                                  alt={team.shortName}
-	                                  width={48}
-	                                  height={48}
-	                                  className="object-contain"
-	                                />
-	                              </motion.div>
-	                            )
-	                          ))}
-	                        </AnimatePresence>
-	                      </motion.div>
+	                      <div className="w-16 h-16 shrink-0 flex items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-600/25 border border-pink-300/25 shadow-xl">
+	                        <Sparkles className="w-8 h-8 text-pink-300" />
+	                      </div>
 	                      <div>
 	                        <h3 className="text-3xl md:text-4xl font-black text-white mb-3 leading-tight">Women's Premier League</h3>
 	                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-300/25 text-pink-100 text-[11px] font-black tracking-[0.22em] uppercase">
@@ -1293,7 +1248,7 @@ export default function Home() {
 	                  <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
 	                    {[
 	                      { label: 'Teams', value: wplTeams.filter((t) => !isPlaceholderTeam(t)).length, icon: Users },
-	                      { label: 'Matches', value: wplMatches.length, icon: Calendar },
+	                      { label: 'Matches', value: wpl2027Matches.length > 0 ? wpl2027Matches.length : wplMatches.length, icon: Calendar },
 	                      { label: 'Live', value: wplLiveMatches.length, icon: Radio },
 	                    ].map((stat, idx) => {
 	                      const Icon = stat.icon;
@@ -1317,7 +1272,7 @@ export default function Home() {
 	                  </div>
 
 	                  {(wplLastMatch || wplNextMatch) && (
-	                    <div className="grid gap-4 mb-8 sm:grid-cols-2">
+	                    <div className={`grid gap-4 mb-8 ${wplLastMatch && wplNextMatch ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
 	                      {/* Last Match Result */}
 	                      {wplLastMatch && (
 	                        <motion.div
@@ -1354,13 +1309,7 @@ export default function Home() {
 	                              </span>
 	                            </div>
 	                            {wplLastMatch.result && (
-	                              <motion.span
-	                                className="text-base text-amber-300 font-black"
-	                                animate={motionEnabled ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-	                                transition={motionEnabled ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
-	                              >
-	                                ✓
-	                              </motion.span>
+	                              <span className="text-base text-amber-300 font-black">✓</span>
 	                            )}
 	                          </div>
 	                          {wplLastMatch.result && (
@@ -1371,16 +1320,11 @@ export default function Home() {
 
 	                      {/* Next Match */}
 	                      {wplNextMatch && (
-	                        <motion.div
-	                          initial={{ opacity: 0 }}
-	                          whileInView={{ opacity: 1 }}
-	                          viewport={{ once: true }}
-	                          className="relative overflow-hidden rounded-2xl bg-black/20 border border-white/10 backdrop-blur-xl p-5"
-	                        >
+	                        <div className="relative overflow-hidden rounded-2xl bg-black/25 border border-white/10 p-5">
 	                          <div className="absolute inset-x-0 top-0 h-[2px] opacity-70" style={{ background: wplOil.accentLine }} />
-	                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+	                          <div className="flex flex-col gap-3">
 	                            <div className="min-w-0">
-	                              <p className="text-[11px] text-white/70 uppercase tracking-[0.22em] font-black mb-2 flex items-center gap-2">
+	                              <p className="text-[11px] text-white/70 uppercase tracking-[0.22em] font-black mb-1.5 flex items-center gap-2">
 	                                <Activity className="w-4 h-4 text-white/60" />
 	                                Next Match
 	                              </p>
@@ -1389,19 +1333,17 @@ export default function Home() {
 	                                {wplNextMatch.team2.shortName}
 	                              </p>
 	                              <p className="mt-1 text-xs text-white/60 flex items-center gap-2">
-	                                <Clock className="w-3.5 h-3.5" />
-	                                {wplNextMatch.time && wplNextMatch.date ? formatMatchTime(wplNextMatch.time, wplNextMatch.date) : 'TBD'}
+	                                <Clock className="w-3.5 h-3.5 shrink-0" />
+	                                <span className="truncate">{wplNextMatch.time && wplNextMatch.date ? formatMatchTime(wplNextMatch.time, wplNextMatch.date) : 'TBD'}</span>
 	                              </p>
 	                            </div>
-	                            <div className="w-full sm:w-[240px]">
-	                              <CountdownTimer
-	                                targetDate={wplNextMatch.date}
-	                                matchTime={wplNextMatch.time}
-	                                variant="panel"
-	                              />
-	                            </div>
+	                            <CountdownTimer
+	                              targetDate={wplNextMatch.date}
+	                              matchTime={wplNextMatch.time}
+	                              variant="panel"
+	                            />
 	                          </div>
-	                        </motion.div>
+	                        </div>
 	                      )}
 	                    </div>
 	                  )}

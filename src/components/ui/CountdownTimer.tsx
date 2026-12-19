@@ -27,20 +27,36 @@ export default function CountdownTimer({ targetDate, onComplete, className = '',
   useEffect(() => {
     const calculateTimeLeft = () => {
       let target: Date;
-      
+
       if (matchTime && typeof targetDate === 'string') {
-        // Combine date and time (assume IST timezone)
-        const dateTimeString = `${targetDate}T${matchTime}:00+05:30`;
-        target = new Date(dateTimeString);
+        const cleanDate = targetDate.split('T')[0];
+        let hours24 = 19;
+        let mins = 30;
+        const ampm = matchTime.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+        if (ampm) {
+          let h = parseInt(ampm[1], 10);
+          const m = parseInt(ampm[2], 10);
+          const period = (ampm[3] || '').toUpperCase();
+          if (period === 'PM' && h < 12) h += 12;
+          if (period === 'AM' && h === 12) h = 0;
+          hours24 = h;
+          mins = m;
+        }
+        const hh = String(hours24).padStart(2, '0');
+        const mm = String(mins).padStart(2, '0');
+        target = new Date(`${cleanDate}T${hh}:${mm}:00+05:30`);
       } else {
         target = new Date(targetDate);
       }
-      
+
       const now = new Date().getTime();
       const targetTime = target.getTime();
+      if (Number.isNaN(targetTime)) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+      }
       const difference = targetTime - now;
 
-      if (difference <= 0) {
+      if (difference <= 0 || Number.isNaN(difference)) {
         setIsExpired(true);
         if (onComplete) onComplete();
         return { days: 0, hours: 0, minutes: 0, seconds: 0 };
