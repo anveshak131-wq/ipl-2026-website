@@ -18,8 +18,6 @@ const nextConfig = {
     esmExternals: 'loose',
   },
   webpack: (config, { dev, isServer }) => {
-    config.cache = false;
-
     if (!dev && !isServer) {
       config.optimization.splitChunks.cacheGroups = {
         ...config.optimization.splitChunks.cacheGroups,
