@@ -409,7 +409,11 @@ export default function MatchCenterPage({ backHref = '/matches', preferredLeague
   const params = useParams<{ matchId: string }>();
   const searchParams = useSearchParams();
   const searchKey = typeof searchParams?.toString === 'function' ? searchParams.toString() : '';
-  const matchId = typeof params?.matchId === 'string' ? decodeURIComponent(params.matchId) : '';
+  const pathMatchId =
+    typeof window !== 'undefined'
+      ? window.location.pathname.match(/\/matches\/([^/?#]+)/)?.[1] || ''
+      : '';
+  const matchId = decodeURIComponent(pathMatchId || (typeof params?.matchId === 'string' ? params.matchId : ''));
 
   const { setCurrentLeague } = useLeague();
 

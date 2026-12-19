@@ -7,6 +7,9 @@
 # Serve the admin SPA root (avoid pointing to an explicit index file to prevent loop)
 /admin/*    /admin/   200
 
+# Dynamic match detail pages served from single static shell
+/matches/*  /matches/1  200
+
 # Static assets - ensure they're served directly
 /logos/*    /logos/:splat     200
 /logos      /logos/index.html    200
