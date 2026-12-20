@@ -94,7 +94,7 @@ export default function PrivacyPage() {
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
               This page explains what information is collected when you use SportsUP99
-              (IPL &amp; WPL 2027), how it is stored in Cloudflare D1/KV, and how you can
+              (IPL &amp; WPL 2027), how it is handled and protected, and how you can
               request deletion of your account data.
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function PrivacyPage() {
                   Sign-in uses Google OAuth — we do not collect or store passwords.
                 </li>
                 <li>
-                  Account profiles and sessions are stored in Cloudflare D1 (SQLite) and KV.
+                  Account profiles and active sessions are stored in access-controlled cloud databases.
                 </li>
                 <li>
                   We use cookies/localStorage for sign-in sessions, league preference, and
@@ -184,7 +184,7 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">2. Information we collect</h2>
               <p className="text-sm text-gray-300">
-                Depending on how you use SportsUP18, we may process:
+                Depending on how you use SportsUP99, we may process:
               </p>
               <ul className="list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
@@ -233,14 +233,14 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
-                  <span className="font-medium">Service providers</span> – Cloudflare
-                  (Pages, D1 database, KV storage, and Edge Cache) for hosting and data
-                  storage, Google OAuth for sign-in, and email delivery providers (if match
-                  reminders are enabled).
+                  <span className="font-medium">Service providers</span> – trusted cloud
+                  hosting, CDN, and database providers for infrastructure and data storage,
+                  Google OAuth for sign-in, and email delivery providers (if match reminders
+                  are enabled).
                 </li>
                 <li>
-                  <span className="font-medium">Security providers</span> – anti-abuse
-                  services such as Cloudflare Turnstile (if enabled).
+                  <span className="font-medium">Security providers</span> – automated
+                  anti-abuse and bot-protection services.
                 </li>
                 <li>
                   <span className="font-medium">Legal &amp; safety</span> – when required
@@ -303,7 +303,7 @@ export default function PrivacyPage() {
                     sportsup99.info@gmail.com
                   </a>{" "}
                   from your registered address to request access to or permanent deletion of
-                  your D1 account and session records. You can also revoke SportsUP99 access
+                  your account and session records. You can also revoke SportsUP99 access
                   anytime from your Google Account permissions.
                 </li>
                 <li>
@@ -317,7 +317,7 @@ export default function PrivacyPage() {
               <h2 className="text-lg font-semibold mb-2">8. Security</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
                 We protect data using HTTPS/TLS encryption in transit, Google OAuth
-                authentication, and access-controlled Cloudflare D1/KV storage. No method of
+                authentication, and access-controlled cloud storage. No method of
                 transmission or storage is 100% secure, so we cannot guarantee absolute
                 security.
               </p>
