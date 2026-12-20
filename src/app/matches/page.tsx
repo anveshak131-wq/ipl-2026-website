@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import MatchCard from '@/components/matches/MatchCard';
+import PlayoffBracket from '@/components/matches/PlayoffBracket';
 import PublicPlayoffOverview from '@/components/matches/PublicPlayoffOverview';
 import Ipl2027SeasonStandby from '@/components/matches/Ipl2027SeasonStandby';
 import { Match, Team } from '@/types';
@@ -607,6 +608,10 @@ export default function MatchesPage() {
                   </div>
                 )}
               </AnimatePresence>
+            </div>
+
+            <div className="mt-10">
+              <PlayoffBracket matches={season2026Matches} standings={teams} />
             </div>
           )}
 
