@@ -335,6 +335,10 @@ export default function IPLAdminLiveScoreTablePage() {
   const [advisoryStatus, setAdvisoryStatus] = useState<SaveStatus>('idle');
   const [advisoryReason, setAdvisoryReason] = useState<string>('');
   const [scorecardSyncStatus, setScorecardSyncStatus] = useState<SaveStatus>('idle');
+  const [lastLiveSyncAt, setLastLiveSyncAt] = useState<string | null>(null);
+  const [lastScorecardSyncAt, setLastScorecardSyncAt] = useState<string | null>(null);
+  const [pendingRetryCount, setPendingRetryCount] = useState<number>(0);
+  const [isOffline, setIsOffline] = useState<boolean>(false);
   const [impactForms, setImpactForms] = useState<Record<TeamKey, ImpactForm>>({
     team1: { ...DEFAULT_IMPACT_FORM },
     team2: { ...DEFAULT_IMPACT_FORM },
@@ -1395,13 +1399,20 @@ export default function IPLAdminLiveScoreTablePage() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       const target = event.target as HTMLElement | null;
       if (target) {
         const tag = target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
       }
+
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        undoLastBall();
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       if (event.key >= '0' && event.key <= '6') {
         event.preventDefault();
@@ -2971,6 +2982,7 @@ export default function IPLAdminLiveScoreTablePage() {
       if (!updateResp.ok) throw new Error('Failed to update scorecard innings');
 
       setScorecardSyncStatus('success');
+      setLastScorecardSyncAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
       setTimeout(() => setScorecardSyncStatus('idle'), 2000);
     } catch (error) {
       console.error('[IPL Live Score Table] Scorecard sync error:', error);
@@ -2978,6 +2990,105 @@ export default function IPLAdminLiveScoreTablePage() {
       setTimeout(() => setScorecardSyncStatus('idle'), 3000);
     }
   };
+
+  const getRetryQueueKey = (matchId: string) => `ipl_live_retry_queue_${matchId}`;
+
+  const queueFailedSync = (matchId: string) => {
+    if (typeof window === 'undefined' || !matchId) return;
+    try {
+      const queued = {
+        matchId,
+        rows,
+        extrasData,
+        wicketData,
+        livePayload: buildLiveScorePayload(),
+        queuedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(getRetryQueueKey(matchId), JSON.stringify(queued));
+      setPendingRetryCount((prev) => Math.max(1, prev + 1));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
+  const flushRetryQueue = async (matchId: string) => {
+    if (typeof window === 'undefined' || !matchId || (typeof navigator !== 'undefined' && !navigator.onLine)) return false;
+    const raw = localStorage.getItem(getRetryQueueKey(matchId));
+    if (!raw) {
+      setPendingRetryCount(0);
+      return false;
+    }
+    try {
+      const queued = JSON.parse(raw);
+      setSaveStatus('saving');
+      const resp = await fetch(`/api/ipl-live-score/save?matchId=${encodeURIComponent(matchId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rows: queued.rows || rows,
+          extrasData: queued.extrasData || extrasData,
+          wicketData: queued.wicketData || wicketData,
+        }),
+      });
+      if (!resp.ok) throw new Error('Retry save failed');
+
+      const token = getAdminAuthToken();
+      const payload = queued.livePayload || buildLiveScorePayload();
+      if (payload && token) {
+        const liveResp = await fetch('/api/live-score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload),
+        });
+        if (!liveResp.ok) throw new Error('Retry live publish failed');
+        setLastLiveSyncAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      }
+      if (token) {
+        await syncScorecardFromTable();
+      }
+      localStorage.removeItem(getRetryQueueKey(matchId));
+      setPendingRetryCount(0);
+      setSaveStatus('success');
+      setTimeout(() => setSaveStatus('idle'), 2000);
+      return true;
+    } catch {
+      setSaveStatus('error');
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    setIsOffline(!navigator.onLine);
+    if (selectedMatchId) {
+      const hasQueued = Boolean(localStorage.getItem(getRetryQueueKey(selectedMatchId)));
+      setPendingRetryCount(hasQueued ? 1 : 0);
+      if (hasQueued && navigator.onLine) {
+        void flushRetryQueue(selectedMatchId);
+      }
+    }
+    const handleOnline = () => {
+      setIsOffline(false);
+      if (selectedMatchId) {
+        void flushRetryQueue(selectedMatchId);
+      }
+    };
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [selectedMatchId]);
+
+  useEffect(() => {
+    if (!selectedMatchId || pendingRetryCount <= 0 || isOffline) return;
+    const timer = setInterval(() => {
+      void flushRetryQueue(selectedMatchId);
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [selectedMatchId, pendingRetryCount, isOffline]);
 
   const saveRows = async () => {
     if (!selectedMatchId) return;
@@ -2994,19 +3105,22 @@ export default function IPLAdminLiveScoreTablePage() {
 
       const payload = buildLiveScorePayload();
       if (payload && token) {
-        try {
-          await fetch('/api/live-score', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-          });
-        } catch (e) {
-          console.error('[IPL Live Score Table] Publish failed:', e);
-        }
+        const liveResp = await fetch('/api/live-score', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!liveResp.ok) throw new Error('Failed publishing live score');
       }
+
+      setLastLiveSyncAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(getRetryQueueKey(selectedMatchId));
+      }
+      setPendingRetryCount(0);
 
       if (token) {
         await syncScorecardFromTable();
@@ -3016,6 +3130,7 @@ export default function IPLAdminLiveScoreTablePage() {
       setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('[IPL Live Score Table] Save error:', error);
+      queueFailedSync(selectedMatchId);
       setSaveStatus('error');
       setTimeout(() => setSaveStatus('idle'), 3000);
     }
@@ -3023,6 +3138,10 @@ export default function IPLAdminLiveScoreTablePage() {
 
   const publishNow = async () => {
     try {
+      if (selectedMatchId && pendingRetryCount > 0) {
+        const flushed = await flushRetryQueue(selectedMatchId);
+        if (flushed) return;
+      }
       const payload = buildLiveScorePayload();
       const token = getAdminAuthToken();
       if (!payload || !token) return;
@@ -3035,12 +3154,19 @@ export default function IPLAdminLiveScoreTablePage() {
       });
       if (!resp.ok) throw new Error('Failed to publish');
 
+      setLastLiveSyncAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      if (selectedMatchId && typeof window !== 'undefined') {
+        localStorage.removeItem(getRetryQueueKey(selectedMatchId));
+      }
+      setPendingRetryCount(0);
+
       await syncScorecardFromTable();
 
       setSaveStatus('success');
       setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (e) {
       console.error('[IPL Live Score Table] Publish error:', e);
+      if (selectedMatchId) queueFailedSync(selectedMatchId);
       setSaveStatus('error');
       setTimeout(() => setSaveStatus('idle'), 3000);
     }
@@ -3625,20 +3751,59 @@ export default function IPLAdminLiveScoreTablePage() {
             >
               Rain / DLS
             </button>
-            <button
-              type="button"
-              onClick={publishNow}
-              className={`rounded-full border px-2.5 py-0.5 font-semibold ${
-                saveStatus === 'error'
-                  ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
-                  : saveStatus === 'saving'
-                  ? 'border-amber-400/40 bg-amber-500/20 text-amber-200'
-                  : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-              }`}
-              title="Click to Force Sync to Live"
-            >
-              {saveStatus === 'saving' ? 'Syncing...' : saveStatus === 'error' ? 'Sync Failed · Retry' : 'Synced ✓ · Force Sync'}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {isOffline && (
+                <span className="rounded-full border border-amber-400/50 bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-200">
+                  Offline Mode
+                </span>
+              )}
+              {pendingRetryCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => selectedMatchId && void flushRetryQueue(selectedMatchId)}
+                  className="rounded-full border border-amber-400/50 bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-200 hover:bg-amber-500/30"
+                  title="Pending deliveries queued locally — click to retry now"
+                >
+                  Queued ({pendingRetryCount}) · Retry
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={publishNow}
+                className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                  saveStatus === 'error'
+                    ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                    : saveStatus === 'saving'
+                    ? 'border-amber-400/40 bg-amber-500/20 text-amber-200'
+                    : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                }`}
+                title="Click to Force Sync Live Feed & Scorecard"
+              >
+                {saveStatus === 'saving'
+                  ? 'Live: Syncing…'
+                  : saveStatus === 'error'
+                  ? 'Live: Failed · Retry'
+                  : `Live Synced ✓${lastLiveSyncAt ? ` ${lastLiveSyncAt}` : ''}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => void syncScorecardFromTable()}
+                className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                  scorecardSyncStatus === 'error'
+                    ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                    : scorecardSyncStatus === 'saving'
+                    ? 'border-amber-400/40 bg-amber-500/20 text-amber-200'
+                    : 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200'
+                }`}
+                title="Click to sync innings totals to Scorecard"
+              >
+                {scorecardSyncStatus === 'saving'
+                  ? 'Scorecard: Syncing…'
+                  : scorecardSyncStatus === 'error'
+                  ? 'Scorecard: Failed · Retry'
+                  : `Scorecard Synced ✓${lastScorecardSyncAt ? ` ${lastScorecardSyncAt}` : ''}`}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -4676,6 +4841,9 @@ export default function IPLAdminLiveScoreTablePage() {
                 >
                   Clear Entry
                 </button>
+              </div>
+              <div className="pt-1 text-[11px] text-white/50">
+                Shortcuts: <span className="text-white/75 font-mono">0-6</span> Runs · <span className="text-white/75 font-mono">W</span> Wicket · <span className="text-white/75 font-mono">D</span> Wide · <span className="text-white/75 font-mono">N</span> NB · <span className="text-white/75 font-mono">S</span> Swap Strike · <span className="text-white/75 font-mono">Ctrl/⌘+Z</span> Undo
               </div>
             </div>
           </div>
