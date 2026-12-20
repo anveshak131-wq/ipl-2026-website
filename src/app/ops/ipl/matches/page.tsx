@@ -365,7 +365,7 @@ export default function AdminMatches() {
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end gap-2">
                         <Link
-                          href={`/ops/ipl/live-score-fast?matchId=${encodeURIComponent(m.id)}`}
+                          href={`/ops/ipl/live-score?matchId=${encodeURIComponent(m.id)}`}
                           className="p-1.5 rounded bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
                           title="Open Live Scorer"
                         >

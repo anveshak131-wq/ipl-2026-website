@@ -538,17 +538,6 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'V',
       },
       {
-        href: '/ops/ipl/live-score-fast',
-        label: 'Live Score Fast',
-        icon: (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        ),
-        group: 'Tools',
-        shortcut: 'F',
-      },
-      {
         href: '/ops/ipl/playing-11',
         label: 'Playing 11 & Impact Player',
         icon: (
@@ -706,7 +695,6 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
       'Live Ops': pick([
         '/ops/ipl/matches',
         '/ops/ipl/live-score',
-        '/ops/ipl/live-score-fast',
         '/ops/ipl/playing-11',
         '/ops/ipl/scorecard',
         '/ops/ipl/matchday',
