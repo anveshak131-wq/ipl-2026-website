@@ -355,6 +355,9 @@ export default function IPLAdminLiveScoreTablePage() {
   const [fastOverrideBall, setFastOverrideBall] = useState<string>('');
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
   const [showPreMatchSetup, setShowPreMatchSetup] = useState<boolean>(true);
+  const [showDlsBox, setShowDlsBox] = useState<boolean>(false);
+  const [dlsOversOverride, setDlsOversOverride] = useState<number>(0);
+  const [dlsTargetOverride, setDlsTargetOverride] = useState<number>(0);
   const [autoSwapStrike, setAutoSwapStrike] = useState(true);
   const playoffSyncAttemptedRef = useRef<Record<number, boolean>>({});
 
@@ -3359,9 +3362,46 @@ export default function IPLAdminLiveScoreTablePage() {
   const currentBattingName = fastInnings === '1' ? innings1BattingName : innings2BattingName;
   const currentPhase = getInningsPhase(currentTotals.legalBalls, fastInningsComplete);
   const currentRunRate = formatRunRate(currentTotals.teamTotal, currentTotals.legalBalls);
-  const chaseTarget = inn1.teamTotal > 0 ? inn1.teamTotal + 1 : 0;
+  const effectiveMaxOvers = dlsOversOverride > 0 ? dlsOversOverride : MAX_OVERS;
+  const effectiveMaxBalls = effectiveMaxOvers * 6;
+  const chaseTarget = dlsTargetOverride > 0 ? dlsTargetOverride : (inn1.teamTotal > 0 ? inn1.teamTotal + 1 : 0);
   const chaseRunsNeeded = Math.max(0, chaseTarget - inn2.teamTotal);
-  const chaseBallsLeft = Math.max(0, MAX_LEGAL_BALLS - inn2.legalBalls);
+  const chaseBallsLeft = Math.max(0, effectiveMaxBalls - inn2.legalBalls);
+
+  // Active Striker & Bowler live checks (4-over cap + milestones)
+  const activeStrikerRuns = useMemo(() => {
+    if (!fastStrikerId) return 0;
+    return rows.reduce((sum, r) => {
+      if (String(r?.[2] || '') !== fastInnings) return sum;
+      if (String(r?.[3] || '') !== fastStrikerId) return sum;
+      return sum + (Number(r?.[6]) || 0);
+    }, 0);
+  }, [rows, fastInnings, fastStrikerId]);
+
+  const activeBowlerStats = useMemo(() => {
+    if (!fastBowlerId) return { legalBalls: 0, wickets: 0, bowledLastOver: false };
+    let legalBalls = 0;
+    let wickets = 0;
+    let lastOverBowler = '';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (String(r?.[2] || '') !== fastInnings) continue;
+      const bId = String(r?.[5] || '');
+      if (String(r?.[0] || '') === String(Math.max(0, Number(fastNextBall.over) - 1))) {
+        lastOverBowler = bId;
+      }
+      if (bId !== fastBowlerId) continue;
+      const isWide = Boolean(extrasData[i]?.hasWide || String(r?.[7] || '').trim());
+      const isNb = Boolean(extrasData[i]?.hasNoBall || String(r?.[8] || '').trim());
+      if (!isWide && !isNb) legalBalls++;
+      if (wicketData[i]?.hasWicket || String(r?.[11] || '').trim()) wickets++;
+    }
+    return {
+      legalBalls,
+      wickets,
+      bowledLastOver: Number(fastNextBall.over) > 0 && Number(fastNextBall.ball) === 1 && lastOverBowler === fastBowlerId,
+    };
+  }, [rows, extrasData, wicketData, fastInnings, fastBowlerId, fastNextBall.over, fastNextBall.ball]);
   const requiredRunRate =
     fastInnings === '2' && chaseTarget > 0 && chaseRunsNeeded > 0 && chaseBallsLeft > 0
       ? (chaseRunsNeeded / (chaseBallsLeft / 6)).toFixed(2)
@@ -3578,8 +3618,122 @@ export default function IPLAdminLiveScoreTablePage() {
             >
               {showPreMatchSetup ? 'Hide Setup' : 'Show Setup'}
             </button>
+            <button
+              type="button"
+              onClick={() => setShowDlsBox((v) => !v)}
+              className="rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 font-semibold text-sky-200 hover:bg-sky-500/25"
+            >
+              Rain / DLS
+            </button>
+            <button
+              type="button"
+              onClick={publishNow}
+              className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                saveStatus === 'error'
+                  ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                  : saveStatus === 'saving'
+                  ? 'border-amber-400/40 bg-amber-500/20 text-amber-200'
+                  : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+              }`}
+              title="Click to Force Sync to Live"
+            >
+              {saveStatus === 'saving' ? 'Syncing...' : saveStatus === 'error' ? 'Sync Failed · Retry' : 'Synced ✓ · Force Sync'}
+            </button>
           </div>
         </div>
+
+        {/* Inline Rain / DLS Revised Overs & Target Box */}
+        {showDlsBox && (
+          <div className="rounded-xl border border-sky-400/30 bg-sky-950/50 p-3 flex flex-wrap items-center gap-3 text-xs">
+            <span className="font-bold text-sky-200">DLS / Rain Adjustment:</span>
+            <label className="flex items-center gap-1.5 text-white/80">
+              Max Overs:
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={dlsOversOverride || MAX_OVERS}
+                onChange={(e) => setDlsOversOverride(Number(e.target.value) || 0)}
+                className="w-16 rounded bg-black/40 border border-white/15 px-2 py-1 text-white"
+              />
+            </label>
+            <label className="flex items-center gap-1.5 text-white/80">
+              Revised Target:
+              <input
+                type="number"
+                min={1}
+                value={dlsTargetOverride || ''}
+                placeholder={String(chaseTarget || 0)}
+                onChange={(e) => setDlsTargetOverride(Number(e.target.value) || 0)}
+                className="w-20 rounded bg-black/40 border border-white/15 px-2 py-1 text-white"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setDlsOversOverride(0);
+                setDlsTargetOverride(0);
+              }}
+              className="rounded bg-white/10 px-2.5 py-1 text-white/75 hover:text-white"
+            >
+              Reset DLS
+            </button>
+          </div>
+        )}
+
+        {/* 1-Click Start Innings 2 Banner */}
+        {fastInnings === '1' && innings1Complete && (
+          <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="font-bold text-emerald-200">
+              Innings 1 Complete ({inn1.teamTotal}/{inn1.wickets}) · Target for Innings 2: <strong>{inn1.teamTotal + 1}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setFastInnings('2');
+                setFastStrikerId('');
+                setFastNonStrikerId('');
+                setFastBowlerId('');
+              }}
+              className="rounded-lg bg-emerald-400 px-3.5 py-1.5 font-black text-black uppercase tracking-wider hover:brightness-110"
+            >
+              Start Innings 2 · Target {inn1.teamTotal + 1} →
+            </button>
+          </div>
+        )}
+
+        {/* Bowler 4-Over Cap, Consecutive Over & Milestone Auto-Alerts */}
+        {(activeBowlerStats.legalBalls >= 24 ||
+          activeBowlerStats.bowledLastOver ||
+          activeStrikerRuns >= 50 ||
+          activeBowlerStats.wickets >= 3) && (
+          <div className="flex flex-wrap gap-2 text-xs">
+            {activeBowlerStats.legalBalls >= 24 && (
+              <div className="rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-rose-200 font-bold">
+                ⚠️ Bowler Quota Reached (4.0 overs bowled) — select another bowler!
+              </div>
+            )}
+            {activeBowlerStats.bowledLastOver && (
+              <div className="rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-amber-200 font-bold">
+                ⚠️ Same bowler bowled the previous over — switch bowler for this new over!
+              </div>
+            )}
+            {activeStrikerRuns >= 100 ? (
+              <div className="rounded-lg border border-amber-400/50 bg-amber-500/20 px-3 py-1 text-amber-200 font-bold">
+                💯 Century Milestone: Active Striker on {activeStrikerRuns} runs!
+              </div>
+            ) : activeStrikerRuns >= 50 ? (
+              <div className="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-emerald-200 font-bold">
+                🏏 Fifty Milestone: Active Striker on {activeStrikerRuns} runs!
+              </div>
+            ) : null}
+            {activeBowlerStats.wickets >= 3 && (
+              <div className="rounded-lg border border-purple-400/40 bg-purple-500/20 px-3 py-1 text-purple-200 font-bold">
+                🔥 Bowling Milestone: Active Bowler has {activeBowlerStats.wickets} wickets!
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Recent Balls Chips (Last 5 balls) */}
         {recentCommentary.length > 0 && (
