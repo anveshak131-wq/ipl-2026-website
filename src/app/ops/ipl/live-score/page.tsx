@@ -354,6 +354,7 @@ export default function IPLAdminLiveScoreTablePage() {
   const [fastOverrideOver, setFastOverrideOver] = useState<string>('');
   const [fastOverrideBall, setFastOverrideBall] = useState<string>('');
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
+  const [showPreMatchSetup, setShowPreMatchSetup] = useState<boolean>(true);
   const [autoSwapStrike, setAutoSwapStrike] = useState(true);
   const playoffSyncAttemptedRef = useRef<Record<number, boolean>>({});
 
@@ -3368,7 +3369,7 @@ export default function IPLAdminLiveScoreTablePage() {
   const recentCommentary = buildCommentaryFromRows(fastInnings).slice(-5);
 
   return (
-    <div className="oil-panel relative w-full min-w-0 max-w-[calc(100vw-2rem)] overflow-hidden p-4 text-white shadow-2xl lg:max-w-[calc(100vw-18rem)] sm:p-6">
+    <div className="oil-panel relative w-full min-w-0 overflow-x-clip p-4 text-white shadow-2xl sm:p-6">
       <style jsx global>{`
         @keyframes iplOilWash {
           0% {
@@ -3570,8 +3571,47 @@ export default function IPLAdminLiveScoreTablePage() {
                 {s.step}
               </span>
             ))}
+            <button
+              type="button"
+              onClick={() => setShowPreMatchSetup((v) => !v)}
+              className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-semibold text-white hover:bg-white/15"
+            >
+              {showPreMatchSetup ? 'Hide Setup' : 'Show Setup'}
+            </button>
           </div>
         </div>
+
+        {/* Recent Balls Chips (Last 5 balls) */}
+        {recentCommentary.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-white/50 font-semibold mr-1">Recent:</span>
+            {recentCommentary.map((item, idx) => {
+              const txt = String(item || '');
+              const isWicket = /wicket|out/i.test(txt);
+              const isSix = /\b6\b|six/i.test(txt);
+              const isFour = /\b4\b|four/i.test(txt);
+              const isExtra = /wide|no ball|bye/i.test(txt);
+              return (
+                <span
+                  key={idx}
+                  className={`rounded-md px-2 py-0.5 font-bold border ${
+                    isWicket
+                      ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                      : isSix
+                      ? 'border-amber-400/40 bg-amber-500/20 text-amber-200'
+                      : isFour
+                      ? 'border-sky-400/40 bg-sky-500/20 text-sky-200'
+                      : isExtra
+                      ? 'border-purple-400/40 bg-purple-500/20 text-purple-200'
+                      : 'border-white/10 bg-white/5 text-white/80'
+                  }`}
+                >
+                  {txt.slice(0, 28)}
+                </span>
+              );
+            })}
+          </div>
+        )}
 
         {/* Smart Admin Reminders: End-of-Over Bowler & Missing Striker */}
         {((Number(fastNextBall.ball) === 1 && Number(fastNextBall.over) > 0 && !fastInningsComplete) || !fastStrikerId || !fastBowlerId) && (
@@ -3595,6 +3635,7 @@ export default function IPLAdminLiveScoreTablePage() {
         )}
       </div>
 
+      {showPreMatchSetup && (
       <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         <div className="oil-panel p-4 shadow-xl shadow-black/15">
           <div className="mb-4 flex items-center justify-between gap-3">
@@ -3835,6 +3876,7 @@ export default function IPLAdminLiveScoreTablePage() {
           </div>
         </div>
       </div>
+      )}
 
       {selectedMatch && (
         <section className="oil-panel mb-6 p-4 shadow-xl shadow-black/15">
