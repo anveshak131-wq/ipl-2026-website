@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type LegalPanel = { id: string; title: string; body: string };
 
-const FALLBACK_LAST_UPDATED = "March 16, 2026";
+const FALLBACK_LAST_UPDATED = "December 21, 2026";
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -93,9 +93,9 @@ export default function PrivacyPage() {
               {updatedAt ? formatDate(updatedAt) : FALLBACK_LAST_UPDATED}
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
-              This page explains what information is collected when you use SportsUP18
-              (IPL &amp; WPL 2027), how it is used, and the choices you have. It is
-              written to be human-readable first while still covering key legal points.
+              This page explains what information is collected when you use SportsUP99
+              (IPL &amp; WPL 2027), how it is stored in Cloudflare D1/KV, and how you can
+              request deletion of your account data.
             </p>
           </div>
           <Link
@@ -125,6 +125,12 @@ export default function PrivacyPage() {
             className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-gray-200 hover:bg-white/10 transition-colors"
           >
             Terms of Service
+          </Link>
+          <Link
+            href="/rules"
+            className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-gray-200 hover:bg-white/10 transition-colors"
+          >
+            IPL &amp; WPL Rules
           </Link>
         </nav>
 
@@ -156,21 +162,21 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
               <h2 className="text-lg font-semibold mb-3">1. Summary</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP18 is a fan-made IPL &amp; WPL 2027 experience platform. We
-                collect and process a small amount of information to operate the service
-                (accounts, live chat, notifications, and basic security). We do not sell
-                personal information.
+                SportsUP99 is a fan-made IPL &amp; WPL 2027 experience platform. We
+                collect and process only the minimum information needed to run accounts,
+                predictions, notifications, and security. We do not sell personal data or
+                run third-party ad trackers.
               </p>
               <ul className="mt-4 list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
-                  We use your email and display name to create and secure an account.
+                  Sign-in uses Google OAuth — we do not collect or store passwords.
                 </li>
                 <li>
-                  We store chat messages and interactions to power live features and
-                  moderation.
+                  Account profiles and sessions are stored in Cloudflare D1 (SQLite) and KV.
                 </li>
                 <li>
-                  We use cookies/localStorage for sign-in and preferences.
+                  We use cookies/localStorage for sign-in sessions, league preference, and
+                  terms acceptance.
                 </li>
               </ul>
             </div>
@@ -182,8 +188,10 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
-                  <span className="font-medium">Account data</span> – email address,
-                  display name, and a salted password hash.
+                  <span className="font-medium">Google OAuth account data</span> – email
+                  address, display name, profile picture URL, and Google account ID when you
+                  choose to sign in with Google. We never receive or store your Google
+                  password.
                 </li>
                 <li>
                   <span className="font-medium">Preferences</span> – league selection,
@@ -225,10 +233,10 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
-                  <span className="font-medium">Service providers</span> – hosting/CDN and
-                  storage providers (for example, Cloudflare Pages and KV) and email
-                  delivery providers (for example, Resend, SendGrid, Mailgun, or Elastic
-                  Email) when sending notifications.
+                  <span className="font-medium">Service providers</span> – Cloudflare
+                  (Pages, D1 database, KV storage, and Edge Cache) for hosting and data
+                  storage, Google OAuth for sign-in, and email delivery providers (if match
+                  reminders are enabled).
                 </li>
                 <li>
                   <span className="font-medium">Security providers</span> – anti-abuse
@@ -247,10 +255,10 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">5. Cookies &amp; local storage</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP18 uses cookies and/or localStorage to keep you signed in and to
-                remember preferences (for example, league selection and terms acceptance).
-                You can clear these at any time by logging out or clearing your browser
-                data.
+                SportsUP99 uses session tokens and browser localStorage to keep you signed
+                in and remember preferences (such as league selection and terms version
+                acceptance). You can clear these at any time by signing out or clearing your
+                browser storage.
               </p>
             </div>
 
@@ -280,16 +288,23 @@ export default function PrivacyPage() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
-              <h2 className="text-lg font-semibold mb-2">7. Your choices &amp; rights</h2>
+              <h2 className="text-lg font-semibold mb-2">7. Your choices &amp; data deletion (DPDP / GDPR)</h2>
               <ul className="list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
                   <span className="font-medium">Email notifications</span> – you can opt in or
-                  out via settings (if available) or by contacting us.
+                  out via settings or by contacting us.
                 </li>
                 <li>
-                  <span className="font-medium">Access/deletion</span> – you can request
-                  access to or deletion of your account data, and request removal of specific
-                  chat messages where technically feasible.
+                  <span className="font-medium">Account &amp; data deletion</span> – email{" "}
+                  <a
+                    href="mailto:sportsup99.info@gmail.com"
+                    className="text-ipl-gold hover:text-ipl-gold/80 underline underline-offset-4"
+                  >
+                    sportsup99.info@gmail.com
+                  </a>{" "}
+                  from your registered address to request access to or permanent deletion of
+                  your D1 account and session records. You can also revoke SportsUP99 access
+                  anytime from your Google Account permissions.
                 </li>
                 <li>
                   <span className="font-medium">Browser controls</span> – you can clear cookies
@@ -301,9 +316,10 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">8. Security</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                We use reasonable safeguards designed to protect information, including
-                TLS in transit and salted password hashing. No method of transmission or
-                storage is 100% secure, so we cannot guarantee absolute security.
+                We protect data using HTTPS/TLS encryption in transit, Google OAuth
+                authentication, and access-controlled Cloudflare D1/KV storage. No method of
+                transmission or storage is 100% secure, so we cannot guarantee absolute
+                security.
               </p>
             </div>
 
@@ -334,7 +350,7 @@ export default function PrivacyPage() {
                 Privacy &amp; data questions
               </p>
               <p className="text-sm md:text-base text-gray-200 max-w-xl">
-                Need to request data removal or ask how information is used on SportsUP18?
+                Need to request data removal or ask how information is used on SportsUP99?
                 Send us a short email and we will review your request as quickly as
                 possible.
               </p>
@@ -352,7 +368,7 @@ export default function PrivacyPage() {
         </section>
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
-          <p>&copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2027 Experience Platform.</p>
+          <p>&copy; {new Date().getFullYear()} SportsUP99 IPL &amp; WPL 2027 Experience Platform.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/legal" className="hover:text-ipl-gold transition-colors">
               Legal

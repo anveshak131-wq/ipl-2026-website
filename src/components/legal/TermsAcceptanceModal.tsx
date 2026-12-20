@@ -42,7 +42,7 @@ export default function TermsAcceptanceModal({
   });
 
   const t = termsTranslations[language];
-  const REQUIRED_TERMS_VERSION = "1.1";
+  const REQUIRED_TERMS_VERSION = "1.2";
 
   const handleAcceptTerms = async () => {
     localStorage.setItem("terms_accepted", "true");

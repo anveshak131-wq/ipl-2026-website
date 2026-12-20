@@ -29,7 +29,52 @@ export default function IPLRulesPage() {
   const { currentLeague } = useLeague();
   const isWPL = currentLeague === 'wpl';
   
-  const [activeTab, setActiveTab] = useState<'2025' | '2026' | 'reference'>('2025');
+  const [activeTab, setActiveTab] = useState<'2027' | '2026' | '2025' | 'reference'>('2027');
+
+  const rules2027 = [
+    {
+      icon: Users,
+      title: 'Squad, Purse & Mini-Auction (IPL 2027)',
+      items: [
+        'Total franchise salary cap: ₹157.00 Crore per team',
+        'IPL 2027 Mini-Auction held December 16, 2026',
+        'Squad size limit: up to 25 players (max 8 overseas)',
+        'BCCI RAPP injury replacements permitted up to Match 12 (fee ≥ base price, ≤ replaced player cap)'
+      ]
+    },
+    {
+      icon: Zap,
+      title: 'In-Game Playing Conditions',
+      items: [
+        'Impact Player rule: 1 tactical substitution from 5 named subs',
+        'Two-ball rule in 2nd innings of evening games (from 11th over) for dew management',
+        '2 DRS reviews per innings (includes height & off-side wides and waist-high no-balls)',
+        'Powerplay: First 6 overs (max 2 fielders outside 30-yard circle)',
+        'Strategic timeouts: 2 per innings (2.5 minutes each)'
+      ]
+    },
+    {
+      icon: Trophy,
+      title: 'Points Table & Playoff Bracket',
+      items: [
+        'Win: 2 points · Loss: 0 points · Tie / No Result: 1 point each',
+        'Net Run Rate (NRR) breaks ties on the standings',
+        'Qualifier 1 (#1 vs #2) & Eliminator (#3 vs #4)',
+        'Qualifier 2 (Loser Q1 vs Winner Elim) → Final (Winner Q1 vs Winner Q2)',
+        'Unlimited Super Overs until a winner is decided in tied matches'
+      ]
+    },
+    {
+      icon: Clock,
+      title: 'Over-Rate, Equipment & Discipline',
+      items: [
+        'In-match slow over-rate fielding restriction (extra fielder inside 30-yard circle)',
+        'Financial fines + demerit points system (36-month carry-forward)',
+        'Strict bat-gauge checks (4cm edge, 6.7cm depth) during play',
+        'Saliva ban remains lifted for ball shine'
+      ]
+    }
+  ];
 
   const rules2025 = [
     {
@@ -201,7 +246,7 @@ export default function IPLRulesPage() {
               </h1>
             </div>
             <p className="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto">
-              Complete guide to all rules, regulations, and changes for IPL 2025 and 2026 seasons
+              Complete guide to IPL 2027 rules, squad regulations, playing conditions, and archived 2025–2026 formats
             </p>
           </motion.div>
 
@@ -213,8 +258,9 @@ export default function IPLRulesPage() {
             className="flex flex-wrap justify-center gap-4 mb-8"
           >
             {[
-              { id: '2025' as const, label: 'IPL 2025 Rules', icon: Calendar },
-              { id: '2026' as const, label: 'IPL 2026 Rules', icon: Calendar },
+              { id: '2027' as const, label: 'IPL 2027 Rules', icon: Trophy },
+              { id: '2026' as const, label: 'IPL 2026 Archive', icon: Calendar },
+              { id: '2025' as const, label: 'IPL 2025 Archive', icon: Calendar },
               { id: 'reference' as const, label: 'Quick Reference', icon: BookOpen }
             ].map((tab) => {
               const Icon = tab.icon;
@@ -247,6 +293,62 @@ export default function IPLRulesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
+            {activeTab === '2027' && (
+              <div className="space-y-8">
+                <motion.div
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className="grid md:grid-cols-2 gap-6"
+                >
+                  {rules2027.map((rule, index) => {
+                    const Icon = rule.icon;
+                    return (
+                      <motion.div
+                        key={index}
+                        variants={itemVariants}
+                        className="bg-slate-800/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50 hover:border-slate-600 transition-all"
+                      >
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className={`p-3 rounded-xl ${isWPL ? 'bg-pink-600/20' : 'bg-blue-600/20'}`}>
+                            <Icon className={`w-6 h-6 ${isWPL ? 'text-pink-400' : 'text-blue-400'}`} />
+                          </div>
+                          <h3 className="text-xl font-bold text-white">{rule.title}</h3>
+                        </div>
+                        <ul className="space-y-2">
+                          {rule.items.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-gray-300">
+                              <CheckCircle2 className="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                  className="bg-gradient-to-r from-blue-600/20 to-cyan-600/20 rounded-2xl p-6 border border-blue-500/30"
+                >
+                  <div className="flex items-start gap-4">
+                    <Info className="w-6 h-6 text-blue-400 mt-1 flex-shrink-0" />
+                    <div>
+                      <h4 className="text-lg font-bold text-white mb-2">IPL 2027 Summary &amp; Official Notice</h4>
+                      <p className="text-gray-300 text-sm">
+                        IPL 2027 features a ₹157.00 Crore franchise purse following the December 16, 2026 Mini-Auction,
+                        with up to 25 players (max 8 overseas) per squad. This guide is a fan-compiled summary for
+                        informational use; official BCCI / IPL Playing Conditions govern all matches.
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            )}
+
             {activeTab === '2025' && (
               <div className="space-y-8">
                 <motion.div
@@ -550,12 +652,12 @@ export default function IPLRulesPage() {
                   a: 'In evening matches, a fresh ball can be introduced from the 11th over of the second innings to counteract dew effects, subject to umpires\' assessment.'
                 },
                 {
-                  q: 'What is the salary cap for IPL teams?',
-                  a: 'The salary cap is ₹120 crore per franchise for both IPL 2025 and 2026 seasons.'
+                  q: 'What is the salary cap for IPL 2027 teams?',
+                  a: 'The total franchise salary cap for IPL 2027 is ₹157.00 crore per team (up from ₹120 crore in 2025–2026).'
                 },
                 {
-                  q: 'How many players can a team retain?',
-                  a: 'In 2025, teams can retain up to 6 players. In 2026, there is no limit on retentions, but teams must stay within the squad size of 25 players and salary cap.'
+                  q: 'How many players can be in an IPL 2027 squad?',
+                  a: 'Each franchise can have up to 25 players in its squad, with a maximum of 8 overseas players. Mid-season injury replacements via the BCCI RAPP pool are allowed up to Match 12.'
                 }
               ].map((faq, index) => (
                 <motion.div

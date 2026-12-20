@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type LegalPanel = { id: string; title: string; body: string };
 
-const FALLBACK_LAST_UPDATED = "March 16, 2026";
+const FALLBACK_LAST_UPDATED = "December 21, 2026";
 const CONTACT_EMAIL = "sportsup99.info@gmail.com";
 
 function formatDate(value: string) {
@@ -95,7 +95,7 @@ export default function LegalPage() {
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
               This page contains legal notices, trademark attribution, and instructions
-              for rights holders who want content corrected or removed from SportsUP18.
+              for rights holders who want content corrected or removed from SportsUP99.
             </p>
           </div>
           <Link
@@ -125,6 +125,12 @@ export default function LegalPage() {
             className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-gray-200 hover:bg-white/10 transition-colors"
           >
             Terms of Service
+          </Link>
+          <Link
+            href="/rules"
+            className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-gray-200 hover:bg-white/10 transition-colors"
+          >
+            IPL &amp; WPL Rules
           </Link>
         </nav>
 
@@ -157,10 +163,10 @@ export default function LegalPage() {
               <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 shadow-lg shadow-black/40">
                 <h2 className="text-lg font-semibold mb-3">Publisher / Operator</h2>
                 <p className="text-sm text-gray-300 leading-relaxed">
-                  SportsUP18 is an independent, fan-made IPL &amp; WPL 2027 experience
-                  platform for exploring match data, team information, and modern sports
-                  product design. It is not an official product and is not affiliated
-                  with or endorsed by the BCCI, IPL, WPL, or any franchise.
+                  SportsUP99 is an independent, non-commercial, fan-made IPL &amp; WPL 2027
+                  cricket analytics and live-score platform. It is not an official product
+                  and is not affiliated with, sponsored by, or endorsed by the BCCI, IPL,
+                  WPL, or any franchise.
                 </p>
                 <p className="mt-4 text-sm text-gray-400">
                   This site may reference league/team names for identification. All
@@ -177,7 +183,7 @@ export default function LegalPage() {
                 </p>
                 <div className="mt-4 text-sm text-gray-200">
                   <p className="font-medium">Project Contact</p>
-                  <p className="text-gray-300">SportsUP18 (project owner)</p>
+                  <p className="text-gray-300">SportsUP99 (Independent Fan Platform)</p>
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
                     className="text-ipl-gold hover:text-ipl-gold/80 underline underline-offset-4"
@@ -190,41 +196,42 @@ export default function LegalPage() {
 
             <section className="space-y-6 mb-12">
               <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
-                <h2 className="text-lg font-semibold mb-3">Disclaimer</h2>
+                <h2 className="text-lg font-semibold mb-3">Disclaimer &amp; No Real-Money Gaming</h2>
                 <p className="text-sm text-gray-300 leading-relaxed">
-                  All match data, scores, analytics, and engagement components displayed on
-                  this site are for demonstration and entertainment only. They must not be
-                  used for betting or gambling of any kind. No guarantees are made about
-                  accuracy, completeness, or real-time availability.
+                  All match data, scores, analytics, predictions, and engagement tools on
+                  SportsUP99 are for informational and entertainment purposes only. Predictions
+                  and polls are 100% free fan-engagement features with no real-money wagering,
+                  cash prizes, or betting of any kind. Scores and schedules are compiled from
+                  public sources and may experience delays or inaccuracies.
                 </p>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
                 <h2 className="text-lg font-semibold mb-3">
-                  Trademarks &amp; affiliation
+                  Trademarks &amp; nominative fair use
                 </h2>
                 <p className="text-sm text-gray-300 leading-relaxed">
-                  IPL, WPL, BCCI, team names, team logos, and other brand features may be
-                  trademarks of their respective owners. Any such marks are used only for
-                  identification and informational purposes. SportsUP18 is not affiliated
-                  with or endorsed by any rights holder.
+                  BCCI, TATA IPL, WPL, team names, player names, stadium names, and related
+                  brand features are trademarks of their respective owners. Any such marks are
+                  used strictly for identification, news/editorial context, and informational
+                  purposes. SportsUP99 is not affiliated with or endorsed by any rights holder.
                 </p>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
-                <h2 className="text-lg font-semibold mb-3">Copyright &amp; takedown requests</h2>
+                <h2 className="text-lg font-semibold mb-3">Copyright &amp; takedown requests (48h review)</h2>
                 <p className="text-sm text-gray-300 leading-relaxed">
-                  If you believe content on this site infringes your rights, please email{" "}
+                  Stadium artwork and editorial graphics are illustrative or original/licensed
+                  assets. If you believe any content on this site infringes your rights, please email{" "}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
                     className="text-ipl-gold hover:text-ipl-gold/80 underline underline-offset-4 font-semibold"
                   >
                     {CONTACT_EMAIL}
                   </a>{" "}
-                  with (1) your name and a way to contact you, (2) the URL(s) of the
-                  content, (3) a description of the rights you believe are infringed, and
-                  (4) the action you are requesting (remove, correct, attribute). We will
-                  review and respond as quickly as possible.
+                  with (1) your name and contact details, (2) the exact URL(s), (3) a description
+                  of the rights concerned, and (4) the action requested (remove, correct, or
+                  attribute). Valid requests are reviewed within 48 hours.
                 </p>
               </div>
 
@@ -248,7 +255,7 @@ export default function LegalPage() {
                 Contact &amp; support
               </p>
               <p className="text-sm md:text-base text-gray-200 max-w-xl">
-                Have a legal or rights question about anything shown on SportsUP18? Reach out by
+                Have a legal or rights question about anything shown on SportsUP99? Reach out by
                 email and we will review your request as quickly as possible.
               </p>
             </div>
@@ -266,7 +273,7 @@ export default function LegalPage() {
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
           <p>
-            &copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2027 Experience Platform.
+            &copy; {new Date().getFullYear()} SportsUP99 IPL &amp; WPL 2027 Experience Platform.
             All rights reserved.
           </p>
           <div className="flex flex-wrap gap-4">

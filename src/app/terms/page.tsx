@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const REQUIRED_TERMS_VERSION = "1.1";
-const FALLBACK_LAST_UPDATED = "March 16, 2026";
+const REQUIRED_TERMS_VERSION = "1.2";
+const FALLBACK_LAST_UPDATED = "December 21, 2026";
 const CONTACT_EMAIL = "sportsup99.info@gmail.com";
 
 type LegalPanel = { id: string; title: string; body: string };
@@ -95,7 +95,7 @@ export default function TermsPage() {
               {updatedAt ? formatDate(updatedAt) : FALLBACK_LAST_UPDATED}
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
-              Please read these terms carefully. By using SportsUP18 (IPL &amp; WPL 2027),
+              Please read these terms carefully. By using SportsUP99 (IPL &amp; WPL 2027),
               you agree to the conditions below.
             </p>
           </div>
@@ -127,6 +127,12 @@ export default function TermsPage() {
           >
             Terms of Service
           </Link>
+          <Link
+            href="/rules"
+            className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-gray-200 hover:bg-white/10 transition-colors"
+          >
+            IPL &amp; WPL Rules
+          </Link>
         </nav>
 
         {panels && panels.length > 0 ? (
@@ -157,7 +163,7 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
               <h2 className="text-lg font-semibold mb-3">1. Acceptance &amp; updates</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                By accessing or using SportsUP18, you agree to these Terms of Service and
+                By accessing or using SportsUP99, you agree to these Terms of Service and
                 our{" "}
                 <Link
                   href="/privacy"
@@ -174,14 +180,14 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">2. Nature of the service</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP18 is an independent, fan-made IPL &amp; WPL 2027 experience
-                platform. It is not affiliated with or endorsed by the BCCI, IPL, WPL, or
-                any franchise. Features may change, break, or be reset as the project
-                evolves.
+                SportsUP99 is an independent, non-commercial, fan-made IPL &amp; WPL 2027
+                experience platform. It is not affiliated with or endorsed by the BCCI, IPL,
+                WPL, or any franchise. Features may change or be updated as the season evolves.
               </p>
               <p className="text-sm text-gray-400 leading-relaxed">
-                Content is provided for information, learning, and entertainment only and
-                must not be used for betting, gambling, or financial decisions.
+                Content, predictions, and polls are 100% free entertainment and informational
+                features with no real-money wagering, cash prizes, or betting. They must not
+                be used for gambling or financial decisions.
               </p>
             </div>
 
@@ -205,10 +211,10 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">4. User content &amp; moderation</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP18 may include user-generated content (for example, live chat).
-                You are solely responsible for what you post. We may remove content or
-                restrict accounts at any time to keep the community safe or to enforce
-                these terms.
+                SportsUP99 may include user-generated content (for example, live chat or
+                predictions). You are solely responsible for what you post. We may remove
+                content or restrict accounts at any time to keep the community safe or to
+                enforce these terms.
               </p>
             </div>
 
@@ -243,9 +249,10 @@ export default function TermsPage() {
                 7. Intellectual property &amp; trademarks
               </h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                The SportsUP18 site, UI/UX, and code are owned by the project owner.
-                Third-party trademarks (including league/team names and logos) belong to
-                their respective owners and may be used only for identification.
+                The SportsUP99 site, UI/UX, and code are owned by the project owner.
+                Third-party trademarks (including BCCI, IPL, WPL, team names, and logos)
+                belong to their respective owners and are used strictly for identification
+                and informational purposes.
               </p>
             </div>
 
@@ -278,7 +285,22 @@ export default function TermsPage() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
-              <h2 className="text-lg font-semibold mb-2">11. Contact</h2>
+              <h2 className="text-lg font-semibold mb-2">11. Governing law &amp; dispute resolution</h2>
+              <p className="text-sm text-gray-300 leading-relaxed">
+                These Terms are governed by the laws of India. Before initiating any formal
+                claim, you agree to contact us first at{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="text-ipl-gold hover:text-ipl-gold/80 underline underline-offset-4"
+                >
+                  {CONTACT_EMAIL}
+                </a>{" "}
+                to try resolving the matter informally.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
+              <h2 className="text-lg font-semibold mb-2">12. Contact</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
                 For questions about these Terms of Service, please contact us by email:
               </p>
@@ -320,7 +342,7 @@ export default function TermsPage() {
         </section>
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
-          <p>&copy; {new Date().getFullYear()} SportsUP18 IPL &amp; WPL 2027 Experience Platform.</p>
+          <p>&copy; {new Date().getFullYear()} SportsUP99 IPL &amp; WPL 2027 Experience Platform.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/legal" className="hover:text-ipl-gold transition-colors">
               Legal
