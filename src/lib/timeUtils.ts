@@ -20,11 +20,17 @@ export function convertISTToLocalTime(istTime: string, date: string): {
       throw new Error('Missing time or date');
     }
 
-    // Parse IST time (HH:MM format)
-    const [hoursRaw, minutesRaw] = safeTime.split(':');
-    const hours = Number(hoursRaw);
-    const minutes = Number(minutesRaw ?? 0);
-    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
+    // Parse IST time (supports "19:30", "7:30 PM", "7:30 PM IST", etc.)
+    const timeMatch = safeTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+    if (!timeMatch) {
+      throw new Error('Invalid time');
+    }
+    let hours = Number(timeMatch[1]);
+    const minutes = Number(timeMatch[2]);
+    const period = (timeMatch[3] || '').toUpperCase();
+    if (period === 'PM' && hours < 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
       throw new Error('Invalid time');
     }
     

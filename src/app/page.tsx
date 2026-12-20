@@ -1478,7 +1478,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Featured Matches Section - Enhanced */}
+        {/* Featured Matches Section - Only shown when 2027 matches exist */}
+        {(iplLoading || wplLoading || ipl2027Matches.length > 0 || wpl2027Matches.length > 0) && (
         <section className="relative py-24 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-blue-950/10 via-transparent to-transparent" />
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1515,7 +1516,7 @@ export default function Home() {
               <MatchesSkeleton />
             ) : (
 	              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-	                {[...iplMatches.slice(0, 3), ...wplMatches.slice(0, 3)]
+	                {[...ipl2027Matches.slice(0, 3), ...wpl2027Matches.slice(0, 3)]
 	                  .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 	                  .slice(0, 6)
 	                  .map((match, idx) => {
@@ -1609,6 +1610,7 @@ export default function Home() {
 	            )}
 	          </div>
 	        </section>
+        )}
 
         {/* Teams Showcase Section - Enhanced */}
         <section className="relative py-24 overflow-hidden">
