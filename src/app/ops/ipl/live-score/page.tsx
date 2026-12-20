@@ -353,6 +353,7 @@ export default function IPLAdminLiveScoreTablePage() {
   const [fastNotes, setFastNotes] = useState<string>('');
   const [fastOverrideOver, setFastOverrideOver] = useState<string>('');
   const [fastOverrideBall, setFastOverrideBall] = useState<string>('');
+  const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
   const [autoSwapStrike, setAutoSwapStrike] = useState(true);
   const playoffSyncAttemptedRef = useRef<Record<number, boolean>>({});
 
@@ -3464,9 +3465,18 @@ export default function IPLAdminLiveScoreTablePage() {
 
       <header className="mb-6 flex flex-col gap-5 2xl:flex-row 2xl:items-end 2xl:justify-between">
         <div className="max-w-3xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#d7a85b]/30 bg-[#d7a85b]/10 px-3 py-1 text-xs font-semibold text-[#f2d39a]">
-            <span className="ipl-live-pulse h-2 w-2 rounded-full bg-[#4cc39a]" />
-            IPL 2026 scoring console
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#d7a85b]/30 bg-[#d7a85b]/10 px-3 py-1 text-xs font-semibold text-[#f2d39a]">
+              <span className="ipl-live-pulse h-2 w-2 rounded-full bg-[#4cc39a]" />
+              IPL 2027 scoring console
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowShortcuts((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 hover:bg-white/10"
+            >
+              ? Shortcuts
+            </button>
           </div>
           <div className="flex items-center gap-3">
             <Activity className="h-7 w-7 text-[#d7a85b]" />
@@ -3499,6 +3509,91 @@ export default function IPLAdminLiveScoreTablePage() {
           </div>
         </div>
       </header>
+
+      {/* Keyboard Shortcuts Cheat-Sheet */}
+      {showShortcuts && (
+        <div className="mb-4 rounded-2xl border border-[#d7a85b]/35 bg-[#0d1c19]/95 p-4 text-xs text-white/85">
+          <div className="mb-2 flex items-center justify-between font-bold text-[#f2d39a]">
+            <span>Keyboard Scoring Shortcuts (when not typing in an input)</span>
+            <button type="button" onClick={() => setShowShortcuts(false)} className="text-white/60 hover:text-white">
+              Close
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              ['0–6', 'Record Runs'],
+              ['W', 'Toggle Wicket'],
+              ['D', 'Toggle Wide'],
+              ['N', 'Toggle No Ball'],
+              ['B', 'Toggle Byes'],
+              ['L', 'Toggle Leg Byes'],
+            ].map(([k, label]) => (
+              <span key={k} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1">
+                <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono font-bold text-white">{k}</kbd>
+                <span>{label}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 4-Step Matchday Guide & Sticky Mini-Scoreboard */}
+      <div className="sticky top-0 z-20 mb-5 rounded-2xl border border-white/10 bg-[#081311]/95 px-4 py-3 backdrop-blur-md shadow-lg space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 font-semibold">
+            <span className="text-[#f2d39a] font-bold">{matchTitle || 'Select a Match'}</span>
+            <span className="text-white/40">•</span>
+            <span className="text-white">
+              Inn {fastInnings} · Next: {fastInningsComplete ? `${MAX_OVERS}.0 done` : `${fastNextBall.over}.${fastNextBall.ball}`}
+            </span>
+            <span className="text-white/40">•</span>
+            <span className="text-[#9cf2c8]">CRR: {currentRunRate}</span>
+            <span className="text-white/40">•</span>
+            <span className="text-white/70">{currentPhase}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            {[
+              { step: '1. Match & Toss', done: Boolean(selectedMatchId) },
+              { step: '2. Striker & Bowler', done: Boolean(fastStrikerId && fastNonStrikerId && fastBowlerId) },
+              { step: '3. Ball-by-Ball', done: Number(fastNextBall.over) > 0 || Number(fastNextBall.ball) > 1 },
+              { step: '4. Finalize', done: fastInningsComplete },
+            ].map((s) => (
+              <span
+                key={s.step}
+                className={`rounded-full px-2.5 py-0.5 font-semibold border ${
+                  s.done
+                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                    : 'border-white/10 bg-white/5 text-white/60'
+                }`}
+              >
+                {s.done ? '✓ ' : ''}
+                {s.step}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Smart Admin Reminders: End-of-Over Bowler & Missing Striker */}
+        {((Number(fastNextBall.ball) === 1 && Number(fastNextBall.over) > 0 && !fastInningsComplete) || !fastStrikerId || !fastBowlerId) && (
+          <div className="flex flex-wrap gap-2 text-xs">
+            {Number(fastNextBall.ball) === 1 && Number(fastNextBall.over) > 0 && !fastInningsComplete && (
+              <div className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-amber-200 font-semibold">
+                Over {fastNextBall.over} complete — verify or select the <strong>Next Bowler</strong> before scoring ball {fastNextBall.over}.1.
+              </div>
+            )}
+            {(!fastStrikerId || !fastNonStrikerId) && (
+              <div className="rounded-lg border border-rose-400/40 bg-rose-500/15 px-3 py-1 text-rose-200 font-semibold">
+                Select both <strong>Striker &amp; Non-Striker</strong> (or incoming batter after a wicket).
+              </div>
+            )}
+            {!fastBowlerId && (
+              <div className="rounded-lg border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-sky-200 font-semibold">
+                Select an active <strong>Bowler</strong> to start scoring.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         <div className="oil-panel p-4 shadow-xl shadow-black/15">
