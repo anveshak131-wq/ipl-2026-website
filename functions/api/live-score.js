@@ -4,10 +4,30 @@ export const onRequest = async (context) => {
   const method = request.method;
 
   try {
-    // GET current match live score (public)
+    // GET current match live score (public, Edge Cached for 5s)
     if (method === 'GET') {
       const matchId = searchParams.get('matchId') || 'current';
-      const liveScore = await env.SPORTS_KV.get(`live:${matchId}`);
+      const cache = typeof caches !== 'undefined' ? caches.default : null;
+      const cacheKey = cache ? new Request(request.url, { method: 'GET' }) : null;
+      const bypassCache = request.headers.get('cache-control')?.includes('no-cache');
+
+      if (cache && cacheKey && !bypassCache) {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      }
+
+      let liveScore = null;
+      if (env.DB) {
+        try {
+          const row = await env.DB.prepare('SELECT payload FROM live_scores WHERE match_id = ?').bind(matchId).first();
+          if (row?.payload) liveScore = row.payload;
+        } catch {
+          // fallback to KV if D1 table/binding unavailable
+        }
+      }
+      if (!liveScore && env.SPORTS_KV) {
+        liveScore = await env.SPORTS_KV.get(`live:${matchId}`);
+      }
 
       if (!liveScore) {
         return new Response(
@@ -43,10 +63,18 @@ export const onRequest = async (context) => {
         );
       }
 
-      return new Response(JSON.stringify(JSON.parse(liveScore)), {
+      const res = new Response(JSON.stringify(JSON.parse(liveScore)), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=5, s-maxage=5, stale-while-revalidate=10',
+        },
       });
+      if (cache && cacheKey && !bypassCache) {
+        if (context.waitUntil) context.waitUntil(cache.put(cacheKey, res.clone()));
+        else cache.put(cacheKey, res.clone());
+      }
+      return res;
     }
 
     // POST update live score (admin only)
@@ -100,9 +128,22 @@ export const onRequest = async (context) => {
 
       const { matchId = 'current', scoreUpdate } = await request.json();
 
-      // Get current score or create new
+      // Get current score from D1 (with KV fallback) or create new
+      let existingRaw = null;
+      if (env.DB) {
+        try {
+          const row = await env.DB.prepare('SELECT payload FROM live_scores WHERE match_id = ?').bind(matchId).first();
+          if (row?.payload) existingRaw = row.payload;
+        } catch {
+          // ignore
+        }
+      }
+      if (!existingRaw && env.SPORTS_KV) {
+        existingRaw = await env.SPORTS_KV.get(`live:${matchId}`);
+      }
+
       let liveScore = JSON.parse(
-        (await env.SPORTS_KV.get(`live:${matchId}`)) ||
+        existingRaw ||
           JSON.stringify({
             matchId,
             team1: { name: 'RCB', runs: 0, wickets: 0, overs: 0 },
@@ -134,12 +175,31 @@ export const onRequest = async (context) => {
       );
 
       // Update with new data
-      liveScore = { ...liveScore, ...scoreUpdate, lastUpdated: new Date().toISOString() };
+      const nowIso = new Date().toISOString();
+      liveScore = { ...liveScore, ...scoreUpdate, lastUpdated: nowIso };
+      const serialized = JSON.stringify(liveScore);
 
-      // Store updated score
-      await env.SPORTS_KV.put(`live:${matchId}`, JSON.stringify(liveScore), {
-        expirationTtl: 604800, // 7 days
-      });
+      // Store updated score in Cloudflare D1 (100k writes/day free), fallback to KV
+      if (env.DB) {
+        await env.DB.prepare(
+          'INSERT INTO live_scores (match_id, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(match_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at'
+        )
+          .bind(matchId, serialized, nowIso)
+          .run();
+      } else if (env.SPORTS_KV) {
+        await env.SPORTS_KV.put(`live:${matchId}`, serialized, {
+          expirationTtl: 604800, // 7 days
+        });
+      }
+
+      // Immediately purge Edge Cache for this matchId so fans get the new score instantly
+      if (typeof caches !== 'undefined') {
+        const publicUrl = new URL(request.url);
+        publicUrl.searchParams.set('matchId', matchId);
+        const purgeReq = new Request(publicUrl.toString(), { method: 'GET' });
+        if (context.waitUntil) context.waitUntil(caches.default.delete(purgeReq));
+        else await caches.default.delete(purgeReq);
+      }
 
       return new Response(JSON.stringify({ success: true, liveScore }), {
         status: 200,
