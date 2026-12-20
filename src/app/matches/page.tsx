@@ -608,10 +608,10 @@ export default function MatchesPage() {
                   </div>
                 )}
               </AnimatePresence>
-            </div>
 
-            <div className="mt-10">
-              <PlayoffBracket matches={season2026Matches} standings={teams} />
+              <div className="mt-10">
+                <PlayoffBracket matches={season2026Matches} standings={teams} />
+              </div>
             </div>
           )}
 
