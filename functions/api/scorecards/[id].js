@@ -6,6 +6,14 @@
 import { appendAdminAuditLog } from '../_adminActivity.js';
 import { validateScorecardForPublish } from '../_scorecardValidation.js';
 import { requireAdminMutation } from '../../_adminAuth.js';
+import {
+  deleteScorecardById,
+  getScorecardById,
+  purgeScorecardCaches,
+  upsertScorecardInD1,
+} from '../_scorecardsStore.js';
+
+const CACHE_TTL_SECONDS = 30;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,20 +33,40 @@ export async function onRequest(context) {
   try {
     const url = new URL(request.url);
 
-    // GET specific scorecard
+    // GET specific scorecard (Edge Cached for 30s on public requests)
     if (request.method === 'GET') {
-      const scorecardData = await env.IPL_CACHE.get(`scorecard_${scorecardId}`);
-      if (!scorecardData) {
+      const hasAuth = Boolean(request.headers.get('authorization') || request.headers.get('Authorization'));
+      const bypassCache = request.headers.get('cache-control')?.includes('no-cache') || url.searchParams.get('nocache') === '1';
+      const shouldCache = !hasAuth && !bypassCache;
+      const cache = shouldCache && typeof caches !== 'undefined' ? caches.default : null;
+      const cacheKey = cache ? new Request(request.url, { method: 'GET' }) : null;
+
+      if (cache && cacheKey) {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      }
+
+      const scorecard = await getScorecardById(env, scorecardId);
+      if (!scorecard) {
         return new Response(JSON.stringify({ error: 'Scorecard not found' }), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
       }
-      
-      return new Response(scorecardData, {
+
+      const response = new Response(JSON.stringify(scorecard), {
         status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+          ...(shouldCache ? { 'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}` } : {}),
+        },
       });
+      if (cache && cacheKey) {
+        if (context.waitUntil) context.waitUntil(cache.put(cacheKey, response.clone()));
+        else cache.put(cacheKey, response.clone());
+      }
+      return response;
     }
 
     // PUT update scorecard
@@ -48,8 +76,8 @@ export async function onRequest(context) {
         return auth.response;
       }
 
-      const existingData = await env.IPL_CACHE.get(`scorecard_${scorecardId}`);
-      if (!existingData) {
+      const existingScorecard = await getScorecardById(env, scorecardId);
+      if (!existingScorecard) {
         return new Response(JSON.stringify({ error: 'Scorecard not found' }), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -60,8 +88,33 @@ export async function onRequest(context) {
       const validationOverride =
         rawUpdateData?.validationOverride === true ||
         url.searchParams.get('validationOverride') === '1';
-      const { validationOverride: _validationOverride, ...updateData } = rawUpdateData;
-      const existingScorecard = JSON.parse(existingData);
+      const expectedUpdatedAt = rawUpdateData?.expectedUpdatedAt;
+      const forceOverwrite = rawUpdateData?.forceOverwrite === true;
+      const {
+        validationOverride: _validationOverride,
+        expectedUpdatedAt: _expectedUpdatedAt,
+        forceOverwrite: _forceOverwrite,
+        ...updateData
+      } = rawUpdateData;
+
+      if (
+        expectedUpdatedAt &&
+        existingScorecard.updatedAt &&
+        expectedUpdatedAt !== existingScorecard.updatedAt &&
+        !forceOverwrite
+      ) {
+        return new Response(
+          JSON.stringify({
+            error: 'Scorecard was updated elsewhere (e.g. Live Score or another admin). Reload before saving or force overwrite.',
+            conflict: true,
+            latestUpdatedAt: existingScorecard.updatedAt,
+          }),
+          {
+            status: 409,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      }
       
       const updatedScorecard = {
         ...existingScorecard,
@@ -96,10 +149,15 @@ export async function onRequest(context) {
         }
       }
 
-      await env.IPL_CACHE.put(
-        `scorecard_${scorecardId}`,
-        JSON.stringify(updatedScorecard)
-      );
+      const savedToD1 = await upsertScorecardInD1(env, updatedScorecard);
+      if (!savedToD1 && env.IPL_CACHE) {
+        await env.IPL_CACHE.put(
+          `scorecard_${scorecardId}`,
+          JSON.stringify(updatedScorecard)
+        );
+      }
+
+      await purgeScorecardCaches(request, updatedScorecard);
 
       if (existingScorecard.draft !== false && updatedScorecard.draft === false) {
         await appendAdminAuditLog(request, env, {
@@ -130,15 +188,16 @@ export async function onRequest(context) {
         return auth.response;
       }
 
-      const existingData = await env.IPL_CACHE.get(`scorecard_${scorecardId}`);
-      if (!existingData) {
+      const existingScorecard = await getScorecardById(env, scorecardId);
+      if (!existingScorecard) {
         return new Response(JSON.stringify({ error: 'Scorecard not found' }), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
       }
 
-      await env.IPL_CACHE.delete(`scorecard_${scorecardId}`);
+      await deleteScorecardById(env, scorecardId);
+      await purgeScorecardCaches(request, existingScorecard);
 
       return new Response(JSON.stringify({ message: 'Scorecard deleted successfully' }), {
         status: 200,

@@ -4,6 +4,13 @@
  * Individual scorecard operations are handled by [id].js
  */
 import { requireAdminMutation } from '../_adminAuth.js';
+import {
+  getScorecardTimestamp,
+  listScorecards,
+  normalizeLeague,
+  purgeScorecardCaches,
+  upsertScorecardInD1,
+} from './_scorecardsStore.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,44 +19,6 @@ const corsHeaders = {
 };
 
 const CACHE_TTL_SECONDS = 30;
-
-const IPL_TEAM_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '16', '17', '18', '19', '20']);
-const WPL_TEAM_IDS = new Set(['11', '12', '13', '14', '15']);
-
-function normalizeLeague(value) {
-  return value === 'ipl' || value === 'wpl' ? value : null;
-}
-
-function inferLeagueFromScorecard(scorecard) {
-  const explicit = normalizeLeague(scorecard?.league);
-
-  const team1Id = String(scorecard?.matchInfo?.team1?.id ?? scorecard?.matchInfo?.team1Id ?? '');
-  const team2Id = String(scorecard?.matchInfo?.team2?.id ?? scorecard?.matchInfo?.team2Id ?? '');
-
-  let teamBased = null;
-  if (WPL_TEAM_IDS.has(team1Id) || WPL_TEAM_IDS.has(team2Id)) teamBased = 'wpl';
-  if (IPL_TEAM_IDS.has(team1Id) || IPL_TEAM_IDS.has(team2Id)) teamBased = teamBased || 'ipl';
-
-  // If the stored league conflicts with team IDs, trust team IDs.
-  if (explicit && teamBased && explicit !== teamBased) return teamBased;
-  if (explicit) return explicit;
-  if (teamBased) return teamBased;
-
-  const team1Name = String(scorecard?.matchInfo?.team1?.name || '').toLowerCase();
-  const team2Name = String(scorecard?.matchInfo?.team2?.name || '').toLowerCase();
-  if (team1Name.includes('(wpl)') || team2Name.includes('(wpl)')) return 'wpl';
-
-  return null;
-}
-
-function getScorecardTimestamp(scorecard) {
-  const candidates = [scorecard?.updatedAt, scorecard?.publishedAt, scorecard?.createdAt];
-  for (const value of candidates) {
-    const t = new Date(value).getTime();
-    if (!Number.isNaN(t)) return t;
-  }
-  return 0;
-}
 
 // Helper: generate unique ID
 function generateId() {
@@ -93,30 +62,12 @@ export async function onRequest(context) {
     const matchId = url.searchParams.get('matchId');
     const leagueParam = normalizeLeague(url.searchParams.get('league'));
 
-    // GET scorecard(s)
+    // GET scorecard(s) (D1 primary + KV fallback, Edge Cached for 30s)
     if (request.method === 'GET') {
       if (isMatchQuery && matchId) {
-        // Get all scorecards for a specific match
-        const list = await env.IPL_CACHE.list({ prefix: 'scorecard_' });
-        let scorecards = [];
-        
-        for (const item of list.keys) {
-          try {
-            const scorecard = JSON.parse(await env.IPL_CACHE.get(item.name));
-            if (scorecard.matchId === matchId) {
-              scorecards.push(scorecard);
-            }
-          } catch (error) {
-            console.error(`Error parsing scorecard ${item.name}:`, error);
-          }
-        }
-
-        if (leagueParam) {
-          scorecards = scorecards.filter((sc) => inferLeagueFromScorecard(sc) === leagueParam);
-        }
-
+        const scorecards = await listScorecards(env, { matchId, league: leagueParam });
         scorecards.sort((a, b) => getScorecardTimestamp(b) - getScorecardTimestamp(a));
-        
+
         return maybeCache(
           new Response(JSON.stringify(scorecards), {
             status: 200,
@@ -124,25 +75,9 @@ export async function onRequest(context) {
           })
         );
       } else {
-        // Get all scorecards
-        const list = await env.IPL_CACHE.list({ prefix: 'scorecard_' });
-        let scorecards = [];
-        
-        for (const item of list.keys) {
-          try {
-            const scorecard = JSON.parse(await env.IPL_CACHE.get(item.name));
-            scorecards.push(scorecard);
-          } catch (error) {
-            console.error(`Error parsing scorecard ${item.name}:`, error);
-          }
-        }
-
-        if (leagueParam) {
-          scorecards = scorecards.filter((sc) => inferLeagueFromScorecard(sc) === leagueParam);
-        }
-
+        const scorecards = await listScorecards(env, { league: leagueParam });
         scorecards.sort((a, b) => getScorecardTimestamp(b) - getScorecardTimestamp(a));
-        
+
         return maybeCache(
           new Response(JSON.stringify(scorecards), {
             status: 200,
@@ -178,10 +113,15 @@ export async function onRequest(context) {
         draft: true // Default to draft mode
       };
 
-      await env.IPL_CACHE.put(
-        `scorecard_${scorecardId}`,
-        JSON.stringify(scorecard)
-      );
+      const savedToD1 = await upsertScorecardInD1(env, scorecard);
+      if (!savedToD1 && env.IPL_CACHE) {
+        await env.IPL_CACHE.put(
+          `scorecard_${scorecardId}`,
+          JSON.stringify(scorecard)
+        );
+      }
+
+      await purgeScorecardCaches(request, scorecard);
 
       return new Response(JSON.stringify(scorecard), {
         status: 201,

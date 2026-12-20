@@ -618,14 +618,51 @@ export default function ScorecardAdminPage() {
         return;
       }
 
-      const response = await fetch(`${base}${endpoint}`, {
+      const payloadToSend = scorecard.id
+        ? { ...scorecard, expectedUpdatedAt: scorecard.updatedAt }
+        : scorecard;
+
+      let response = await fetch(`${base}${endpoint}`, {
         method,
         headers: { 
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(scorecard),
+        body: JSON.stringify(payloadToSend),
       });
+
+      if (response.status === 409) {
+        const conflictData = await response.json().catch(() => ({}));
+        if (conflictData?.conflict) {
+          const shouldOverwrite = typeof window !== 'undefined'
+            ? window.confirm(
+                'This scorecard was updated elsewhere (e.g. Live Score or another admin). Click OK to overwrite with your changes, or Cancel to reload the latest version.'
+              )
+            : false;
+
+          if (shouldOverwrite) {
+            response = await fetch(`${base}${endpoint}`, {
+              method,
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+              },
+              body: JSON.stringify({ ...scorecard, forceOverwrite: true }),
+            });
+          } else {
+            const latestRes = await fetch(`${base}/api/scorecards/${scorecard.id}?nocache=1`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (latestRes.ok) {
+              const latest = await latestRes.json();
+              setScorecard(latest);
+              setMessage('↻ Reloaded latest scorecard from server');
+              setSaving(false);
+              return;
+            }
+          }
+        }
+      }
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -2621,6 +2658,20 @@ export default function ScorecardAdminPage() {
                 Change Match
               </button>
             </div>
+
+            {selectedMatch?.status === 'live' && (
+              <div className="mb-5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <span>
+                  ⚡ <strong>Match is currently LIVE.</strong> If another admin is scoring ball-by-ball on Live Score, saving here could overwrite live updates.
+                </span>
+                <a
+                  href="/ops/ipl/live-score"
+                  className="px-3 py-1.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-medium text-xs"
+                >
+                  Open Live Score →
+                </a>
+              </div>
+            )}
 
             {/* Tabs */}
             <div className="flex gap-2 mb-6 overflow-x-auto pb-2 border-b border-gray-700">

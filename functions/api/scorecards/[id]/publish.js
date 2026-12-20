@@ -6,6 +6,11 @@
 import { appendAdminAuditLog } from '../../_adminActivity.js';
 import { validateScorecardForPublish } from '../../_scorecardValidation.js';
 import { requireAdminMutation } from '../../../_adminAuth.js';
+import {
+  getScorecardById,
+  purgeScorecardCaches,
+  upsertScorecardInD1,
+} from '../../_scorecardsStore.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -30,9 +35,9 @@ export async function onRequest(context) {
         return auth.response;
       }
 
-      const existingData = await env.IPL_CACHE.get(`scorecard_${scorecardId}`);
+      const scorecard = await getScorecardById(env, scorecardId);
       
-      if (!existingData) {
+      if (!scorecard) {
         return new Response(JSON.stringify({ error: 'Scorecard not found' }), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -45,7 +50,6 @@ export async function onRequest(context) {
         body?.validationOverride === true ||
         url.searchParams.get('validationOverride') === '1';
 
-      const scorecard = JSON.parse(existingData);
       scorecard.draft = false;
       scorecard.publishedAt = new Date().toISOString();
       scorecard.updatedAt = new Date().toISOString();
@@ -74,10 +78,15 @@ export async function onRequest(context) {
         });
       }
 
-      await env.IPL_CACHE.put(
-        `scorecard_${scorecardId}`,
-        JSON.stringify(scorecard)
-      );
+      const savedToD1 = await upsertScorecardInD1(env, scorecard);
+      if (!savedToD1 && env.IPL_CACHE) {
+        await env.IPL_CACHE.put(
+          `scorecard_${scorecardId}`,
+          JSON.stringify(scorecard)
+        );
+      }
+
+      await purgeScorecardCaches(request, scorecard);
 
       await appendAdminAuditLog(request, env, {
         action: 'publish_scorecard',

@@ -1,3 +1,5 @@
+import { listScorecards } from './_scorecardsStore.js';
+
 function toNumber(value) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -86,29 +88,8 @@ async function getStoredMatches(env) {
 }
 
 async function getStoredScorecards(env, max = 500) {
-  if (!env?.IPL_CACHE) return [];
-
-  const scorecards = [];
-  let cursor;
-
-  do {
-    const list = await env.IPL_CACHE.list({ prefix: 'scorecard_', cursor });
-    cursor = list.cursor;
-
-    for (const item of list.keys || []) {
-      if (scorecards.length >= max) return scorecards;
-      const raw = await env.IPL_CACHE.get(item.name);
-      if (!raw) continue;
-
-      try {
-        scorecards.push(JSON.parse(raw));
-      } catch {
-        // Ignore malformed scorecard records.
-      }
-    }
-  } while (cursor);
-
-  return scorecards;
+  const scorecards = await listScorecards(env);
+  return Array.isArray(scorecards) ? scorecards.slice(0, max) : [];
 }
 
 function validateInningsTotals(scorecard, warnings) {
