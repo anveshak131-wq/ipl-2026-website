@@ -609,9 +609,15 @@ export default function MatchesPage() {
                 )}
               </AnimatePresence>
 
-              <div className="mt-10">
-                <PlayoffBracket matches={season2026Matches} standings={teams} />
-              </div>
+              {matches.some(
+                (m) =>
+                  (m.season === 2027 || String(m.date || '').startsWith('2027')) &&
+                  (m.status === 'completed' || m.status === 'live' || m.isPlayoff || m.playoffType)
+              ) && (
+                <div className="mt-10">
+                  <PlayoffBracket matches={season2026Matches} standings={teams} />
+                </div>
+              )}
             </div>
           )}
 
