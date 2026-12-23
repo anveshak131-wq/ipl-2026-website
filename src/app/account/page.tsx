@@ -491,7 +491,7 @@ export default function AccountPage() {
           <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-8 text-center shadow-2xl">
             <h1 className="text-3xl font-bold text-white mb-3">Your CricDeck18 Account</h1>
             <p className="text-gray-300 text-sm mb-6">
-              Sign in with Google or email to save your favorite IPL/WPL teams, make match predictions, and manage preferences.
+              Sign in with Google to save your favorite IPL/WPL teams, make match predictions, and manage preferences.
             </p>
 
             {error && (
@@ -508,183 +508,9 @@ export default function AccountPage() {
               <GoogleIcon />
               <span>Continue with Google</span>
             </button>
-
-            <div className="my-6 flex items-center gap-3">
-              <div className="h-px flex-1 bg-white/10" />
-              <span className="text-xs uppercase tracking-wider text-gray-400">or use email</span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthError(null);
-                  setShowAuthModal(true);
-                  setAuthMode('signin');
-                }}
-                className="flex-1 px-6 py-3 bg-ipl-gold hover:bg-ipl-gold/90 text-black font-semibold rounded-xl transition-colors cursor-pointer"
-              >
-                Sign In with Email
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthError(null);
-                  setShowAuthModal(true);
-                  setAuthMode('signup');
-                }}
-                className="flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl transition-colors cursor-pointer"
-              >
-                Create Account
-              </button>
-            </div>
           </div>
         </main>
         <Footer />
-
-        {/* Auth Modal */}
-        {showAuthModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowAuthModal(false)} />
-            <div className="relative z-10 w-full max-w-md mx-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl shadow-2xl border border-white/10 p-8">
-              <h2 className="text-2xl font-bold text-white mb-5">
-                {authMode === 'signin' ? 'Sign In' : 'Create Account'}
-              </h2>
-
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 bg-white hover:bg-gray-100 text-slate-900 font-semibold rounded-lg shadow transition-all cursor-pointer"
-              >
-                <GoogleIcon />
-                <span>Continue with Google</span>
-              </button>
-
-              <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-[11px] uppercase tracking-wider text-gray-400">or</span>
-                <div className="h-px flex-1 bg-white/10" />
-              </div>
-
-              {authError && (
-                <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
-                  {authError}
-                </div>
-              )}
-
-              <form onSubmit={handleAuth} className="space-y-4">
-                {authMode === 'signup' && (
-                  <input
-                    type="text"
-                    placeholder="Full Name"
-                    value={authFormData.name}
-                    onChange={(e) => setAuthFormData({ ...authFormData, name: e.target.value })}
-                    required
-                    className="w-full px-4 py-2 bg-slate-700 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-ipl-gold"
-                  />
-                )}
-                <input
-                  type="email"
-                  placeholder="Email"
-                  value={authFormData.email}
-                  onChange={(e) => setAuthFormData({ ...authFormData, email: e.target.value })}
-                  required
-                  className="w-full px-4 py-2 bg-slate-700 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-ipl-gold"
-                />
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={authFormData.password}
-                  onChange={(e) => setAuthFormData({ ...authFormData, password: e.target.value })}
-                  required
-                  minLength={authMode === 'signup' ? 12 : 1}
-                  className="w-full px-4 py-2 bg-slate-700 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-ipl-gold"
-                />
-
-                {authMode === 'signup' && authFormData.password && (
-                  <div className="space-y-1 text-xs mt-1">
-                    <div className="flex items-center justify-between text-gray-400">
-                      <span>Password strength</span>
-                      <span
-                        className={
-                          passwordStrength.label === 'Weak'
-                            ? 'text-red-400'
-                            : passwordStrength.label === 'Medium'
-                              ? 'text-yellow-400'
-                              : 'text-emerald-400'
-                        }
-                      >
-                        {passwordStrength.label}
-                      </span>
-                    </div>
-                    <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
-                      <div
-                        className={
-                          'h-full transition-all ' +
-                          (passwordStrength.label === 'Weak'
-                            ? 'bg-red-500'
-                            : passwordStrength.label === 'Medium'
-                              ? 'bg-yellow-500'
-                              : 'bg-emerald-500')
-                        }
-                        style={{ width: `${Math.max(15, (passwordStrength.score / 5) * 100)}%` }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-gray-400">
-                      Use at least 12 characters with a mix of letters, numbers, and symbols.
-                    </p>
-                  </div>
-                )}
-
-                {authMode === 'signup' && turnstileSiteKey && (
-                  <div className="mt-3 space-y-1">
-                    <div id="turnstile-container" className="flex justify-center" />
-                    <p className="text-[11px] text-gray-400 text-center">
-                      Quick security check to prevent spam accounts.
-                    </p>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={authSubmitting}
-                  className="w-full px-4 py-2.5 bg-ipl-gold hover:bg-ipl-gold/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-60 cursor-pointer"
-                >
-                  {authSubmitting
-                    ? 'Please wait…'
-                    : authMode === 'signin'
-                      ? 'Sign In'
-                      : 'Create Account'}
-                </button>
-              </form>
-
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthError(null);
-                    setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
-                  }}
-                  className="text-ipl-gold hover:text-ipl-gold/80 text-sm cursor-pointer"
-                >
-                  {authMode === 'signin' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(false)}
-                className="absolute top-4 right-4 text-gray-400 hover:text-gray-300 cursor-pointer"
-                aria-label="Close sign in dialog"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     );
   }
@@ -824,60 +650,9 @@ export default function AccountPage() {
               <Icon name="stats" size={16} /> Security
             </h2>
 
-            {!hasPassword && (
-              <p className="text-xs text-sky-200/90 bg-sky-500/10 border border-sky-500/30 rounded-xl px-3 py-2">
-                Signed in with Google. You can optionally add a backup password for email sign-in.
-              </p>
-            )}
-
-            <div className="space-y-3">
-              {hasPassword && (
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1">Current password</label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full bg-white/5 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-ipl-gold focus:ring-2 focus:ring-ipl-gold/20 transition-all"
-                  />
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
-                  {hasPassword ? 'New password' : 'Set backup password'}
-                </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-ipl-gold focus:ring-2 focus:ring-ipl-gold/20 transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Confirm password</label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-ipl-gold focus:ring-2 focus:ring-ipl-gold/20 transition-all"
-                />
-              </div>
-              <p className="text-[11px] text-gray-500">
-                Passwords must be at least 12 characters. Avoid common phrases like &quot;password&quot; or &quot;123456&quot;.
-              </p>
-              <button
-                type="button"
-                onClick={handleChangePassword}
-                disabled={changingPassword}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {changingPassword
-                  ? 'Saving…'
-                  : hasPassword
-                    ? 'Change password'
-                    : 'Set backup password'}
-              </button>
-            </div>
+            <p className="text-xs text-sky-200/90 bg-sky-500/10 border border-sky-500/30 rounded-xl px-3 py-2">
+              Signed in securely with Google OAuth. No passwords are stored for your account.
+            </p>
 
             <div className="mt-4 pt-4 border-t border-white/10 space-y-2 text-xs text-gray-300">
               <div className="flex items-center justify-between">
