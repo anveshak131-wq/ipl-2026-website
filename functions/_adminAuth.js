@@ -620,7 +620,10 @@ export async function requireAdminMutation(request, env, allowedRoles = ADMIN_RO
     };
   }
 
-  if (result.provider === 'google_session') {
+  const method = (request.method || 'GET').toUpperCase();
+  const isWriteMethod = method === 'POST' || method === 'PUT' || method === 'DELETE' || method === 'PATCH';
+
+  if (isWriteMethod && result.provider === 'google_session') {
     const csrfValid = await verifyAdminCsrfToken(request, env || {}, result.session);
     if (!csrfValid) {
       return {
