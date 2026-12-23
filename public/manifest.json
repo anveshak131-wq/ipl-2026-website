@@ -1,0 +1,17 @@
+{
+  "name": "CricDeck18 — IPL & WPL 2027 Match Centre",
+  "short_name": "CricDeck18",
+  "description": "Live scores, fixtures, points tables, squads, player stats, and cricket news for IPL & WPL 2027.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#0b1325",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

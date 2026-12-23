@@ -42,7 +42,7 @@ export default function AdminLogin({ redirectTo }: AdminLoginProps) {
             <span className="text-white font-bold text-2xl">IPL</span>
           </div>
           <h2 className="text-3xl font-bold text-white mb-2">
-            Admin Login
+            CricDeck18 Admin
           </h2>
           <p className="text-gray-400">
             Sign in with the allowlisted Google account

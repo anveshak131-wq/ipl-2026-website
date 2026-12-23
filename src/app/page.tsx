@@ -516,6 +516,11 @@ export default function Home() {
 
               {/* Main Heading with Staggered Animation */}
               <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-amber-300">
+                  <span>CricDeck18</span>
+                  <span className="text-amber-400/50">•</span>
+                  <span className="text-slate-200">IPL &amp; WPL 2027 Hub</span>
+                </div>
                 <motion.h1
                   initial={{ opacity: 0, y: 50 }}
                   animate={{ opacity: 1, y: 0 }}

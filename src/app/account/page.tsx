@@ -489,7 +489,7 @@ export default function AccountPage() {
         <Navbar />
         <main className="max-w-xl mx-auto px-4 py-16">
           <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-8 text-center shadow-2xl">
-            <h1 className="text-3xl font-bold text-white mb-3">Your SportsUP99 Account</h1>
+            <h1 className="text-3xl font-bold text-white mb-3">Your CricDeck18 Account</h1>
             <p className="text-gray-300 text-sm mb-6">
               Sign in with Google or email to save your favorite IPL/WPL teams, make match predictions, and manage preferences.
             </p>

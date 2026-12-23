@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description: "CricDeck18 brings IPL and WPL 2027 live scores, fixtures, points tables, squads, player stats, Orange Cap, Purple Cap, match reports, and cricket news into one match centre.",
   keywords: "CricDeck18, IPL 2027, WPL 2027, cricket live scores, fixtures, points table, Orange Cap, Purple Cap, Indian Premier League, Women's Premier League, teams, players, scorecards",
   authors: [{ name: "CricDeck18" }],
+  manifest: "/manifest.json",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

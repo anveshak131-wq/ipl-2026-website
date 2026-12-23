@@ -429,7 +429,7 @@ export const onRequest = async (context) => {
     // Get origin for logo URL
     const url = new URL(request.url);
     const origin = url.origin;
-    const logoUrl = `${origin}/logos/sportsup18_logo_round.svg`;
+    const logoUrl = `${origin}/favicon.svg`;
 
     // Process and send emails
     const sentEmails = [];
@@ -465,7 +465,7 @@ export const onRequest = async (context) => {
         if (processedBody.includes('<!DOCTYPE') || processedBody.includes('<html>')) {
           if (!processedBody.includes('<img') || (!processedBody.includes(logoUrl) && !processedBody.includes('{{logoUrl}}'))) {
             const logoHtml = `<div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: linear-gradient(135deg, #0D1120 0%, #1A2035 100%); border-radius: 12px 12px 0 0;">
-  <img src="${logoUrl}" alt="SportsUP Logo" style="max-width: 200px; height: auto; display: block; margin: 0 auto;" />
+  <img src="${logoUrl}" alt="CricDeck18 Logo" style="max-width: 72px; height: auto; display: block; margin: 0 auto;" />
 </div>`;
 
             if (processedBody.includes('<body')) {
@@ -476,7 +476,7 @@ export const onRequest = async (context) => {
           }
         } else {
           const logoHeader = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-     🏏 SPORTSUP - Your Cricket Destination 🏏
+     🏏 CRICDECK18 — Your IPL &amp; WPL 2027 Match Centre 🏏
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 [View Logo: ${logoUrl}]
@@ -489,16 +489,16 @@ export const onRequest = async (context) => {
 
         // Determine the "from" address based on configured email service
         // For Resend, use the verified domain or onboarding domain
-        let fromAddress = 'SportsUP <noreply@sportsup99.com>';
+        let fromAddress = 'CricDeck18 <noreply@cricdeck18.pages.dev>';
         
         // If RESEND_FROM_ADDRESS is configured, use it (e.g., "onboarding@resend.dev" or your verified domain)
         if (env.RESEND_FROM_ADDRESS) {
           fromAddress = env.RESEND_FROM_ADDRESS;
         } else if (env.RESEND_API_KEY) {
           // Default Resend onboarding email (works without domain verification)
-          fromAddress = 'SportsUP <onboarding@resend.dev>';
+          fromAddress = 'CricDeck18 <onboarding@resend.dev>';
         } else if (env.MAILGUN_DOMAIN) {
-          fromAddress = `SportsUP <noreply@${env.MAILGUN_DOMAIN.replace('mg.', '')}>`;
+          fromAddress = `CricDeck18 <noreply@${env.MAILGUN_DOMAIN.replace('mg.', '')}>`;
         }
 
         // Actually send email using email service providers

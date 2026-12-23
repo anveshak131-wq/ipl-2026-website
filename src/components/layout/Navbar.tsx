@@ -171,10 +171,11 @@ export default function Navbar() {
               href="/" 
               className="flex items-center group relative shrink-0 hover:opacity-90 transition-opacity duration-300"
             >
-              {/* Mobile: Icon only */}
+              {/* Mobile: Shield + CricDeck18 wordmark */}
               <div className="md:hidden">
-                <SportsUP18Logo 
-                  size="lg" 
+                <SportsUP18LogoWithText
+                  size="sm"
+                  showText
                   animated={motionEnabled}
                   className="drop-shadow-lg"
                 />

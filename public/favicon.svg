@@ -1,52 +1,29 @@
-<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <style>
-      @keyframes sharpPulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.7; }
-      }
-      @keyframes slideRight {
-        0% { transform: translateX(-5px); }
-        50% { transform: translateX(0); }
-        100% { transform: translateX(-5px); }
-      }
-      .favicon-pulse {
-        animation: sharpPulse 2s ease-in-out infinite;
-      }
-      .favicon-slide {
-        animation: slideRight 2s ease-in-out infinite;
-      }
-    </style>
+    <linearGradient id="cd-bg" x1="14" y1="8" x2="86" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13223F" />
+      <stop offset="55%" stop-color="#0B1325" />
+      <stop offset="100%" stop-color="#060B16" />
+    </linearGradient>
+    <linearGradient id="cd-gold" x1="16" y1="8" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
   </defs>
-
-  <!-- Background -->
-  <rect width="100" height="100" fill="#030712" />
-
-  <!-- Top left triangle -->
-  <polygon points="0,0 40,0 0,40" fill="#fbbf24" opacity="0.9" class="favicon-pulse" />
-
-  <!-- Bottom right triangle -->
-  <polygon points="100,100 60,100 100,60" fill="#3b82f6" opacity="0.9" class="favicon-pulse" style="animation-delay: 0.3s" />
-
-  <!-- Center geometric shape - sharp S -->
-  <g class="favicon-slide">
-    <!-- Upper S curve - angular -->
-    <polygon points="35,25 55,25 50,35 40,35" fill="#fbbf24" />
-    <polygon points="45,30 65,30 60,40 50,40" fill="#fbbf24" />
-
-    <!-- Lower S curve - angular -->
-    <polygon points="40,60 60,60 55,70 45,70" fill="#3b82f6" />
-    <polygon points="35,65 55,65 50,75 40,75" fill="#3b82f6" />
-  </g>
-
-  <!-- Center accent - upward chevron -->
-  <g class="favicon-pulse" style="animation-delay: 0.6s">
-    <polygon points="50,35 58,45 50,50 42,45" fill="#a78bfa" opacity="0.95" />
-  </g>
-
-  <!-- Right accent line - sharp -->
-  <line x1="70" y1="30" x2="85" y2="45" stroke="#fbbf24" strokeWidth="3" strokeLinecap="round" opacity="0.8" class="favicon-slide" style="animation-delay: 0.2s" />
-
-  <!-- Bottom accent line - sharp -->
-  <line x1="30" y1="70" x2="45" y2="85" stroke="#3b82f6" strokeWidth="3" strokeLinecap="round" opacity="0.8" class="favicon-slide" style="animation-delay: 0.4s" />
+  <path
+    d="M50 7L84 19V49C84 71.5 68.5 85.5 50 93C31.5 85.5 16 71.5 16 49V19L50 7Z"
+    fill="url(#cd-bg)"
+    stroke="url(#cd-gold)"
+    stroke-width="3.5"
+    stroke-linejoin="round"
+  />
+  <rect x="37" y="29" width="4.4" height="31" rx="2.2" fill="#F8FAFC" />
+  <rect x="47.8" y="27" width="4.4" height="33" rx="2.2" fill="url(#cd-gold)" />
+  <rect x="58.6" y="29" width="4.4" height="31" rx="2.2" fill="#F8FAFC" />
+  <rect x="36" y="23.5" width="12.5" height="3.2" rx="1.6" fill="url(#cd-gold)" />
+  <rect x="51.5" y="23.5" width="12.5" height="3.2" rx="1.6" fill="url(#cd-gold)" />
+  <path d="M29 53C38 47 62 47 71 53" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+  <rect x="33" y="60.5" width="34" height="16.5" rx="8.25" fill="#0F172A" stroke="url(#cd-gold)" stroke-width="1.8" />
+  <text x="50" y="72.3" text-anchor="middle" fill="#FBBF24" font-size="11.5" font-weight="800" font-family="system-ui, -apple-system, sans-serif" letter-spacing="0.8">CD18</text>
 </svg>
