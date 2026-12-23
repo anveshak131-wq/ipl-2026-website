@@ -24,12 +24,12 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
   // Sync state whenever the URL route changes
   useEffect(() => {
     if (!pathname) return;
-    if (pathname.includes("/wpl-admin-2026") || pathname.includes("/ops/wpl") || pathname.startsWith("/wpl")) {
+    if (pathname.includes("/wpl-admin-2026") || pathname.includes("/zk-94m7-v3qx/wpl") || pathname.startsWith("/wpl")) {
       setCurrentLeagueState((prev) => (prev === "wpl" ? prev : "wpl"));
       if (typeof window !== "undefined") localStorage.setItem(LEAGUE_STORAGE_KEY, "wpl");
     } else if (
       pathname.includes("/ipl-admin-2026") ||
-      pathname.includes("/ops/ipl") ||
+      pathname.includes("/zk-94m7-v3qx/ipl") ||
       pathname.startsWith("/ipl") ||
       pathname.startsWith("/matches")
     ) {
@@ -47,11 +47,11 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
       let initialLeague: League = 'ipl';
       
         // If on WPL admin/ops pages, always use WPL
-        if (pathname.includes('/wpl-admin-2026') || pathname.startsWith('/ops/wpl')) {
+        if (pathname.includes('/wpl-admin-2026') || pathname.startsWith('/zk-94m7-v3qx/wpl')) {
           initialLeague = 'wpl';
         }
         // If on IPL admin/ops pages, always use IPL
-        else if (pathname.includes('/ipl-admin-2026') || pathname.startsWith('/ops/ipl')) {
+        else if (pathname.includes('/ipl-admin-2026') || pathname.startsWith('/zk-94m7-v3qx/ipl')) {
           initialLeague = 'ipl';
         }
       // For end-user pages, default to IPL unless explicitly on WPL route

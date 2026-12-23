@@ -81,19 +81,19 @@ export default function WPLAdminShell({ children }: ShellProps) {
   }, []);
 
   const navRoutes = [
-    { label: 'Dashboard', path: '/ops/wpl/dashboard', icon: Award, category: 'Overview' },
-    { label: 'Matches & Fixtures', path: '/ops/wpl/matches', icon: Calendar, category: 'Live Ops' },
-    { label: 'Playing 11 Confirmation', path: '/ops/wpl/playing-11', icon: Users, category: 'Live Ops' },
-    { label: 'Toss Submission', path: '/ops/wpl/toss', icon: Coins, category: 'Live Ops' },
-    { label: 'Live Scorer Console', path: '/ops/wpl/live-score', icon: Radio, category: 'Live Ops' },
-    { label: 'Scorecard Review', path: '/ops/wpl/scorecard', icon: FileText, category: 'Live Ops' },
-    { label: 'Points Table', path: '/ops/wpl/points-table', icon: BarChart3, category: 'Live Ops' },
-    { label: 'Teams Roster', path: '/ops/wpl/teams', icon: Shield, category: 'League Data' },
-    { label: 'Players Directory', path: '/ops/wpl/players', icon: Users, category: 'League Data' },
-    { label: 'Batting Stats', path: '/ops/wpl/batting-stats', icon: TrendingUp, category: 'League Data' },
-    { label: 'Bowling Stats', path: '/ops/wpl/bowling-stats', icon: TrendingUp, category: 'League Data' },
-    { label: 'Venues', path: '/ops/wpl/venues', icon: MapPin, category: 'League Data' },
-    { label: 'Ops Settings', path: '/ops/wpl/settings', icon: Settings, category: 'System' },
+    { label: 'Dashboard', path: '/zk-94m7-v3qx/wpl/dashboard', icon: Award, category: 'Overview' },
+    { label: 'Matches & Fixtures', path: '/zk-94m7-v3qx/wpl/matches', icon: Calendar, category: 'Live Ops' },
+    { label: 'Playing 11 Confirmation', path: '/zk-94m7-v3qx/wpl/playing-11', icon: Users, category: 'Live Ops' },
+    { label: 'Toss Submission', path: '/zk-94m7-v3qx/wpl/toss', icon: Coins, category: 'Live Ops' },
+    { label: 'Live Scorer Console', path: '/zk-94m7-v3qx/wpl/live-score', icon: Radio, category: 'Live Ops' },
+    { label: 'Scorecard Review', path: '/zk-94m7-v3qx/wpl/scorecard', icon: FileText, category: 'Live Ops' },
+    { label: 'Points Table', path: '/zk-94m7-v3qx/wpl/points-table', icon: BarChart3, category: 'Live Ops' },
+    { label: 'Teams Roster', path: '/zk-94m7-v3qx/wpl/teams', icon: Shield, category: 'League Data' },
+    { label: 'Players Directory', path: '/zk-94m7-v3qx/wpl/players', icon: Users, category: 'League Data' },
+    { label: 'Batting Stats', path: '/zk-94m7-v3qx/wpl/batting-stats', icon: TrendingUp, category: 'League Data' },
+    { label: 'Bowling Stats', path: '/zk-94m7-v3qx/wpl/bowling-stats', icon: TrendingUp, category: 'League Data' },
+    { label: 'Venues', path: '/zk-94m7-v3qx/wpl/venues', icon: MapPin, category: 'League Data' },
+    { label: 'Ops Settings', path: '/zk-94m7-v3qx/wpl/settings', icon: Settings, category: 'System' },
   ];
 
   const filteredRoutes = useMemo(() => {

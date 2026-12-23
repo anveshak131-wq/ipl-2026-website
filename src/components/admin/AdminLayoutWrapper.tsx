@@ -15,8 +15,8 @@ export function AdminLayoutWrapper({ children }: AdminLayoutWrapperProps) {
   const pathname = usePathname();
   
   // Check if current route is an admin route
-  const isAdminRoute = pathname?.startsWith('/ops/ipl') || pathname?.startsWith('/ops/wpl');
-  const isWplAdmin = pathname?.startsWith('/ops/wpl');
+  const isAdminRoute = pathname?.startsWith('/zk-94m7-v3qx/ipl') || pathname?.startsWith('/zk-94m7-v3qx/wpl');
+  const isWplAdmin = pathname?.startsWith('/zk-94m7-v3qx/wpl');
   
   if (isAdminRoute) {
     // For admin routes, return children without TermsGuard

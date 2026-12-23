@@ -36,10 +36,10 @@ export default function LeagueSwitch({
       setCurrentLeague(league);
       if (!pathname) return;
 
-      if (league === 'wpl' && pathname.includes('/ops/ipl')) {
-        router.push(pathname.replace('/ops/ipl', '/ops/wpl'));
-      } else if (league === 'ipl' && pathname.includes('/ops/wpl')) {
-        router.push(pathname.replace('/ops/wpl', '/ops/ipl'));
+      if (league === 'wpl' && pathname.includes('/zk-94m7-v3qx/ipl')) {
+        router.push(pathname.replace('/zk-94m7-v3qx/ipl', '/zk-94m7-v3qx/wpl'));
+      } else if (league === 'ipl' && pathname.includes('/zk-94m7-v3qx/wpl')) {
+        router.push(pathname.replace('/zk-94m7-v3qx/wpl', '/zk-94m7-v3qx/ipl'));
       }
     }
   };

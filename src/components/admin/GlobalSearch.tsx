@@ -107,7 +107,7 @@ export default function GlobalSearch({ onClose }: GlobalSearchProps) {
                 type: 'team' as const,
                 title: team.name,
                 description: team.shortName,
-                href: `/ops/ipl/teams`,
+                href: `/zk-94m7-v3qx/ipl/teams`,
                 icon: <Users className="w-4 h-4" />,
               }));
             searchResults.push(...teamMatches);
@@ -145,7 +145,7 @@ export default function GlobalSearch({ onClose }: GlobalSearchProps) {
                 type: 'player' as const,
                 title: player.name,
                 description: `${player.role} • ${player.team?.name || 'Free Agent'}`,
-                href: `/ops/ipl/players`,
+                href: `/zk-94m7-v3qx/ipl/players`,
                 icon: <Users className="w-4 h-4" />,
               }));
             searchResults.push(...playerMatches);
@@ -171,7 +171,7 @@ export default function GlobalSearch({ onClose }: GlobalSearchProps) {
                 type: 'match' as const,
                 title: `${match.team1?.shortName} vs ${match.team2?.shortName}`,
                 description: match.venue || match.date,
-                href: `/ops/ipl/matches`,
+                href: `/zk-94m7-v3qx/ipl/matches`,
                 icon: <Calendar className="w-4 h-4" />,
               }));
             searchResults.push(...matchMatches);
@@ -193,14 +193,14 @@ export default function GlobalSearch({ onClose }: GlobalSearchProps) {
 
   const searchPages = (query: string): SearchResult[] => {
     const pages: { title: string; href: string; icon: React.ReactNode }[] = [
-      { title: 'Dashboard', href: '/ops/ipl/dashboard', icon: <FileText className="w-4 h-4" /> },
-      { title: 'Teams', href: '/ops/ipl/teams', icon: <Users className="w-4 h-4" /> },
-      { title: 'Matches', href: '/ops/ipl/matches', icon: <Calendar className="w-4 h-4" /> },
-      { title: 'Players', href: '/ops/ipl/players', icon: <Users className="w-4 h-4" /> },
-      { title: 'News', href: '/ops/ipl/news', icon: <FileText className="w-4 h-4" /> },
-      { title: 'Content Hub', href: '/ops/ipl/content', icon: <FileText className="w-4 h-4" /> },
-      { title: 'Moderation', href: '/ops/ipl/moderation', icon: <Trophy className="w-4 h-4" /> },
-      { title: 'Settings', href: '/ops/ipl/settings', icon: <FileText className="w-4 h-4" /> },
+      { title: 'Dashboard', href: '/zk-94m7-v3qx/ipl/dashboard', icon: <FileText className="w-4 h-4" /> },
+      { title: 'Teams', href: '/zk-94m7-v3qx/ipl/teams', icon: <Users className="w-4 h-4" /> },
+      { title: 'Matches', href: '/zk-94m7-v3qx/ipl/matches', icon: <Calendar className="w-4 h-4" /> },
+      { title: 'Players', href: '/zk-94m7-v3qx/ipl/players', icon: <Users className="w-4 h-4" /> },
+      { title: 'News', href: '/zk-94m7-v3qx/ipl/news', icon: <FileText className="w-4 h-4" /> },
+      { title: 'Content Hub', href: '/zk-94m7-v3qx/ipl/content', icon: <FileText className="w-4 h-4" /> },
+      { title: 'Moderation', href: '/zk-94m7-v3qx/ipl/moderation', icon: <Trophy className="w-4 h-4" /> },
+      { title: 'Settings', href: '/zk-94m7-v3qx/ipl/settings', icon: <FileText className="w-4 h-4" /> },
     ];
 
     return pages

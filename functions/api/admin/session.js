@@ -33,13 +33,15 @@ export const onRequest = async (context) => {
 
   return jsonResponse({
     success: true,
-    token: session.token,
     csrfToken,
     user: {
+      id: session.userId,
       email: session.email,
       name: session.name,
       picture: session.picture,
       role: session.role,
+      permissions: session.permissions || [],
+      defaultPath: session.defaultPath,
       authProvider: 'google',
     },
   });

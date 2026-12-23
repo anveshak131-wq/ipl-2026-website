@@ -13,12 +13,12 @@ interface AdminLoginProps {
 const getDefaultRedirect = (pathname: string, role?: string) => {
   const isPlayersAdmin = role === 'players_admin';
 
-  if (pathname.startsWith('/ops/wpl')) {
-    return isPlayersAdmin ? '/ops/wpl/players' : '/ops/wpl/dashboard';
+  if (pathname.startsWith('/zk-94m7-v3qx/wpl')) {
+    return isPlayersAdmin ? '/zk-94m7-v3qx/wpl/players' : '/zk-94m7-v3qx/wpl/dashboard';
   }
 
-  if (pathname.startsWith('/ops/ipl')) {
-    return isPlayersAdmin ? '/ops/ipl/players' : '/ops/ipl/dashboard';
+  if (pathname.startsWith('/zk-94m7-v3qx/ipl')) {
+    return isPlayersAdmin ? '/zk-94m7-v3qx/ipl/players' : '/zk-94m7-v3qx/ipl/dashboard';
   }
 
   return isPlayersAdmin ? '/admin/ipl/players' : '/admin/ipl';

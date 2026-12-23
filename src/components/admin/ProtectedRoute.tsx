@@ -18,7 +18,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
-      router.push('/ops/ipl');
+      router.push('/zk-94m7-v3qx/ipl');
     }
   }, [router]);
 

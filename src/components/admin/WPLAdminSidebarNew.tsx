@@ -33,27 +33,27 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   // Overview
-  { href: "/ops/wpl/dashboard", label: "Dashboard", icon: <Home className="w-4 h-4" />, group: "Overview" },
-  { href: "/ops/wpl/statistics", label: "Statistics", icon: <Award className="w-4 h-4" />, group: "Overview" },
-  { href: "/ops/wpl/analytics", label: "Analytics", icon: <TrendingUp className="w-4 h-4" />, group: "Overview" },
+  { href: "/zk-94m7-v3qx/wpl/dashboard", label: "Dashboard", icon: <Home className="w-4 h-4" />, group: "Overview" },
+  { href: "/zk-94m7-v3qx/wpl/statistics", label: "Statistics", icon: <Award className="w-4 h-4" />, group: "Overview" },
+  { href: "/zk-94m7-v3qx/wpl/analytics", label: "Analytics", icon: <TrendingUp className="w-4 h-4" />, group: "Overview" },
 
   // Live Ops
-  { href: "/ops/wpl/matches", label: "Matches & Fixtures", icon: <Calendar className="w-4 h-4" />, group: "Live Ops" },
-  { href: "/ops/wpl/playing-11", label: "Playing 11 Confirmation", icon: <UserCheck className="w-4 h-4 text-amber-400" />, group: "Live Ops" },
-  { href: "/ops/wpl/toss", label: "Toss Submission", icon: <Coins className="w-4 h-4 text-cyan-400" />, group: "Live Ops" },
-  { href: "/ops/wpl/live-score", label: "Live Scorer Console", icon: <Radio className="w-4 h-4 text-rose-400" />, group: "Live Ops" },
-  { href: "/ops/wpl/scorecard", label: "Scorecard", icon: <FileText className="w-4 h-4 text-emerald-400" />, group: "Live Ops" },
-    { href: "/ops/wpl/points-table", label: "Points Table", icon: <BarChart3 className="w-4 h-4" />, group: "Live Ops" },
+  { href: "/zk-94m7-v3qx/wpl/matches", label: "Matches & Fixtures", icon: <Calendar className="w-4 h-4" />, group: "Live Ops" },
+  { href: "/zk-94m7-v3qx/wpl/playing-11", label: "Playing 11 Confirmation", icon: <UserCheck className="w-4 h-4 text-amber-400" />, group: "Live Ops" },
+  { href: "/zk-94m7-v3qx/wpl/toss", label: "Toss Submission", icon: <Coins className="w-4 h-4 text-cyan-400" />, group: "Live Ops" },
+  { href: "/zk-94m7-v3qx/wpl/live-score", label: "Live Scorer Console", icon: <Radio className="w-4 h-4 text-rose-400" />, group: "Live Ops" },
+  { href: "/zk-94m7-v3qx/wpl/scorecard", label: "Scorecard", icon: <FileText className="w-4 h-4 text-emerald-400" />, group: "Live Ops" },
+    { href: "/zk-94m7-v3qx/wpl/points-table", label: "Points Table", icon: <BarChart3 className="w-4 h-4" />, group: "Live Ops" },
 
   // League Data
-  { href: "/ops/wpl/teams", label: "Teams", icon: <Shield className="w-4 h-4" />, group: "League Data" },
-  { href: "/ops/wpl/players", label: "Players", icon: <Users className="w-4 h-4" />, group: "League Data" },
-  { href: "/ops/wpl/batting-stats", label: "Batting Stats", icon: <TrendingUp className="w-4 h-4" />, group: "League Data" },
-  { href: "/ops/wpl/bowling-stats", label: "Bowling Stats", icon: <TrendingUp className="w-4 h-4" />, group: "League Data" },
-  { href: "/ops/wpl/venues", label: "Venues", icon: <MapPin className="w-4 h-4" />, group: "League Data" },
+  { href: "/zk-94m7-v3qx/wpl/teams", label: "Teams", icon: <Shield className="w-4 h-4" />, group: "League Data" },
+  { href: "/zk-94m7-v3qx/wpl/players", label: "Players", icon: <Users className="w-4 h-4" />, group: "League Data" },
+  { href: "/zk-94m7-v3qx/wpl/batting-stats", label: "Batting Stats", icon: <TrendingUp className="w-4 h-4" />, group: "League Data" },
+  { href: "/zk-94m7-v3qx/wpl/bowling-stats", label: "Bowling Stats", icon: <TrendingUp className="w-4 h-4" />, group: "League Data" },
+  { href: "/zk-94m7-v3qx/wpl/venues", label: "Venues", icon: <MapPin className="w-4 h-4" />, group: "League Data" },
 
   // System
-  { href: "/ops/wpl/settings", label: "Settings", icon: <Settings className="w-4 h-4" />, group: "System" },
+  { href: "/zk-94m7-v3qx/wpl/settings", label: "Settings", icon: <Settings className="w-4 h-4" />, group: "System" },
 ];
 
 export default function WPLAdminSidebarNew() {
@@ -145,7 +145,7 @@ export default function WPLAdminSidebarNew() {
                   {items.map((item) => {
                     const isActive =
                       pathname === item.href ||
-                      (item.href !== "/ops/wpl/dashboard" && pathname?.startsWith(item.href));
+                      (item.href !== "/zk-94m7-v3qx/wpl/dashboard" && pathname?.startsWith(item.href));
 
                     return (
                       <Link

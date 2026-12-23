@@ -15,7 +15,7 @@ export default function TermsGuard({ children }: TermsGuardProps) {
 
   useEffect(() => {
     // 1. Always allow admin routes
-    if (pathname.startsWith('/ops') || pathname.startsWith('/admin')) {
+    if (pathname.startsWith('/zk-94m7-v3qx') || pathname.startsWith('/admin')) {
       setIsChecking(false);
       return;
     }

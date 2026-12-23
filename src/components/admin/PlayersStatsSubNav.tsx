@@ -33,8 +33,8 @@ export default function PlayersStatsSubNav() {
   const searchParams = useSearchParams();
   const currentView = searchParams.get('view') || 'players';
 
-  // Keep league scope dynamically based on whether path contains /ops/wpl or /ops/ipl
-  const basePath = pathname?.startsWith('/ops/wpl') ? '/ops/wpl/players' : '/ops/ipl/players';
+  // Keep league scope dynamically based on whether path contains /zk-94m7-v3qx/wpl or /zk-94m7-v3qx/ipl
+  const basePath = pathname?.startsWith('/zk-94m7-v3qx/wpl') ? '/zk-94m7-v3qx/wpl/players' : '/zk-94m7-v3qx/ipl/players';
 
   return (
     <nav

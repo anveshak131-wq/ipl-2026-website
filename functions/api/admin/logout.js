@@ -10,8 +10,8 @@ export const onRequest = async (context) => {
   const { request, env } = context;
   const session = await verifyAdminSession(request, env || {});
 
-  if (session?.token) {
-    await revokeAdminSessionToken(env || {}, session.token);
+  if (session?.sessionId || session?.token) {
+    await revokeAdminSessionToken(env || {}, session.sessionId || session.token);
   }
 
   const headers = {
@@ -22,7 +22,7 @@ export const onRequest = async (context) => {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: '/ipl-admin-2026',
+        Location: '/',
         'Cache-Control': 'no-store',
         ...headers,
       },

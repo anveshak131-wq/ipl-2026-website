@@ -143,7 +143,7 @@ const BowlingStatsPage = () => {
         
         if (!token) {
           console.log('Bowling Stats: No token found, redirecting to dashboard');
-          router.push('/ops/ipl');
+          router.push('/zk-94m7-v3qx/ipl');
           return;
         }
 
@@ -182,7 +182,7 @@ const BowlingStatsPage = () => {
         setIsCheckingAuth(false);
       } catch (error) {
         console.error('Bowling Stats: Auth error:', error);
-        router.push('/ops/ipl');
+        router.push('/zk-94m7-v3qx/ipl');
       }
     };
 

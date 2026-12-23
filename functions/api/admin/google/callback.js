@@ -1,4 +1,8 @@
 import {
+  getDefaultLandingPath,
+  hasPagePermission,
+} from '../../../_adminPermissions.js';
+import {
   OAUTH_STATE_COOKIE,
   clearCookie,
   createAdminSessionCookie,
@@ -39,9 +43,13 @@ export const onRequest = async (context) => {
 
     const tokens = await exchangeGoogleCodeForTokens(request, env || {}, code);
     const googleUser = await verifyGoogleIdToken(tokens.id_token, env || {});
-    const adminUser = await upsertGoogleAdminUser(env || {}, googleUser);
+    const adminUser = await upsertGoogleAdminUser(env || {}, googleUser, request);
     const { cookie: sessionCookie } = await createAdminSessionCookie(env || {}, adminUser);
-    const returnTo = sanitizeReturnTo(state.returnTo);
+    const requestedReturnTo = sanitizeReturnTo(state.returnTo);
+    const league = requestedReturnTo.includes('/wpl/') ? 'wpl' : 'ipl';
+    const returnTo = hasPagePermission(adminUser.role, adminUser.permissions, requestedReturnTo)
+      ? requestedReturnTo
+      : getDefaultLandingPath(adminUser.role, adminUser.permissions, league);
     const headers = new Headers({
       Location: returnTo,
       'Cache-Control': 'no-store',

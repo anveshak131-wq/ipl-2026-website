@@ -7,10 +7,13 @@ import IPLLogo from '../ui/IPLLogo';
 import AdminLeagueSwitcher from './AdminLeagueSwitcher';
 import { useLeague } from '@/contexts/LeagueContext';
 import { Search, X, Clock, Command, ChevronDown, ChevronRight, Bell } from 'lucide-react';
+import { hasModulePermission } from '@/lib/admin/permissions';
 
 interface AdminSidebarProps {
   currentPage?: string;
   onLogout?: () => void;
+  userRole?: string | null;
+  userPermissions?: string[];
 }
 
 interface MenuItem {
@@ -29,7 +32,12 @@ interface RecentPage {
   timestamp: number;
 }
 
-export default function AdminSidebar({ currentPage = '', onLogout }: AdminSidebarProps) {
+export default function AdminSidebar({
+  currentPage = '',
+  onLogout,
+  userRole = null,
+  userPermissions = [],
+}: AdminSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { currentLeague } = useLeague();
@@ -43,19 +51,16 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [pendingCounts, setPendingCounts] = useState<{ [key: string]: number }>({});
 
-  // Load admin details
+  // Load admin details from D1-backed session endpoint
   useEffect(() => {
     const loadAdmin = async () => {
       try {
-        const token = localStorage.getItem('auth_token') || localStorage.getItem('adminToken');
-        if (!token) return;
-
-        const res = await fetch(`/api/auth?action=verify&token=${token}`);
+        const res = await fetch('/api/admin/session', { credentials: 'include', cache: 'no-store' });
         const data = await res.json();
         if (!res.ok || !data.success || !data.user) return;
 
         const user = data.user;
-        const name = user.name || user.username || 'Admin';
+        const name = user.name || user.email || 'Admin';
         const email = user.email || adminEmail;
 
         setAdminName(name);
@@ -270,7 +275,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
   // Track current page as recent
   const lastTrackedPathname = useRef<string>('');
   useEffect(() => {
-    if (!pathname || pathname === '/ops/ipl' || pathname === '/ops/ipl/') return;
+    if (!pathname || pathname === '/zk-94m7-v3qx/ipl' || pathname === '/zk-94m7-v3qx/ipl/') return;
     // Prevent duplicate updates for the same pathname
     if (lastTrackedPathname.current === pathname) return;
     lastTrackedPathname.current = pathname;
@@ -336,7 +341,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
   const baseMenuGroups: { [key: string]: MenuItem[] } = useMemo(() => ({
     Main: [
       {
-        href: '/ops/ipl/dashboard',
+        href: '/zk-94m7-v3qx/ipl/dashboard',
         label: 'Dashboard',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -347,7 +352,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'D',
       },
       {
-        href: '/ops/ipl/teams',
+        href: '/zk-94m7-v3qx/ipl/teams',
         label: 'Teams',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -358,7 +363,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'T',
       },
       {
-        href: '/ops/ipl/venues',
+        href: '/zk-94m7-v3qx/ipl/venues',
         label: 'Venues',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -370,7 +375,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'V',
       },
       {
-        href: '/ops/ipl/matches',
+        href: '/zk-94m7-v3qx/ipl/matches',
         label: 'Matches',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -381,7 +386,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'M',
       },
       {
-        href: '/ops/ipl/points-table',
+        href: '/zk-94m7-v3qx/ipl/points-table',
         label: 'Points Table',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -392,7 +397,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'P',
       },
       {
-        href: '/ops/ipl/players',
+        href: '/zk-94m7-v3qx/ipl/players',
         label: 'Players',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -403,7 +408,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'Y',
       },
       {
-        href: '/ops/ipl/achievements',
+        href: '/zk-94m7-v3qx/ipl/achievements',
         label: 'Achievements',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -414,19 +419,19 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'A',
       },
       {
-        href: '/ops/ipl/coaches',
+        href: '/zk-94m7-v3qx/ipl/coaches',
         label: 'Coaches',
         icon: renderIconFromType('coaches'),
         group: 'Main',
       },
       {
-        href: '/ops/ipl/key-players',
+        href: '/zk-94m7-v3qx/ipl/key-players',
         label: 'Key Players',
         icon: renderIconFromType('key-players'),
         group: 'Main',
       },
       {
-        href: '/ops/ipl/injuries',
+        href: '/zk-94m7-v3qx/ipl/injuries',
         label: 'Injuries & Replacements',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -436,7 +441,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Main',
       },
       {
-        href: '/ops/ipl/scorecard',
+        href: '/zk-94m7-v3qx/ipl/scorecard',
         label: 'Scorecard',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -449,7 +454,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
     ],
     Content: [
       {
-        href: '/ops/ipl/content',
+        href: '/zk-94m7-v3qx/ipl/content',
         label: 'Content',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -460,7 +465,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'C',
       },
       {
-        href: '/ops/ipl/announcements',
+        href: '/zk-94m7-v3qx/ipl/announcements',
         label: 'Announcements',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -470,7 +475,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Content',
       },
       {
-        href: '/ops/ipl/social',
+        href: '/zk-94m7-v3qx/ipl/social',
         label: 'Social Studio',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -481,7 +486,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'S',
       },
       {
-        href: '/ops/ipl/matchday',
+        href: '/zk-94m7-v3qx/ipl/matchday',
         label: 'Match Day',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -493,7 +498,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
       },
       // Statistics - only show for IPL, not WPL
       ...(currentLeague !== 'wpl' ? [{
-        href: '/ops/ipl/stats',
+        href: '/zk-94m7-v3qx/ipl/stats',
         label: 'Statistics',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -504,7 +509,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'I',
       }] : []),
       {
-        href: '/ops/ipl/predictions',
+        href: '/zk-94m7-v3qx/ipl/predictions',
         label: 'Predictions',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -517,7 +522,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
     ],
     Tools: [
       {
-        href: '/ops/ipl/players/upload',
+        href: '/zk-94m7-v3qx/ipl/players/upload',
         label: 'Upload Players CSV',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -527,7 +532,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Tools',
       },
       {
-        href: '/ops/ipl/live-score',
+        href: '/zk-94m7-v3qx/ipl/live-score',
         label: 'Live Score',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -538,7 +543,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'V',
       },
       {
-        href: '/ops/ipl/playing-11',
+        href: '/zk-94m7-v3qx/ipl/playing-11',
         label: 'Playing 11 & Impact Player',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -549,7 +554,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: '1',
       },
       {
-        href: '/ops/ipl/moderation',
+        href: '/zk-94m7-v3qx/ipl/moderation',
         label: 'Moderation',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -560,7 +565,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         badge: pendingCounts.moderation,
       },
       {
-        href: '/ops/ipl/dataset-manager',
+        href: '/zk-94m7-v3qx/ipl/dataset-manager',
         label: 'Data Lab',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -570,7 +575,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Tools',
       },
       {
-        href: '/ops/ipl/schedule-importer',
+        href: '/zk-94m7-v3qx/ipl/schedule-importer',
         label: 'Schedule Importer',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -580,7 +585,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Tools',
       },
       {
-        href: '/ops/ipl/audit-logs',
+        href: '/zk-94m7-v3qx/ipl/audit-logs',
         label: 'Audit Logs',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -592,7 +597,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
     ],
     Settings: [
       {
-        href: '/ops/ipl/analytics',
+        href: '/zk-94m7-v3qx/ipl/analytics',
         label: 'Analytics',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -603,7 +608,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'A',
       },
       {
-        href: '/ops/ipl/support',
+        href: '/zk-94m7-v3qx/ipl/support',
         label: 'Support',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -614,7 +619,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'H',
       },
       {
-        href: '/ops/ipl/settings',
+        href: '/zk-94m7-v3qx/ipl/settings',
         label: 'Settings',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -626,7 +631,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         shortcut: 'S',
       },
       {
-        href: '/ops/ipl/email-notifications',
+        href: '/zk-94m7-v3qx/ipl/email-notifications',
         label: 'Email Notifications',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -636,7 +641,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Settings',
       },
       {
-        href: '/ops/ipl/legal',
+        href: '/zk-94m7-v3qx/ipl/legal',
         label: 'Legal',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -646,7 +651,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Settings',
       },
       {
-        href: '/ops/ipl/admins',
+        href: '/zk-94m7-v3qx/ipl/admins',
         label: 'Admin Users',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -656,7 +661,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Settings',
       },
       {
-        href: '/ops/ipl/setup',
+        href: '/zk-94m7-v3qx/ipl/setup',
         label: 'Setup',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -667,7 +672,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
         group: 'Settings',
       },
       {
-        href: '/ops/ipl/engagement',
+        href: '/zk-94m7-v3qx/ipl/engagement',
         label: 'Engagement',
         icon: (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -685,51 +690,56 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
     const pick = (hrefs: string[]) =>
       hrefs
         .map((href) => byHref.get(href))
-        .filter((item): item is MenuItem => Boolean(item));
+        .filter((item): item is MenuItem => {
+          if (!item) return false;
+          if (!userRole) return true;
+          const moduleKey = item.href.split('/')[3] || 'dashboard';
+          return hasModulePermission(userRole, userPermissions, moduleKey);
+        });
 
     return {
       Overview: pick([
-        '/ops/ipl/dashboard',
-        '/ops/ipl/analytics',
+        '/zk-94m7-v3qx/ipl/dashboard',
+        '/zk-94m7-v3qx/ipl/analytics',
       ]),
       'Live Ops': pick([
-        '/ops/ipl/matches',
-        '/ops/ipl/live-score',
-        '/ops/ipl/playing-11',
-        '/ops/ipl/scorecard',
-        '/ops/ipl/matchday',
-        '/ops/ipl/points-table',
+        '/zk-94m7-v3qx/ipl/matches',
+        '/zk-94m7-v3qx/ipl/live-score',
+        '/zk-94m7-v3qx/ipl/playing-11',
+        '/zk-94m7-v3qx/ipl/scorecard',
+        '/zk-94m7-v3qx/ipl/matchday',
+        '/zk-94m7-v3qx/ipl/points-table',
       ]),
       'League Data': pick([
-        '/ops/ipl/teams',
-        '/ops/ipl/players',
-        '/ops/ipl/achievements',
-        '/ops/ipl/coaches',
-        '/ops/ipl/key-players',
-        '/ops/ipl/injuries',
+        '/zk-94m7-v3qx/ipl/teams',
+        '/zk-94m7-v3qx/ipl/players',
+        '/zk-94m7-v3qx/ipl/achievements',
+        '/zk-94m7-v3qx/ipl/coaches',
+        '/zk-94m7-v3qx/ipl/key-players',
+        '/zk-94m7-v3qx/ipl/injuries',
       ]),
       Content: pick([
-        '/ops/ipl/content',
-        '/ops/ipl/announcements',
-        '/ops/ipl/social',
-        '/ops/ipl/predictions',
-        '/ops/ipl/moderation',
-        '/ops/ipl/engagement',
-        '/ops/ipl/stats',
+        '/zk-94m7-v3qx/ipl/content',
+        '/zk-94m7-v3qx/ipl/announcements',
+        '/zk-94m7-v3qx/ipl/social',
+        '/zk-94m7-v3qx/ipl/predictions',
+        '/zk-94m7-v3qx/ipl/moderation',
+        '/zk-94m7-v3qx/ipl/engagement',
+        '/zk-94m7-v3qx/ipl/stats',
       ]),
       'Data & AI': pick([
-        '/ops/ipl/players/upload',
-        '/ops/ipl/dataset-manager',
-        '/ops/ipl/schedule-importer',
+        '/zk-94m7-v3qx/ipl/players/upload',
+        '/zk-94m7-v3qx/ipl/dataset-manager',
+        '/zk-94m7-v3qx/ipl/schedule-importer',
       ]),
       Settings: pick([
-        '/ops/ipl/settings',
-        '/ops/ipl/email-notifications',
-        '/ops/ipl/admins',
-        '/ops/ipl/audit-logs',
-        '/ops/ipl/legal',
-        '/ops/ipl/support',
-        '/ops/ipl/setup',
+        '/zk-94m7-v3qx/ipl/settings',
+        '/zk-94m7-v3qx/ipl/email-notifications',
+        '/zk-94m7-v3qx/ipl/admins',
+        '/zk-94m7-v3qx/ipl/audit-logs',
+        '/zk-94m7-v3qx/ipl/legal',
+        '/zk-94m7-v3qx/ipl/support',
+        '/zk-94m7-v3qx/ipl/setup',
       ]),
     };
   }, [baseMenuGroups]);
@@ -841,7 +851,7 @@ export default function AdminSidebar({ currentPage = '', onLogout }: AdminSideba
     } catch {
       // localStorage not available
     }
-    router.push('/ops/ipl');
+    router.push('/zk-94m7-v3qx/ipl');
   };
 
   const adminInitials = adminName

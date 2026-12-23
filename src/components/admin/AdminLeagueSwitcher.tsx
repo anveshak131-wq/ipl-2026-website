@@ -14,10 +14,10 @@ export default function AdminLeagueSwitcher() {
     setCurrentLeague(target);
     if (!pathname) return;
 
-    if (target === 'wpl' && pathname.includes('/ops/ipl')) {
-      router.push(pathname.replace('/ops/ipl', '/ops/wpl'));
-    } else if (target === 'ipl' && pathname.includes('/ops/wpl')) {
-      router.push(pathname.replace('/ops/wpl', '/ops/ipl'));
+    if (target === 'wpl' && pathname.includes('/zk-94m7-v3qx/ipl')) {
+      router.push(pathname.replace('/zk-94m7-v3qx/ipl', '/zk-94m7-v3qx/wpl'));
+    } else if (target === 'ipl' && pathname.includes('/zk-94m7-v3qx/wpl')) {
+      router.push(pathname.replace('/zk-94m7-v3qx/wpl', '/zk-94m7-v3qx/ipl'));
     }
   };
 

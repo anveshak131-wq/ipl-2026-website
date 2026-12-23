@@ -146,7 +146,7 @@ const BattingStatsPage = () => {
         
         if (!token) {
           console.log('Batting Stats: No token found, redirecting to dashboard');
-          router.push('/ops/ipl');
+          router.push('/zk-94m7-v3qx/ipl');
           return;
         }
 
@@ -185,7 +185,7 @@ const BattingStatsPage = () => {
         setIsCheckingAuth(false);
       } catch (error) {
         console.error('Batting Stats: Auth error:', error);
-        router.push('/ops/ipl');
+        router.push('/zk-94m7-v3qx/ipl');
       }
     };
 
