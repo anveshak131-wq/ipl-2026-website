@@ -1729,8 +1729,8 @@ export class ProfessionalPDFExporter {
     // Enhanced Footer with 2025 Design
     const footerY = this.pageHeight - 40;
     this.addGradientBackground(footerY - 10, 50, this.colors.professionalBlue, this.colors.moonlitGrey);
-    this.addProfessionalText('Generated on SportsUP18', this.pageWidth / 2, footerY + 10, [255, 255, 255], 10, 'italic', 'center');
-    this.addProfessionalText('© 2026 SportsUP18. All rights reserved.', this.pageWidth / 2, footerY + 25, this.colors.warmYellow, 9, 'italic', 'center');
+    this.addProfessionalText('Generated on CricDeck18', this.pageWidth / 2, footerY + 10, [255, 255, 255], 10, 'italic', 'center');
+    this.addProfessionalText('© 2026 CricDeck18. All rights reserved.', this.pageWidth / 2, footerY + 25, this.colors.warmYellow, 9, 'italic', 'center');
     
     // Save the PDF with professional filename
     const filename = `WPL_Professional_Scorecard_${scorecard.matchInfo.team1.shortName || 'Team1'}_vs_${scorecard.matchInfo.team2.shortName || 'Team2'}_${new Date().toISOString().split('T')[0]}.pdf`;

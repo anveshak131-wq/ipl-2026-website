@@ -1,6 +1,6 @@
 pages_build_output_dir = "out"
 # Cloudflare Pages configuration
-name = "ipl-2026-website"
+name = "cricdeck18"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 

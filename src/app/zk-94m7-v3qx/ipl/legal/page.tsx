@@ -21,11 +21,11 @@ interface LegalContentState {
 // These mirror the public fallback content but can be tuned over time.
 const defaultTemplates: LegalContentState = {
   legal:
-    'SportsUP18 is an independent, fan-made IPL & WPL 2026 experience platform. It is not affiliated with or endorsed by the BCCI, IPL, WPL, or any franchise. Team/league names and trademarks belong to their respective owners and are used for identification only. Rights/takedown requests: sportsup99.info@gmail.com.',
+    'CricDeck18 is an independent, fan-made IPL & WPL 2026 experience platform. It is not affiliated with or endorsed by the BCCI, IPL, WPL, or any franchise. Team/league names and trademarks belong to their respective owners and are used for identification only. Rights/takedown requests: sportsup99.info@gmail.com.',
   privacy:
-    'SportsUP18 collects limited information to operate the service (accounts, live chat, notifications, and security). We do not sell personal information or share it for third-party advertising. Privacy requests: sportsup99.info@gmail.com.',
+    'CricDeck18 collects limited information to operate the service (accounts, live chat, notifications, and security). We do not sell personal information or share it for third-party advertising. Privacy requests: sportsup99.info@gmail.com.',
   terms:
-    'By using SportsUP18, you agree to our Terms of Service and Privacy Policy. The service is provided “as is” for information and entertainment only and must not be used for betting or gambling. We may moderate content and restrict accounts for violations. Questions: sportsup99.info@gmail.com.',
+    'By using CricDeck18, you agree to our Terms of Service and Privacy Policy. The service is provided “as is” for information and entertainment only and must not be used for betting or gambling. We may moderate content and restrict accounts for violations. Questions: sportsup99.info@gmail.com.',
 };
 
 export default function AdminLegalPage() {
@@ -299,17 +299,17 @@ export default function AdminLegalPage() {
     {
       key: 'legal',
       label: 'Legal',
-      description: 'Imprint / legal notice and ownership details for the SportsUp99 IPL 2026 experience platform.',
+      description: 'Imprint / legal notice and ownership details for the CricDeck18 IPL 2026 experience platform.',
     },
     {
       key: 'privacy',
       label: 'Privacy Policy',
-      description: 'Explain how SportsUp99 handles user data and analytics for the IPL 2026 experience.',
+      description: 'Explain how CricDeck18 handles user data and analytics for the IPL 2026 experience.',
     },
     {
       key: 'terms',
       label: 'Terms of Service',
-      description: 'Rules for using the SportsUp99 IPL 2026 demo platform.',
+      description: 'Rules for using the CricDeck18 IPL 2026 demo platform.',
     },
   ];
 

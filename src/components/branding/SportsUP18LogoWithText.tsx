@@ -35,6 +35,11 @@ export default function SportsUP18LogoWithText({
       onClick={onClick}
     >
       <SportsUP18Logo size={size} animated={animated} />
+      {showText && (
+        <span className="font-extrabold tracking-tight text-white text-lg sm:text-xl leading-none select-none">
+          CricDeck<span className="text-amber-400">18</span>
+        </span>
+      )}
     </div>
   );
 }

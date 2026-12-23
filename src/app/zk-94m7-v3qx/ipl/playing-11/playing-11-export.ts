@@ -487,7 +487,7 @@ export async function exportPlaying11ToPDF(payload: Playing11ExportPayload): Pro
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(...theme.text);
-    doc.text('SportsUp18 • Admin Export', marginX, 44);
+    doc.text('CricDeck18 • Admin Export', marginX, 44);
 
     doc.setFontSize(22);
     doc.text('Playing 11 & Impact Player', marginX, 72);

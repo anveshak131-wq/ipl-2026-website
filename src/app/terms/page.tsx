@@ -95,7 +95,7 @@ export default function TermsPage() {
               {updatedAt ? formatDate(updatedAt) : FALLBACK_LAST_UPDATED}
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
-              Please read these terms carefully. By using SportsUP99 (IPL &amp; WPL 2027),
+              Please read these terms carefully. By using CricDeck18 (IPL &amp; WPL 2027),
               you agree to the conditions below.
             </p>
           </div>
@@ -163,7 +163,7 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
               <h2 className="text-lg font-semibold mb-3">1. Acceptance &amp; updates</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                By accessing or using SportsUP99, you agree to these Terms of Service and
+                By accessing or using CricDeck18, you agree to these Terms of Service and
                 our{" "}
                 <Link
                   href="/privacy"
@@ -180,7 +180,7 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">2. Nature of the service</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP99 is an independent, non-commercial, fan-made IPL &amp; WPL 2027
+                CricDeck18 is an independent, non-commercial, fan-made IPL &amp; WPL 2027
                 experience platform. It is not affiliated with or endorsed by the BCCI, IPL,
                 WPL, or any franchise. Features may change or be updated as the season evolves.
               </p>
@@ -211,7 +211,7 @@ export default function TermsPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">4. User content &amp; moderation</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP99 may include user-generated content (for example, live chat or
+                CricDeck18 may include user-generated content (for example, live chat or
                 predictions). You are solely responsible for what you post. We may remove
                 content or restrict accounts at any time to keep the community safe or to
                 enforce these terms.
@@ -249,7 +249,7 @@ export default function TermsPage() {
                 7. Intellectual property &amp; trademarks
               </h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                The SportsUP99 site, UI/UX, and code are owned by the project owner.
+                The CricDeck18 site, UI/UX, and code are owned by the project owner.
                 Third-party trademarks (including BCCI, IPL, WPL, team names, and logos)
                 belong to their respective owners and are used strictly for identification
                 and informational purposes.
@@ -342,7 +342,7 @@ export default function TermsPage() {
         </section>
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
-          <p>&copy; {new Date().getFullYear()} SportsUP99 IPL &amp; WPL 2027 Experience Platform.</p>
+          <p>&copy; {new Date().getFullYear()} CricDeck18 IPL &amp; WPL 2027 Experience Platform.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/legal" className="hover:text-ipl-gold transition-colors">
               Legal

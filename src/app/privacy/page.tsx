@@ -93,7 +93,7 @@ export default function PrivacyPage() {
               {updatedAt ? formatDate(updatedAt) : FALLBACK_LAST_UPDATED}
             </p>
             <p className="mt-3 text-sm md:text-base text-gray-400 max-w-2xl">
-              This page explains what information is collected when you use SportsUP99
+              This page explains what information is collected when you use CricDeck18
               (IPL &amp; WPL 2027), how it is handled and protected, and how you can
               request deletion of your account data.
             </p>
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
               <h2 className="text-lg font-semibold mb-3">1. Summary</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP99 is a fan-made IPL &amp; WPL 2027 experience platform. We
+                CricDeck18 is a fan-made IPL &amp; WPL 2027 experience platform. We
                 collect and process only the minimum information needed to run accounts,
                 predictions, notifications, and security. We do not sell personal data or
                 run third-party ad trackers.
@@ -184,7 +184,7 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">2. Information we collect</h2>
               <p className="text-sm text-gray-300">
-                Depending on how you use SportsUP99, we may process:
+                Depending on how you use CricDeck18, we may process:
               </p>
               <ul className="list-disc list-inside text-sm text-gray-300 space-y-1">
                 <li>
@@ -255,7 +255,7 @@ export default function PrivacyPage() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
               <h2 className="text-lg font-semibold mb-2">5. Cookies &amp; local storage</h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                SportsUP99 uses session tokens and browser localStorage to keep you signed
+                CricDeck18 uses session tokens and browser localStorage to keep you signed
                 in and remember preferences (such as league selection and terms version
                 acceptance). You can clear these at any time by signing out or clearing your
                 browser storage.
@@ -303,7 +303,7 @@ export default function PrivacyPage() {
                     sportsup99.info@gmail.com
                   </a>{" "}
                   from your registered address to request access to or permanent deletion of
-                  your account and session records. You can also revoke SportsUP99 access
+                  your account and session records. You can also revoke CricDeck18 access
                   anytime from your Google Account permissions.
                 </li>
                 <li>
@@ -350,7 +350,7 @@ export default function PrivacyPage() {
                 Privacy &amp; data questions
               </p>
               <p className="text-sm md:text-base text-gray-200 max-w-xl">
-                Need to request data removal or ask how information is used on SportsUP99?
+                Need to request data removal or ask how information is used on CricDeck18?
                 Send us a short email and we will review your request as quickly as
                 possible.
               </p>
@@ -368,7 +368,7 @@ export default function PrivacyPage() {
         </section>
 
         <footer className="border-t border-white/10 pt-6 mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-gray-500">
-          <p>&copy; {new Date().getFullYear()} SportsUP99 IPL &amp; WPL 2027 Experience Platform.</p>
+          <p>&copy; {new Date().getFullYear()} CricDeck18 IPL &amp; WPL 2027 Experience Platform.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/legal" className="hover:text-ipl-gold transition-colors">
               Legal
