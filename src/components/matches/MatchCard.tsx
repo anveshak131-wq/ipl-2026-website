@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Match, Player } from '@/types';
 import { formatMatchTime } from '@/lib/timeUtils';
+import { buildGoogleCalendarMatchUrl } from '@/lib/calendarUtils';
 import { getMatchNumberDisplay } from '@/lib/matchNumberUtils';
 import { getMatchAdvisory } from '@/lib/matchAdvisory';
 import MatchTeamCrest from '@/components/matches/MatchTeamCrest';
@@ -282,11 +283,30 @@ export default function MatchCard({ match, index = 0, detailHref }: MatchCardPro
       </div>
 
       {/* ── MATCH CENTER ACTION BAR ── */}
-      <div className="px-5 py-3.5 bg-black/40 border-t border-white/10 flex items-center justify-between group-hover:bg-amber-400/10 transition-colors">
+      <div className="px-5 py-3.5 bg-black/40 border-t border-white/10 flex items-center justify-between gap-2 group-hover:bg-amber-400/10 transition-colors">
         <span className="text-xs font-bold text-slate-300 group-hover:text-amber-200 transition-colors">
           Match Center & Analytics
         </span>
-        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-300 group-hover:translate-x-1 transition-all" />
+        <div className="flex items-center gap-2.5">
+          {isUpcoming && (() => {
+            const calUrl = buildGoogleCalendarMatchUrl(match);
+            if (!calUrl) return null;
+            return (
+              <a
+                href={calUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/20 transition-colors"
+                title="Add match reminder to Google Calendar"
+              >
+                <Calendar className="w-3 h-3" />
+                Remind Me
+              </a>
+            );
+          })()}
+          <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-300 group-hover:translate-x-1 transition-all" />
+        </div>
       </div>
     </motion.div>
   );

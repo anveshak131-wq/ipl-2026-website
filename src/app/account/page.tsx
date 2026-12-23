@@ -629,7 +629,7 @@ export default function AccountPage() {
                   })}
                 </div>
                 <p className="mt-1 text-[11px] text-gray-500">
-                  These teams will be used to personalize your For You feed and match reminders.
+                  Your favorite teams are saved to your CricDeck18 profile across all devices.
                 </p>
               </div>
 
