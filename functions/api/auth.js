@@ -1,4 +1,3 @@
-import { isPlayersAdminEmail } from '../_adminAuth.js';
 import {
   buildUserSessionCookie,
   clearUserSessionCookie,
@@ -326,19 +325,7 @@ export const onRequest = async (context) => {
         );
       }
 
-      const requiresGoogleAdminToken = isPlayersAdminEmail(env, user.email);
-      if (requiresGoogleAdminToken && tokenProvider !== 'google') {
-        return new Response(
-          JSON.stringify({ error: 'Use Google admin sign-in for this account.' }),
-          { status: 403, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-        );
-      }
-
-      const normalizedRole = requiresGoogleAdminToken
-        ? 'players_admin'
-        : ADMIN_ROLES.has(role)
-          ? role
-          : user.role;
+      const normalizedRole = ADMIN_ROLES.has(role) ? role : user.role;
 
       if (normalizedRole && user.role !== normalizedRole) {
         await upsertUser(env, { ...user, role: normalizedRole });
