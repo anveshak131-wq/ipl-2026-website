@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { LogIn } from 'lucide-react';
+import SportsUP18Logo from '../branding/SportsUP18Logo';
 
 interface AdminLoginProps {
   onLogin?: (token: string) => void;
@@ -38,8 +39,8 @@ export default function AdminLogin({ redirectTo }: AdminLoginProps) {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-ipl-dark to-black">
       <div className="max-w-md w-full space-y-8 p-8">
         <div className="text-center">
-          <div className="w-20 h-20 bg-gradient-to-r from-ipl-purple to-ipl-gold rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-white font-bold text-2xl">IPL</span>
+          <div className="flex justify-center mx-auto mb-6">
+            <SportsUP18Logo size="xl" animated />
           </div>
           <h2 className="text-3xl font-bold text-white mb-2">
             CricDeck18 Admin

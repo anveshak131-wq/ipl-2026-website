@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import IPLLogo from '../ui/IPLLogo';
+import SportsUP18Logo from '../branding/SportsUP18Logo';
 import { Search, X, Users } from 'lucide-react';
 
 interface PlayersAdminSidebarProps {
@@ -116,11 +116,13 @@ export default function PlayersAdminSidebar({ currentPage = '', onLogout }: Play
         <div className={`p-4 border-b border-gray-800 ${collapsed ? 'px-3' : ''}`}>
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'space-x-3'}`}>
             <div className="relative flex items-center justify-center">
-              <IPLLogo size="sm" animated />
+              <SportsUP18Logo size="sm" animated />
             </div>
             {!collapsed && (
               <div className="flex flex-col">
-                <span className="text-white font-bold text-sm leading-tight">SportsUP18</span>
+                <span className="text-white font-bold text-sm leading-tight">
+                  CricDeck<span className="text-amber-400">18</span>
+                </span>
                 <span className="text-gray-400 text-xs">Players Admin</span>
               </div>
             )}

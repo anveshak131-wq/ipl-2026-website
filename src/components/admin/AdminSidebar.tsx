@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import IPLLogo from '../ui/IPLLogo';
+import SportsUP18Logo from '../branding/SportsUP18Logo';
 import AdminLeagueSwitcher from './AdminLeagueSwitcher';
 import { useLeague } from '@/contexts/LeagueContext';
 import { Search, X, Clock, Command, ChevronDown, ChevronRight, Bell } from 'lucide-react';
@@ -888,11 +888,13 @@ export default function AdminSidebar({
       <div className={`admin-glass px-4 py-4 border-b border-white/8 ${collapsed ? 'px-3' : ''}`}>
         <div className={`flex items-center ${collapsed ? 'justify-center' : 'space-x-3'} transition-all duration-300`}>
           <div className="relative flex items-center justify-center">
-            <IPLLogo size="sm" animated />
+            <SportsUP18Logo size="sm" animated />
           </div>
           {!collapsed && (
             <div className="flex flex-col">
-              <span className="text-white font-bold text-base leading-tight">SportsUP18</span>
+              <span className="text-white font-bold text-base leading-tight">
+                CricDeck<span className="text-amber-400">18</span>
+              </span>
               <span className="text-gray-400 text-xs">Admin Panel</span>
             </div>
           )}
