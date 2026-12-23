@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import AuroraBackground from '@/components/ui/AuroraBackground';
-import TermsAcceptanceModal from '@/components/legal/TermsAcceptanceModal';
+import TermsAcceptanceModal, { REQUIRED_TERMS_VERSION } from '@/components/legal/TermsAcceptanceModal';
 import ModernTeamsShowcase from '@/components/home/ModernTeamsShowcase';
 import StadiumNightCanvas from '@/components/wpl/StadiumNightCanvas';
 import ModernMatchesGrid from '@/components/home/ModernMatchesGrid';
@@ -233,7 +233,7 @@ export default function WPLHomePage() {
 
     if (termsAccepted !== "true") {
       setShowTermsModal(true);
-    } else if (acceptedVersion !== "1.1") {
+    } else if (acceptedVersion !== REQUIRED_TERMS_VERSION) {
       setNeedsReAcceptance(true);
       setShowTermsModal(true);
     }

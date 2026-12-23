@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TermsLanguage, termsTranslations } from "@/lib/terms-translations";
 
+export const REQUIRED_TERMS_VERSION = "1.2";
+
 interface TermsAcceptanceModalProps {
   isOpen: boolean;
   onAccept: () => void;
@@ -42,7 +44,6 @@ export default function TermsAcceptanceModal({
   });
 
   const t = termsTranslations[language];
-  const REQUIRED_TERMS_VERSION = "1.2";
 
   const handleAcceptTerms = async () => {
     localStorage.setItem("terms_accepted", "true");
