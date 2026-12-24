@@ -85,8 +85,14 @@ export default function AdminSupportPage() {
     try {
       const response = await fetch('/api/issues');
       const data = await response.json();
-      if (data.success) {
-        setIssues(data.data);
+      if (data.success && Array.isArray(data.data)) {
+        setIssues(
+          data.data.map((item: any) => ({
+            ...item,
+            createdAt: new Date(item.createdAt),
+            updatedAt: new Date(item.updatedAt),
+          }))
+        );
       }
     } catch (error) {
       console.error('Error fetching issues:', error);

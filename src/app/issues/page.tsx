@@ -16,6 +16,7 @@ interface Issue {
   priority: 'low' | 'medium' | 'high' | 'critical';
   status: 'open' | 'in_progress' | 'resolved' | 'closed';
   reporterEmail?: string;
+  adminNote?: string;
   attachments: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -68,31 +69,38 @@ const ISSUE_STATUSES = {
 const MOCK_FAQS: FAQ[] = [
   {
     id: '1',
-    question: 'How do I reset my password?',
-    answer: 'Click on "Forgot Password" on the login page and follow the instructions sent to your email.',
+    question: 'How do I sign in to CricDeck18?',
+    answer: 'CricDeck18 uses Google Sign-In only — click "Continue with Google" on the Account page. We do not use or store passwords.',
     category: 'Account',
     helpful: 45
   },
   {
     id: '2',
+    question: 'How do I get match reminders?',
+    answer: 'Click the "Remind Me" button on any upcoming match card to save it directly to your Google Calendar with automatic notifications.',
+    category: 'Matches',
+    helpful: 38
+  },
+  {
+    id: '3',
     question: 'Live scores are not updating, what should I do?',
-    answer: 'Try refreshing the page or clearing your browser cache. If issues persist, report it below.',
+    answer: 'Live scores refresh automatically every few seconds while the tab is active. Try refreshing the page or report a live-score bug below.',
     category: 'Live Score',
     helpful: 32
   },
   {
-    id: '3',
-    question: 'How can I report incorrect team or player information?',
-    answer: 'Use the issue reporting form below and select "Team/Player Data Issues" category.',
+    id: '4',
+    question: 'How can I report wrong player stats, auction prices, or schedule errors?',
+    answer: 'Click "Report New Issue" below and choose "Team/Player Data Issues" or "Match Information Errors" so our team can fix it quickly.',
     category: 'Data',
     helpful: 28
   },
   {
-    id: '4',
-    question: 'Why am I seeing login errors?',
-    answer: 'Check your credentials, ensure your account is verified, or try resetting your password.',
-    category: 'Account',
-    helpful: 51
+    id: '5',
+    question: 'How do I delete my account or request data removal?',
+    answer: 'You can delete your account anytime from the Danger Zone on /account, or email sportsup99.info@gmail.com from your registered Google address.',
+    category: 'Privacy',
+    helpful: 24
   }
 ];
 
@@ -107,6 +115,8 @@ export default function IssuesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'issues' | 'faq'>('issues');
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [votedIds, setVotedIds] = useState<string[]>([]);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -118,38 +128,34 @@ export default function IssuesPage() {
   });
 
   useEffect(() => {
-    // Simulate loading issues
-    setTimeout(() => {
-      setIssues([
-        {
-          id: '1',
-          type: 'live_score',
-          title: 'Live score not updating for RCB vs MI match',
-          description: 'The live score has been stuck at 45/2 for 30 minutes',
-          priority: 'high',
-          status: 'in_progress',
-          reporterEmail: 'user@example.com',
-          attachments: [],
-          createdAt: new Date(Date.now() - 3600000),
-          updatedAt: new Date(Date.now() - 1800000),
-          votes: 12
-        },
-        {
-          id: '2',
-          type: 'account_login',
-          title: 'Unable to login with Google account',
-          description: 'Getting authentication error when trying to login with Google',
-          priority: 'medium',
-          status: 'open',
-          reporterEmail: 'user2@example.com',
-          attachments: [],
-          createdAt: new Date(Date.now() - 7200000),
-          updatedAt: new Date(Date.now() - 7200000),
-          votes: 8
+    try {
+      const savedVotes = JSON.parse(localStorage.getItem('cricdeck18_voted_issues') || '[]');
+      if (Array.isArray(savedVotes)) setVotedIds(savedVotes);
+    } catch {
+      // ignore
+    }
+
+    const loadIssues = async () => {
+      try {
+        const res = await fetch('/api/issues', { cache: 'no-store' });
+        const json = await res.json();
+        if (res.ok && json.success && Array.isArray(json.data)) {
+          setIssues(
+            json.data.map((item: any) => ({
+              ...item,
+              createdAt: new Date(item.createdAt),
+              updatedAt: new Date(item.updatedAt),
+            }))
+          );
         }
-      ]);
-      setLoading(false);
-    }, 1000);
+      } catch (err) {
+        console.error('Failed to load issues:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadIssues();
   }, []);
 
   const filteredIssues = useMemo(() => {
@@ -181,42 +187,65 @@ export default function IssuesPage() {
   const handleSubmitIssue = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setFeedback(null);
 
     try {
-      // Mock API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const newIssue: Issue = {
-        id: Date.now().toString(),
-        type: formData.type,
-        title: formData.title,
-        description: formData.description,
-        priority: formData.priority,
-        status: 'open',
-        email: formData.email,
-        attachments: [],
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        votes: 0
+      const res = await fetch('/api/issues', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: formData.type,
+          title: formData.title,
+          description: formData.description,
+          priority: formData.priority,
+          email: formData.email,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json?.error || 'Failed to submit issue');
+      }
+
+      const created: Issue = {
+        ...json.data,
+        createdAt: new Date(json.data.createdAt),
+        updatedAt: new Date(json.data.updatedAt),
       };
 
-      setIssues([newIssue, ...issues]);
+      setIssues((prev) => [created, ...prev]);
       setFormData({ type: 'other', title: '', description: '', priority: 'medium', email: '' });
       setShowForm(false);
-      alert('Issue submitted successfully! We\'ll review it shortly.');
-    } catch (error) {
-      alert('Failed to submit issue. Please try again.');
+      setFeedback({ type: 'success', text: 'Issue submitted to CricDeck18 Support! We will review it shortly.' });
+    } catch (error: any) {
+      setFeedback({ type: 'error', text: error?.message || 'Failed to submit issue. Please try again.' });
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleVote = async (issueId: string) => {
-    setIssues(issues.map(issue => 
-      issue.id === issueId 
-        ? { ...issue, votes: issue.votes + 1 }
-        : issue
-    ));
+    if (votedIds.includes(issueId)) return;
+    const nextVoted = [...votedIds, issueId];
+    setVotedIds(nextVoted);
+    try {
+      localStorage.setItem('cricdeck18_voted_issues', JSON.stringify(nextVoted));
+    } catch {
+      // ignore
+    }
+
+    setIssues((prev) =>
+      prev.map((issue) => (issue.id === issueId ? { ...issue, votes: issue.votes + 1 } : issue))
+    );
+
+    try {
+      await fetch('/api/issues', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'vote', id: issueId }),
+      });
+    } catch {
+      // keep optimistic vote
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -251,12 +280,32 @@ export default function IssuesPage() {
       
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Support & Issues</h1>
-          <p className="text-gray-600 text-lg">
-            Report problems, track issues, and find solutions to common questions.
-          </p>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">CricDeck18 Support &amp; Issues</h1>
+            <p className="text-gray-600 text-lg">
+              Report problems, track real-time fixes, and find answers to common questions.
+            </p>
+          </div>
+          <a
+            href="mailto:sportsup99.info@gmail.com"
+            className="text-sm font-medium text-blue-600 hover:text-blue-700 underline underline-offset-4"
+          >
+            Direct email: sportsup99.info@gmail.com
+          </a>
         </div>
+
+        {feedback && (
+          <div
+            className={`mb-6 rounded-lg border px-4 py-3 text-sm ${
+              feedback.type === 'success'
+                ? 'border-green-300 bg-green-50 text-green-800'
+                : 'border-red-300 bg-red-50 text-red-800'
+            }`}
+          >
+            {feedback.text}
+          </div>
+        )}
 
         {/* Tabs */}
         <div className="flex space-x-1 mb-8 border-b border-gray-200">
@@ -481,9 +530,9 @@ export default function IssuesPage() {
                     
                     <p className="text-gray-700 mb-4">{issue.description}</p>
                     
-                    {issue.reporterEmail && (
-                      <div className="text-sm text-gray-500">
-                        Reported by {issue.reporterEmail}
+                    {issue.adminNote && (
+                      <div className="mt-3 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-900">
+                        <span className="font-semibold">CricDeck18 Team:</span> {issue.adminNote}
                       </div>
                     )}
                   </div>
