@@ -115,6 +115,7 @@ export default function IssuesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'issues' | 'faq'>('issues');
+  const [faqQuery, setFaqQuery] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [votedIds, setVotedIds] = useState<string[]>([]);
 
@@ -129,6 +130,8 @@ export default function IssuesPage() {
 
   useEffect(() => {
     try {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'faq') setActiveTab('faq');
       const savedVotes = JSON.parse(localStorage.getItem('cricdeck18_voted_issues') || '[]');
       if (Array.isArray(savedVotes)) setVotedIds(savedVotes);
     } catch {
@@ -268,28 +271,36 @@ export default function IssuesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#070b14] text-slate-100 flex items-center justify-center">
         <LoadingSpinner />
       </div>
     );
   }
 
+  const filteredFaqs = MOCK_FAQS.filter(
+    (faq) =>
+      !faqQuery.trim() ||
+      faq.question.toLowerCase().includes(faqQuery.toLowerCase()) ||
+      faq.answer.toLowerCase().includes(faqQuery.toLowerCase()) ||
+      faq.category.toLowerCase().includes(faqQuery.toLowerCase())
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col">
       <Navbar />
       
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl w-full mx-auto px-4 py-10 flex-1">
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">CricDeck18 Support &amp; Issues</h1>
-            <p className="text-gray-600 text-lg">
+            <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">CricDeck18 Support &amp; Issues</h1>
+            <p className="text-slate-400 text-base sm:text-lg">
               Report problems, track real-time fixes, and find answers to common questions.
             </p>
           </div>
           <a
             href="mailto:sportsup99.info@gmail.com"
-            className="text-sm font-medium text-blue-600 hover:text-blue-700 underline underline-offset-4"
+            className="text-sm font-medium text-amber-400 hover:text-amber-300 underline underline-offset-4"
           >
             Direct email: sportsup99.info@gmail.com
           </a>
@@ -297,10 +308,10 @@ export default function IssuesPage() {
 
         {feedback && (
           <div
-            className={`mb-6 rounded-lg border px-4 py-3 text-sm ${
+            className={`mb-6 rounded-xl border px-4 py-3 text-sm ${
               feedback.type === 'success'
-                ? 'border-green-300 bg-green-50 text-green-800'
-                : 'border-red-300 bg-red-50 text-red-800'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                : 'border-rose-500/40 bg-rose-500/10 text-rose-200'
             }`}
           >
             {feedback.text}
@@ -308,13 +319,13 @@ export default function IssuesPage() {
         )}
 
         {/* Tabs */}
-        <div className="flex space-x-1 mb-8 border-b border-gray-200">
+        <div className="flex space-x-1 mb-8 border-b border-white/10">
           <button
             onClick={() => setActiveTab('issues')}
             className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors ${
               activeTab === 'issues'
-                ? 'text-blue-600 border-blue-600'
-                : 'text-gray-500 border-transparent hover:text-gray-700'
+                ? 'text-amber-400 border-amber-400'
+                : 'text-slate-400 border-transparent hover:text-white'
             }`}
           >
             Issues ({issues.length})
@@ -323,8 +334,8 @@ export default function IssuesPage() {
             onClick={() => setActiveTab('faq')}
             className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors ${
               activeTab === 'faq'
-                ? 'text-blue-600 border-blue-600'
-                : 'text-gray-500 border-transparent hover:text-gray-700'
+                ? 'text-amber-400 border-amber-400'
+                : 'text-slate-400 border-transparent hover:text-white'
             }`}
           >
             FAQ ({MOCK_FAQS.length})
@@ -338,7 +349,7 @@ export default function IssuesPage() {
               <div className="flex flex-col sm:flex-row gap-4 flex-1">
                 <button
                   onClick={() => setShowForm(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium"
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-2.5 rounded-xl font-semibold transition-colors"
                 >
                   Report New Issue
                 </button>
@@ -346,7 +357,7 @@ export default function IssuesPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="px-4 py-2 bg-slate-900 border border-white/15 rounded-xl text-slate-100 focus:outline-none focus:border-amber-400"
                 >
                   <option value="all">All Status</option>
                   <option value="open">Open</option>
@@ -361,20 +372,20 @@ export default function IssuesPage() {
                 placeholder="Search issues..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64"
+                className="px-4 py-2 bg-slate-900 border border-white/15 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 w-full sm:w-64"
               />
             </div>
 
             {/* Issue Form Modal */}
             {showForm && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="bg-slate-900 border border-white/15 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
                   <div className="p-6">
                     <div className="flex justify-between items-center mb-6">
-                      <h2 className="text-2xl font-bold text-gray-900">Report New Issue</h2>
+                      <h2 className="text-2xl font-bold text-white">Report New Issue</h2>
                       <button
                         onClick={() => setShowForm(false)}
-                        className="text-gray-400 hover:text-gray-600"
+                        className="text-slate-400 hover:text-white"
                       >
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -385,13 +396,13 @@ export default function IssuesPage() {
                     <form onSubmit={handleSubmitIssue} className="space-y-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-300 mb-2">
                             Issue Type
                           </label>
                           <select
                             value={formData.type}
                             onChange={(e) => setFormData({ ...formData, type: e.target.value as IssueType })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-4 py-2 bg-slate-800 border border-white/15 rounded-xl text-white focus:outline-none focus:border-amber-400"
                             required
                           >
                             {Object.entries(ISSUE_TYPES).map(([value, label]) => (
@@ -401,13 +412,13 @@ export default function IssuesPage() {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-300 mb-2">
                             Priority
                           </label>
                           <select
                             value={formData.priority}
                             onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-4 py-2 bg-slate-800 border border-white/15 rounded-xl text-white focus:outline-none focus:border-amber-400"
                             required
                           >
                             <option value="low">Low</option>
@@ -419,42 +430,41 @@ export default function IssuesPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Email (for updates)
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                          Email (optional, kept private)
                         </label>
                         <input
                           type="email"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-4 py-2 bg-slate-800 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                           placeholder="your@email.com"
-                          required
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
                           Title
                         </label>
                         <input
                           type="text"
                           value={formData.title}
                           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-4 py-2 bg-slate-800 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                           placeholder="Brief description of the issue"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
                           Detailed Description
                         </label>
                         <textarea
                           value={formData.description}
                           onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                           rows={6}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full px-4 py-2 bg-slate-800 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                           placeholder="Provide as much detail as possible including steps to reproduce the issue"
                           required
                         />
@@ -464,14 +474,14 @@ export default function IssuesPage() {
                         <button
                           type="button"
                           onClick={() => setShowForm(false)}
-                          className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                          className="px-6 py-2 border border-white/15 rounded-xl text-slate-300 hover:bg-white/10"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-2.5 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {submitting ? 'Submitting...' : 'Submit Issue'}
                         </button>
@@ -485,9 +495,9 @@ export default function IssuesPage() {
             {/* Issues List */}
             <div className="space-y-4">
               {filteredIssues.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="text-gray-500 text-lg mb-2">No issues found</div>
-                  <p className="text-gray-400">
+                <div className="text-center py-12 rounded-2xl border border-white/10 bg-slate-900/50">
+                  <div className="text-slate-300 text-lg mb-2">No issues found</div>
+                  <p className="text-slate-500">
                     {searchQuery || statusFilter !== 'all' 
                       ? 'Try adjusting your filters or search terms'
                       : 'Be the first to report an issue!'
@@ -496,15 +506,15 @@ export default function IssuesPage() {
                 </div>
               ) : (
                 filteredIssues.map((issue) => (
-                  <div key={issue.id} className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+                  <div key={issue.id} className="bg-slate-900/70 rounded-2xl border border-white/10 p-6 hover:border-white/20 transition-colors">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-lg font-semibold text-gray-900">{issue.title}</h3>
+                        <div className="flex flex-wrap items-center gap-3 mb-2">
+                          <h3 className="text-lg font-semibold text-white">{issue.title}</h3>
                           {getPriorityBadge(issue.priority)}
                           {getStatusBadge(issue.status)}
                         </div>
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
+                        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
                           <span>{ISSUE_TYPES[issue.type]}</span>
                           <span>•</span>
                           <span>{new Date(issue.createdAt).toLocaleDateString()}</span>
@@ -519,7 +529,11 @@ export default function IssuesPage() {
                       
                       <button
                         onClick={() => handleVote(issue.id)}
-                        className="ml-4 text-gray-400 hover:text-blue-600 transition-colors"
+                        className={`ml-4 transition-colors ${
+                          votedIds.includes(issue.id)
+                            ? 'text-amber-400'
+                            : 'text-slate-400 hover:text-amber-400'
+                        }`}
                         title="Upvote this issue"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -528,11 +542,11 @@ export default function IssuesPage() {
                       </button>
                     </div>
                     
-                    <p className="text-gray-700 mb-4">{issue.description}</p>
+                    <p className="text-slate-300 mb-2">{issue.description}</p>
                     
                     {issue.adminNote && (
-                      <div className="mt-3 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-900">
-                        <span className="font-semibold">CricDeck18 Team:</span> {issue.adminNote}
+                      <div className="mt-3 rounded-xl bg-sky-500/10 border border-sky-500/30 px-4 py-3 text-sm text-sky-200">
+                        <span className="font-semibold text-sky-300">CricDeck18 Team:</span> {issue.adminNote}
                       </div>
                     )}
                   </div>
@@ -547,21 +561,20 @@ export default function IssuesPage() {
             <div className="mb-6">
               <input
                 type="text"
+                value={faqQuery}
+                onChange={(e) => setFaqQuery(e.target.value)}
                 placeholder="Search FAQs..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 bg-slate-900 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
               />
             </div>
             
-            {MOCK_FAQS.map((faq) => (
-              <div key={faq.id} className="bg-white rounded-lg border border-gray-200 p-6">
+            {filteredFaqs.map((faq) => (
+              <div key={faq.id} className="bg-slate-900/70 rounded-2xl border border-white/10 p-6">
                 <div className="flex justify-between items-start mb-3">
-                  <h3 className="text-lg font-semibold text-gray-900 flex-1">{faq.question}</h3>
-                  <span className="text-sm text-gray-500 ml-4">{faq.helpful} helpful</span>
+                  <h3 className="text-lg font-semibold text-white flex-1">{faq.question}</h3>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300 ml-4">{faq.category}</span>
                 </div>
-                <p className="text-gray-700">{faq.answer}</p>
-                <div className="mt-4 text-sm text-gray-500">
-                  Category: {faq.category}
-                </div>
+                <p className="text-slate-300 leading-relaxed">{faq.answer}</p>
               </div>
             ))}
           </div>
