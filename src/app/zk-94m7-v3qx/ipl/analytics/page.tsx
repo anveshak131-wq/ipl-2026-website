@@ -35,6 +35,21 @@ export default function AnalyticsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [selectedRole, setSelectedRole] = useState('all');
+  const [fanInsights, setFanInsights] = useState<{
+    totalUsers: number;
+    googleUsers: number;
+    activeLast7d: number;
+    favoriteTeams: Array<{ teamId: string; count: number }>;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/fan-insights', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.success) setFanInsights(d);
+      })
+      .catch(() => {});
+  }, []);
 
   // Calculate analytics data from real player data
   const analyticsData = useMemo(() => {
@@ -808,6 +823,47 @@ export default function AnalyticsPage() {
           </div>
         ) : (
           <>
+            {fanInsights && (
+              <div className="rounded-2xl border border-amber-500/30 bg-slate-900/70 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <Users className="w-5 h-5 text-amber-400" />
+                    CricDeck18 Fanbase &amp; User Growth (Aggregated)
+                  </h2>
+                  <span className="text-xs text-slate-400">Privacy-safe · No PII</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+                    <div className="text-xs text-slate-400">Registered Users</div>
+                    <div className="text-2xl font-bold text-white mt-1">{fanInsights.totalUsers}</div>
+                  </div>
+                  <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+                    <div className="text-xs text-slate-400">Google Accounts</div>
+                    <div className="text-2xl font-bold text-sky-300 mt-1">{fanInsights.googleUsers}</div>
+                  </div>
+                  <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+                    <div className="text-xs text-slate-400">Active (Last 7 Days)</div>
+                    <div className="text-2xl font-bold text-emerald-300 mt-1">{fanInsights.activeLast7d}</div>
+                  </div>
+                </div>
+                {fanInsights.favoriteTeams.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-xs text-slate-400 mr-1">Top Fan Teams:</span>
+                    {fanInsights.favoriteTeams.slice(0, 8).map((ft) => {
+                      const matched = teams.find((t) => String(t.id) === String(ft.teamId));
+                      return (
+                        <span
+                          key={ft.teamId}
+                          className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-200 border border-amber-500/30"
+                        >
+                          {matched?.shortName || ft.teamId}: {ft.count}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
             {activeTab === 'overview' && <PlayerOverview />}
             {activeTab === 'performers' && <TopPerformers />}
             {activeTab === 'teams' && <TeamAnalytics />}

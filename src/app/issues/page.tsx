@@ -158,7 +158,21 @@ export default function IssuesPage() {
       }
     };
 
+    const prefillSignedInUser = async () => {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.authenticated && data?.user?.email) {
+          setFormData((prev) => (prev.email ? prev : { ...prev, email: data.user.email }));
+        }
+      } catch {
+        // ignore
+      }
+    };
+
     loadIssues();
+    prefillSignedInUser();
   }, []);
 
   const filteredIssues = useMemo(() => {

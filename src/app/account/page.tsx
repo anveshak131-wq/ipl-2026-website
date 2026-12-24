@@ -6,6 +6,7 @@ import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import { Team } from '@/types';
 import { api } from '../../lib/data';
+import { downloadTeamSeasonIcs } from '@/lib/calendarUtils';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Icon from '../../components/ui/Icon';
 
@@ -631,6 +632,37 @@ export default function AccountPage() {
                 <p className="mt-1 text-[11px] text-gray-500">
                   Your favorite teams are saved to your CricDeck18 profile across all devices.
                 </p>
+                {favoriteTeamIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const allMatches = await api.getMatches();
+                        const teamMatches = allMatches.filter(
+                          (m) =>
+                            favoriteTeamIds.includes(m.team1?.id) ||
+                            favoriteTeamIds.includes(m.team2?.id)
+                        );
+                        const label =
+                          teams
+                            .filter((t) => favoriteTeamIds.includes(t.id))
+                            .map((t) => t.shortName)
+                            .join('-') || 'my-team';
+                        const count = downloadTeamSeasonIcs(label, teamMatches);
+                        setFeedback(
+                          count > 0
+                            ? `Downloaded ${count} fixtures (.ics) with 30-min reminders!`
+                            : 'No scheduled fixtures available yet for your selected team(s).'
+                        );
+                      } catch {
+                        setError('Unable to download calendar right now.');
+                      }
+                    }}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/20 transition-colors cursor-pointer"
+                  >
+                    📅 Download My Team&apos;s Calendar (.ics)
+                  </button>
+                )}
               </div>
 
               <button

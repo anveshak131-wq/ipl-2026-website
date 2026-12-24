@@ -31,6 +31,41 @@ export default function Navbar() {
   const [isPending, startTransition] = useTransition();
 
   const [motionEnabled, setMotionEnabled] = useState(true);
+  const [navUser, setNavUser] = useState<{ name: string; picture?: string } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadUser = async () => {
+      try {
+        const cachedRaw = sessionStorage.getItem('cricdeck18_nav_user');
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && Date.now() - (cached.ts || 0) < 60000) {
+            if (!cancelled) setNavUser(cached.user || null);
+            return;
+          }
+        }
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const user =
+          data?.authenticated && data?.user
+            ? {
+                name: data.user.displayName || data.user.name || data.user.email || 'Fan',
+                picture: data.user.picture || '',
+              }
+            : null;
+        if (!cancelled) setNavUser(user);
+        sessionStorage.setItem('cricdeck18_nav_user', JSON.stringify({ ts: Date.now(), user }));
+      } catch {
+        // ignore
+      }
+    };
+    loadUser();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -490,6 +525,28 @@ export default function Navbar() {
                 );
               })}
             </motion.div>
+
+            {/* Signed-in User Avatar / Account Pill */}
+            <Link
+              href="/account"
+              className="hidden lg:inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors shrink-0"
+              title={navUser ? `Signed in as ${navUser.name}` : 'Sign in with Google'}
+            >
+              {navUser?.picture ? (
+                <img
+                  src={navUser.picture}
+                  alt={navUser.name}
+                  className="w-5 h-5 rounded-full object-cover border border-amber-400/50"
+                />
+              ) : (
+                <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-[10px] font-bold">
+                  {navUser ? navUser.name[0]?.toUpperCase() : 'G'}
+                </span>
+              )}
+              <span className="max-w-[90px] truncate">
+                {navUser ? navUser.name.split(' ')[0] : 'Sign In'}
+              </span>
+            </Link>
           </div>
 
           {/* Mobile menu button */}
